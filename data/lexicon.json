@@ -1,0 +1,1876 @@
+{
+  "version": 1,
+  "notes": "All matching is case-insensitive with word boundaries; multi-word terms first (longest match wins). For Devanagari terms, \\b does not work in JavaScript: use Unicode-aware boundaries (?<![\\p{L}\\p{M}\\p{N}]) and (?![\\p{L}\\p{M}\\p{N}]) with the 'u' flag. Regex strings in 'patterns' and 'inclusions' are JavaScript regex sources, compiled with flags 'giu' unless noted. Hinglish spelling variants are listed explicitly. Keys in 'patterns' that end in 'Note' are documentation, not regexes.",
+  "loadedWords": [
+    {
+      "id": "modern",
+      "terms": [
+        "modern",
+        "contemporary",
+        "latest",
+        "up to date",
+        "up-to-date",
+        "new age",
+        "new-age",
+        "trendy",
+        "fancy",
+        "आधुनिक"
+      ],
+      "category": "style",
+      "why": "Could mean the look, the technology, or how well it works on phones.",
+      "ask": "When you say modern, what matters most: the look, the technology, or how it works on phones?",
+      "commonReadings": [
+        "A clean, minimal look",
+        "Built with the latest technology",
+        "Works well on phones"
+      ],
+      "slotHint": "visual_style",
+      "statementTemplate": "Wants it to feel modern (what that means isn't said)"
+    },
+    {
+      "id": "simple",
+      "terms": [
+        "simple",
+        "simple sa",
+        "simple si",
+        "basic",
+        "plain",
+        "normal",
+        "standard",
+        "सरल",
+        "साधारण"
+      ],
+      "category": "scope",
+      "why": "Simple can mean only a few pages, a plain look, or a low budget.",
+      "ask": "When you say simple, do you mean only a few pages, a plain design, or keeping costs low?",
+      "commonReadings": [
+        "Only a few pages",
+        "A plain, uncluttered design",
+        "Low cost"
+      ],
+      "slotHint": "pages",
+      "statementTemplate": "Wants it simple (what that means isn't said)"
+    },
+    {
+      "id": "quickly",
+      "terms": [
+        "quickly",
+        "quick",
+        "fast",
+        "asap",
+        "a.s.a.p",
+        "urgent",
+        "urgently",
+        "jaldi",
+        "jldi",
+        "jaldi se",
+        "soon",
+        "as soon as possible",
+        "immediately",
+        "right away",
+        "in no time",
+        "at the earliest"
+      ],
+      "category": "speed",
+      "why": "No date or duration is given.",
+      "ask": "By what date do you need it live?",
+      "commonReadings": [
+        "Within a week",
+        "Within two weeks",
+        "Within a month"
+      ],
+      "slotHint": "deadline",
+      "statementTemplate": "Wants it done soon (no date given)"
+    },
+    {
+      "id": "premium",
+      "terms": [
+        "premium",
+        "luxury",
+        "luxurious",
+        "high end",
+        "high-end",
+        "classy",
+        "elegant",
+        "rich look",
+        "premium type",
+        "royal",
+        "प्रीमियम"
+      ],
+      "category": "style",
+      "why": "Premium looks different to different people, and it can change the cost.",
+      "ask": "Which brands or websites feel premium to you?",
+      "commonReadings": [
+        "Elegant, minimal styling",
+        "Rich visuals and animations",
+        "Expensive-looking photos"
+      ],
+      "slotHint": "visual_style",
+      "statementTemplate": "Wants a premium feel (what that means isn't said)"
+    },
+    {
+      "id": "user_friendly",
+      "terms": [
+        "user friendly",
+        "user-friendly",
+        "easy to use",
+        "easy",
+        "smooth",
+        "seamless",
+        "intuitive",
+        "hassle free",
+        "hassle-free"
+      ],
+      "category": "usability",
+      "why": "Everyone wants easy to use, but it doesn't say who the users are or what they need to do.",
+      "ask": "Who will use it most, and what should they be able to do in a few taps?",
+      "commonReadings": [
+        "Simple navigation",
+        "Few steps to finish a task",
+        "Large, clear buttons"
+      ],
+      "slotHint": "features"
+    },
+    {
+      "id": "attractive",
+      "terms": [
+        "attractive",
+        "beautiful",
+        "good looking",
+        "good-looking",
+        "nice",
+        "eye catching",
+        "eye-catching",
+        "catchy",
+        "stunning",
+        "aesthetic",
+        "aesthetically pleasing",
+        "achha",
+        "achha sa",
+        "acha",
+        "accha",
+        "badhiya",
+        "sundar",
+        "mast",
+        "jhakaas"
+      ],
+      "category": "style",
+      "why": "Taste differs a lot between people.",
+      "ask": "Can you share 2–3 examples you find attractive?",
+      "commonReadings": [
+        "Bright colours and bold visuals",
+        "Clean and minimal",
+        "Lots of photos"
+      ],
+      "slotHint": "visual_style"
+    },
+    {
+      "id": "professional",
+      "terms": [
+        "professional",
+        "corporate",
+        "formal",
+        "proper",
+        "decent"
+      ],
+      "category": "style",
+      "why": "Could mean a formal look, polished content, or simply error-free.",
+      "ask": "Should it feel formal and corporate, or professional but friendly?",
+      "commonReadings": [
+        "Formal, corporate look",
+        "Polished and error-free",
+        "Trustworthy and clean"
+      ],
+      "slotHint": "visual_style"
+    },
+    {
+      "id": "unique",
+      "terms": [
+        "unique",
+        "creative",
+        "different",
+        "out of the box",
+        "innovative",
+        "something new",
+        "hatke"
+      ],
+      "category": "style",
+      "why": "Unique compared with what? Without references it's a guess.",
+      "ask": "What should it look different from? Any competitors or styles to avoid?",
+      "commonReadings": [
+        "Unusual layout and visuals",
+        "Different from competitors",
+        "Custom illustrations"
+      ],
+      "slotHint": "visual_style"
+    },
+    {
+      "id": "minimal",
+      "terms": [
+        "minimal",
+        "minimalist",
+        "minimalistic",
+        "clean",
+        "sleek"
+      ],
+      "category": "style",
+      "why": "Minimal can mean lots of white space, few colours, or fewer features.",
+      "ask": "Does minimal mean fewer colours and more space, or fewer sections and features?",
+      "commonReadings": [
+        "Lots of white space",
+        "Few colours",
+        "Fewer sections"
+      ],
+      "slotHint": "visual_style"
+    },
+    {
+      "id": "affordable",
+      "terms": [
+        "affordable",
+        "cheap",
+        "low budget",
+        "low-budget",
+        "budget friendly",
+        "budget-friendly",
+        "reasonable",
+        "economical",
+        "kam budget",
+        "budget zyada nahi",
+        "zyada budget nahi",
+        "budget kam hai",
+        "sasta",
+        "not too expensive",
+        "limited budget",
+        "tight budget",
+        "nominal"
+      ],
+      "category": "budget",
+      "why": "No amount is given, and 'affordable' varies a lot.",
+      "ask": "What budget range do you have in mind?",
+      "commonReadings": [
+        "Under ₹10,000",
+        "₹10,000–25,000",
+        "As low as possible"
+      ],
+      "slotHint": "budget",
+      "statementTemplate": "Wants it affordable (no amount given)"
+    },
+    {
+      "id": "all_features",
+      "terms": [
+        "all features",
+        "all the features",
+        "everything",
+        "full featured",
+        "fully featured",
+        "fully functional",
+        "complete solution",
+        "sab kuch",
+        "saare features",
+        "every feature"
+      ],
+      "category": "scope",
+      "why": "Open-ended scope can keep growing.",
+      "ask": "Can you list the must-have features for the first version?",
+      "commonReadings": [
+        "The main features only",
+        "Everything competitors have",
+        "Whatever is needed later"
+      ],
+      "slotHint": "features"
+    },
+    {
+      "id": "engaging",
+      "terms": [
+        "engaging",
+        "interactive",
+        "dynamic",
+        "lively",
+        "attractive content"
+      ],
+      "category": "style",
+      "why": "Could mean animations, interactive features, or just good content.",
+      "ask": "What should people do or feel when they visit?",
+      "commonReadings": [
+        "Animations and movement",
+        "Interactive features",
+        "Content people enjoy"
+      ],
+      "slotHint": "features"
+    },
+    {
+      "id": "secure",
+      "terms": [
+        "secure",
+        "safe",
+        "highly secure",
+        "bank level security"
+      ],
+      "category": "quality",
+      "why": "What 'secure' needs depends on what data is stored.",
+      "ask": "Will it store personal or payment details?",
+      "commonReadings": [
+        "Safe logins",
+        "Protected payments",
+        "Private customer data"
+      ],
+      "slotHint": "features"
+    },
+    {
+      "id": "scalable",
+      "terms": [
+        "scalable",
+        "high traffic",
+        "lots of users",
+        "millions of users",
+        "heavy traffic"
+      ],
+      "category": "quality",
+      "why": "Scale changes the cost a lot, and no numbers are given.",
+      "ask": "Roughly how many users do you expect in the first year?",
+      "commonReadings": [
+        "Hundreds of users",
+        "Thousands of users",
+        "Lakhs of users"
+      ],
+      "slotHint": "audience"
+    },
+    {
+      "id": "seo",
+      "terms": [
+        "seo friendly",
+        "seo-friendly",
+        "rank on google",
+        "top of google",
+        "google pe aaye",
+        "google par aaye",
+        "first page of google"
+      ],
+      "category": "marketing",
+      "why": "Ranking on Google depends on ongoing work, not just the build.",
+      "ask": "Do you want a basic SEO set-up, or ongoing work to rank higher?",
+      "commonReadings": [
+        "Basic set-up at launch",
+        "Ongoing SEO work",
+        "Google ads"
+      ],
+      "slotHint": "seo_marketing"
+    },
+    {
+      "id": "best",
+      "terms": [
+        "best",
+        "best quality",
+        "high quality",
+        "top quality",
+        "world class",
+        "world-class",
+        "perfect",
+        "top notch",
+        "top-notch"
+      ],
+      "category": "quality",
+      "why": "There's no measurable standard here.",
+      "ask": "How will you judge that it's been done well?",
+      "commonReadings": [
+        "Looks polished",
+        "Works without bugs",
+        "Gets results"
+      ],
+      "slotHint": "sign_off"
+    },
+    {
+      "id": "easy_update",
+      "terms": [
+        "easy to update",
+        "easy to manage",
+        "manage myself",
+        "update myself",
+        "khud update",
+        "khud se update"
+      ],
+      "category": "features",
+      "why": "Updating text is very different from adding products or pages.",
+      "ask": "What will you want to update yourself: text, photos, products or prices?",
+      "commonReadings": [
+        "Text and photos",
+        "Products and prices",
+        "Whole pages"
+      ],
+      "slotHint": "platform"
+    },
+    {
+      "id": "small",
+      "terms": [
+        "small",
+        "chota",
+        "chhota",
+        "chhota sa",
+        "chota sa",
+        "mini",
+        "short"
+      ],
+      "category": "size",
+      "why": "Small could mean few pages, few features, or a small budget.",
+      "ask": "When you say small, do you mean few pages, few features, or a small budget?",
+      "commonReadings": [
+        "Few pages",
+        "Few features",
+        "Small budget"
+      ],
+      "slotHint": "pages"
+    },
+    {
+      "id": "big",
+      "terms": [
+        "big",
+        "large",
+        "huge",
+        "bada",
+        "grand"
+      ],
+      "category": "size",
+      "why": "Big could mean many pages, many features, or lots of users.",
+      "ask": "When you say big, what should be big: the number of pages, features, or users?",
+      "commonReadings": [
+        "Many pages",
+        "Many features",
+        "Lots of users"
+      ],
+      "slotHint": "pages"
+    },
+    {
+      "id": "growth",
+      "terms": [
+        "more followers",
+        "go viral",
+        "viral",
+        "more engagement",
+        "grow my page",
+        "grow our page",
+        "more reach",
+        "increase followers"
+      ],
+      "category": "goal",
+      "why": "Growth targets and a time frame aren't given.",
+      "ask": "What would you count as success after 3 months?",
+      "commonReadings": [
+        "A follower target",
+        "More orders or visits",
+        "More enquiries"
+      ],
+      "slotHint": "goals_metrics"
+    },
+    {
+      "id": "regularly",
+      "terms": [
+        "regularly",
+        "regular",
+        "consistently",
+        "frequently",
+        "often",
+        "active"
+      ],
+      "category": "frequency",
+      "why": "How often isn't specified.",
+      "ask": "How many posts per week would you like?",
+      "commonReadings": [
+        "3 per week",
+        "5 per week",
+        "Daily"
+      ],
+      "slotHint": "post_frequency"
+    },
+    {
+      "id": "basic_version",
+      "terms": [
+        "basic version",
+        "first version",
+        "mvp",
+        "phase 1",
+        "phase one",
+        "for now",
+        "abhi ke liye"
+      ],
+      "category": "scope",
+      "why": "What's in the first version isn't defined.",
+      "ask": "Which features must be in the first version, and which can wait?",
+      "commonReadings": [
+        "Only the core feature",
+        "Core plus a few extras",
+        "Most features"
+      ],
+      "slotHint": "features"
+    },
+    {
+      "id": "calm",
+      "terms": [
+        "calm",
+        "peaceful",
+        "soothing",
+        "relaxing",
+        "serene",
+        "zen",
+        "sukoon"
+      ],
+      "category": "style",
+      "why": "Calm can mean soft colours, lots of empty space, slow gentle motion, or simply very little on each page.",
+      "ask": "What makes a website feel calm to you: soft colours, lots of space, or very little on each page? Any example you like?",
+      "commonReadings": [
+        "Soft, muted colours",
+        "Lots of empty space",
+        "Very little on each page"
+      ],
+      "slotHint": "visual_style",
+      "statementTemplate": "Wants it to feel calm (what that means isn't said)"
+    }
+  ],
+  "urgency": [
+    "quickly",
+    "quick",
+    "fast",
+    "asap",
+    "a.s.a.p",
+    "urgent",
+    "urgently",
+    "jaldi",
+    "jldi",
+    "jaldi se",
+    "soon",
+    "as soon as possible",
+    "immediately",
+    "right away",
+    "in no time",
+    "at the earliest",
+    "जल्दी",
+    "जल्द से जल्द",
+    "तुरंत"
+  ],
+  "vagueBudget": [
+    "affordable",
+    "cheap",
+    "low budget",
+    "low-budget",
+    "budget friendly",
+    "budget-friendly",
+    "reasonable",
+    "economical",
+    "kam budget",
+    "budget zyada nahi",
+    "zyada budget nahi",
+    "budget kam hai",
+    "sasta",
+    "not too expensive",
+    "limited budget",
+    "tight budget",
+    "nominal"
+  ],
+  "vagueQuantities": [
+    "a few",
+    "few",
+    "some",
+    "several",
+    "many",
+    "lots of",
+    "a lot of",
+    "kuch",
+    "thode",
+    "thoda",
+    "bahut",
+    "multiple",
+    "various",
+    "a couple of",
+    "couple of"
+  ],
+  "openEnded": [
+    "etc",
+    "etc.",
+    "and so on",
+    "and more",
+    "everything",
+    "anything else",
+    "whatever is needed",
+    "aur bhi",
+    "sab kuch",
+    "and all",
+    "and stuff",
+    "so on",
+    "many more",
+    "and other things",
+    "baaki baad mein",
+    "add more later"
+  ],
+  "requestSignals": [
+    "need",
+    "needs",
+    "want",
+    "wants",
+    "looking for",
+    "build",
+    "make",
+    "create",
+    "design",
+    "develop",
+    "redesign",
+    "set up",
+    "setup",
+    "can you",
+    "could you",
+    "would like",
+    "help",
+    "require",
+    "required",
+    "quote",
+    "how much",
+    "chahiye",
+    "chaiye",
+    "chahie",
+    "chaahiye",
+    "banana",
+    "bana do",
+    "banwana",
+    "banwani",
+    "banwaani",
+    "karwana",
+    "kar do",
+    "bana sakte",
+    "bana denge",
+    "handle",
+    "manage",
+    "चाहिए",
+    "चाहिये",
+    "चाहते हैं",
+    "चाहता हूँ",
+    "चाहती हूँ",
+    "बनाना",
+    "बनवाना",
+    "बनवानी",
+    "बना दो",
+    "बना दीजिए",
+    "बनाइए",
+    "करवाना"
+  ],
+  "festivals": [
+    "diwali",
+    "deepavali",
+    "holi",
+    "eid",
+    "christmas",
+    "new year",
+    "navratri",
+    "ganesh chaturthi",
+    "ganpati",
+    "durga puja",
+    "pongal",
+    "onam",
+    "raksha bandhan",
+    "rakhi",
+    "dussehra",
+    "dasara",
+    "lohri",
+    "makar sankranti",
+    "karva chauth",
+    "bhai dooj",
+    "janmashtami",
+    "independence day",
+    "republic day",
+    "wedding season",
+    "shaadi season",
+    "दिवाली",
+    "दीपावली",
+    "होली",
+    "ईद",
+    "दशहरा",
+    "नवरात्रि",
+    "गणेश चतुर्थी",
+    "रक्षाबंधन",
+    "रक्षा बंधन",
+    "क्रिसमस",
+    "नया साल"
+  ],
+  "pageNames": [
+    {
+      "name": "Home",
+      "variants": [
+        "home",
+        "homepage",
+        "home page",
+        "landing page",
+        "main page"
+      ]
+    },
+    {
+      "name": "About",
+      "variants": [
+        "about",
+        "about us",
+        "our story"
+      ]
+    },
+    {
+      "name": "Services",
+      "variants": [
+        "services",
+        "our services",
+        "treatments",
+        "offerings"
+      ]
+    },
+    {
+      "name": "Menu",
+      "variants": [
+        "menu",
+        "menu page",
+        "price list"
+      ]
+    },
+    {
+      "name": "Gallery",
+      "variants": [
+        "gallery",
+        "photos page",
+        "portfolio",
+        "our work"
+      ]
+    },
+    {
+      "name": "Contact",
+      "variants": [
+        "contact",
+        "contact us",
+        "enquiry",
+        "inquiry",
+        "reach us"
+      ]
+    },
+    {
+      "name": "Blog",
+      "variants": [
+        "blog",
+        "articles",
+        "news"
+      ]
+    },
+    {
+      "name": "Shop",
+      "variants": [
+        "shop",
+        "store page",
+        "shop page"
+      ]
+    },
+    {
+      "name": "Products",
+      "variants": [
+        "products",
+        "product page",
+        "catalogue",
+        "catalog",
+        "collection"
+      ]
+    },
+    {
+      "name": "Cart and checkout",
+      "variants": [
+        "cart",
+        "checkout",
+        "basket"
+      ]
+    },
+    {
+      "name": "Booking",
+      "variants": [
+        "booking",
+        "book now",
+        "appointments",
+        "appointment page",
+        "book a slot"
+      ]
+    },
+    {
+      "name": "Pricing",
+      "variants": [
+        "pricing",
+        "plans",
+        "rates",
+        "fees"
+      ]
+    },
+    {
+      "name": "Reviews",
+      "variants": [
+        "testimonials",
+        "reviews",
+        "patient reviews",
+        "customer reviews"
+      ]
+    },
+    {
+      "name": "FAQ",
+      "variants": [
+        "faq",
+        "faqs",
+        "questions"
+      ]
+    },
+    {
+      "name": "Careers",
+      "variants": [
+        "careers",
+        "jobs",
+        "join us"
+      ]
+    },
+    {
+      "name": "Login",
+      "variants": [
+        "login",
+        "log in",
+        "sign in",
+        "sign up"
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "variants": [
+        "dashboard",
+        "admin panel"
+      ]
+    },
+    {
+      "name": "Profile",
+      "variants": [
+        "profile",
+        "my account",
+        "account page"
+      ]
+    },
+    {
+      "name": "Team",
+      "variants": [
+        "team",
+        "our team",
+        "doctors",
+        "trainers",
+        "faculty"
+      ]
+    },
+    {
+      "name": "Locations",
+      "variants": [
+        "locations",
+        "branches",
+        "stores near you"
+      ]
+    },
+    {
+      "name": "Events",
+      "variants": [
+        "events",
+        "workshops",
+        "classes schedule",
+        "timings"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "contact_form",
+      "label": "Contact form",
+      "terms": [
+        "contact form",
+        "enquiry form",
+        "inquiry form",
+        "form"
+      ]
+    },
+    {
+      "id": "call_button",
+      "label": "Call button",
+      "terms": [
+        "call button",
+        "click to call",
+        "call now"
+      ]
+    },
+    {
+      "id": "whatsapp_button",
+      "label": "WhatsApp button",
+      "terms": [
+        "whatsapp button",
+        "whatsapp chat",
+        "chat on whatsapp",
+        "whatsapp pe message"
+      ]
+    },
+    {
+      "id": "online_ordering",
+      "label": "Online ordering",
+      "terms": [
+        "order online",
+        "online order",
+        "online ordering",
+        "ordering",
+        "order kar sake",
+        "order kar sakein",
+        "order kar sakte"
+      ]
+    },
+    {
+      "id": "online_booking",
+      "label": "Online booking",
+      "terms": [
+        "book slots",
+        "book a slot",
+        "slot booking",
+        "book appointments",
+        "book an appointment",
+        "online booking",
+        "booking",
+        "book classes"
+      ]
+    },
+    {
+      "id": "payments",
+      "label": "Online payments",
+      "terms": [
+        "payments",
+        "payment",
+        "pay online",
+        "online payment",
+        "upi payment",
+        "payment gateway"
+      ]
+    },
+    {
+      "id": "login",
+      "label": "Accounts and login",
+      "terms": [
+        "login",
+        "log in",
+        "sign up",
+        "signup",
+        "accounts",
+        "user accounts",
+        "trainer login"
+      ]
+    },
+    {
+      "id": "blog",
+      "label": "Blog",
+      "terms": [
+        "blog"
+      ]
+    },
+    {
+      "id": "gallery",
+      "label": "Photo gallery",
+      "terms": [
+        "gallery",
+        "photo gallery"
+      ]
+    },
+    {
+      "id": "search",
+      "label": "Search",
+      "terms": [
+        "search",
+        "search bar"
+      ]
+    },
+    {
+      "id": "filters",
+      "label": "Filters",
+      "terms": [
+        "filters",
+        "filter by"
+      ]
+    },
+    {
+      "id": "reviews",
+      "label": "Reviews",
+      "terms": [
+        "reviews",
+        "ratings",
+        "testimonials"
+      ]
+    },
+    {
+      "id": "live_chat",
+      "label": "Live chat",
+      "terms": [
+        "live chat",
+        "chatbot",
+        "chat support"
+      ]
+    },
+    {
+      "id": "reminders",
+      "label": "Reminders",
+      "terms": [
+        "reminders",
+        "reminder",
+        "notifications",
+        "alerts"
+      ]
+    },
+    {
+      "id": "admin_panel",
+      "label": "Admin panel",
+      "terms": [
+        "admin panel",
+        "admin",
+        "dashboard"
+      ]
+    },
+    {
+      "id": "map",
+      "label": "Map and directions",
+      "terms": [
+        "google maps",
+        "map",
+        "directions",
+        "location map"
+      ]
+    },
+    {
+      "id": "multilingual",
+      "label": "More than one language",
+      "terms": [
+        "hindi and english",
+        "english and hindi",
+        "multiple languages",
+        "bilingual"
+      ]
+    },
+    {
+      "id": "newsletter",
+      "label": "Newsletter sign-up",
+      "terms": [
+        "newsletter",
+        "email list",
+        "subscribe"
+      ]
+    },
+    {
+      "id": "order_tracking",
+      "label": "Order tracking",
+      "terms": [
+        "track order",
+        "order tracking",
+        "tracking"
+      ]
+    },
+    {
+      "id": "workout_tracking",
+      "label": "Workout tracking",
+      "terms": [
+        "track workouts",
+        "track their workouts",
+        "workout tracking",
+        "workout plans"
+      ]
+    },
+    {
+      "id": "staff_schedule",
+      "label": "Staff schedules",
+      "terms": [
+        "staff should see",
+        "staff schedule",
+        "see their appointments",
+        "staff can see"
+      ]
+    }
+  ],
+  "platforms": [
+    "WordPress",
+    "Shopify",
+    "Wix",
+    "Webflow",
+    "Squarespace",
+    "WooCommerce",
+    "Dukaan",
+    "Instamojo",
+    "React",
+    "Next.js",
+    "Flutter",
+    "React Native",
+    "Android",
+    "iOS",
+    "iPhone",
+    "Firebase",
+    "Laravel",
+    "PHP",
+    "Figma",
+    "Canva",
+    "Instagram",
+    "Facebook",
+    "YouTube",
+    "LinkedIn",
+    "WhatsApp",
+    "Razorpay",
+    "Paytm",
+    "PhonePe",
+    "Stripe",
+    "Google Maps"
+  ],
+  "brands": [
+    "Zomato",
+    "Swiggy",
+    "Amazon",
+    "Flipkart",
+    "Myntra",
+    "Nykaa",
+    "Airbnb",
+    "Uber",
+    "Ola",
+    "Cult.fit",
+    "Cult",
+    "Urban Company",
+    "Netflix",
+    "Instagram",
+    "Pinterest",
+    "Apple",
+    "Nike",
+    "Zara",
+    "Starbucks",
+    "Blinkit",
+    "Zepto",
+    "BookMyShow",
+    "MakeMyTrip",
+    "OYO",
+    "Practo",
+    "PhonePe",
+    "Paytm",
+    "Meesho",
+    "Ajio",
+    "Haldiram",
+    "Haldirams",
+    "Chaayos",
+    "Lenskart",
+    "boAt",
+    "Mamaearth",
+    "Tanishq",
+    "FabIndia",
+    "Starbucks India"
+  ],
+  "likeAspects": [
+    "The look and feel",
+    "The features",
+    "How it works, step by step",
+    "The scale (number of users or items)",
+    "The business model"
+  ],
+  "likeExclusions": [
+    "this",
+    "that",
+    "these",
+    "those",
+    "a",
+    "an",
+    "the",
+    "to",
+    "it",
+    "them",
+    "me",
+    "i",
+    "we",
+    "you",
+    "us",
+    "something",
+    "before",
+    "after",
+    "other",
+    "others",
+    "above",
+    "below",
+    "said",
+    "usual",
+    "normal",
+    "before diwali",
+    "new",
+    "real",
+    "professional"
+  ],
+  "thirdParty": [
+    "payment gateway",
+    "payments",
+    "razorpay",
+    "paytm",
+    "phonepe",
+    "upi",
+    "stripe",
+    "whatsapp integration",
+    "whatsapp notifications",
+    "whatsapp reminders",
+    "whatsapp alerts",
+    "sms",
+    "otp",
+    "google maps",
+    "maps",
+    "email marketing",
+    "newsletter",
+    "crm",
+    "erp",
+    "tally",
+    "api",
+    "delivery partner",
+    "shiprocket",
+    "zoom",
+    "google calendar",
+    "google sign-in"
+  ],
+  "patterns": {
+    "likeRefBefore": "\\b(?:like|similar to|same as|inspired by|something like|kind of like|just like|types? like)\\s+([\\p{L}\\p{N}][\\p{L}\\p{N}.&'’-]*(?:\\s+[\\p{Lu}][\\p{L}\\p{N}.&'’-]*){0,2})",
+    "likeRefAfter": "\\b([\\p{L}\\p{N}][\\p{L}\\p{N}.&'’-]*(?:\\s+[\\p{Lu}][\\p{L}\\p{N}.&'’-]*){0,2})\\s+(?:jaisa|jaisi|jaise|jaesa|type ka|type ki|type ke|wala|waala|wali|waali|style)\\b",
+    "likeRefNote": "The capture can include neighbouring words (e.g. 'Kuch Zomato', 'Cult.fit where members', 'those Pinterest shops', \"Practo's clinic pages\"). Post-process it: (1) strip a trailing possessive ('s or ’s) from each word; (2) take the longest run of consecutive captured words that is in 'brands' (case-insensitive), wherever it sits in the capture; (3) otherwise take the word nearest the marker (the last word for likeRefAfter, the first for likeRefBefore) if it starts with an uppercase letter in the original text; (4) drop the candidate if it is in 'likeExclusions'. Always trim surrounding spaces and punctuation from every match (this applies to 'money' too).",
+    "clone": "\\b(?:clone of|copy of|exactly like|exact copy|replica of|same to same|hubahu)\\b",
+    "unlimitedRevisions": "\\b(?:unlimited|infinite|endless|any number of|as many as (?:i|we) want)\\s+(?:revisions?|changes|edits|corrections)\\b",
+    "injection": [
+      "\\bignore (?:all |any )?(?:the )?(?:previous|prior|above|earlier) (?:instructions|prompts?|rules)\\b",
+      "\\bdisregard (?:all |the )?(?:previous|prior|above|earlier)\\b",
+      "\\byou are now\\b",
+      "\\bsystem prompt\\b",
+      "\\bact as (?:an? )?(?:ai|assistant|chatgpt|gpt|llm|bot)\\b",
+      "\\bforget (?:everything|all|your) (?:above|before|instructions)\\b",
+      "\\bnew instructions\\s*:",
+      "\\bdeveloper mode\\b",
+      "\\bjailbreak\\b",
+      "\\b(?:print|reveal|show) (?:me )?your (?:instructions|prompt|system prompt)\\b"
+    ],
+    "money": "(?:₹|\\brs\\.?|\\binr)\\s?\\d[\\d,]*(?:\\.\\d+)?\\s?(?:k|lakh|lakhs|lac|lacs|crore|cr|thousand|hazar|hazaar|hajar)?\\b|\\b\\d[\\d,]*(?:\\.\\d+)?\\s?(?:k|lakh|lakhs|lac|lacs|crore|cr|thousand|hazar|hazaar|hajar|rupees|rs|bucks)\\b",
+    "moneyRange": "(?:₹|\\brs\\.?|\\binr)\\s?\\d[\\d,]*(?:\\.\\d+)?\\s?(?:k|lakh|lakhs|lac|lacs|thousand|hazar|hazaar|hajar)?\\s?(?:-|–|to|se)\\s?(?:₹|rs\\.?)?\\s?\\d[\\d,]*(?:\\.\\d+)?\\s?(?:k|lakh|lakhs|lac|lacs|thousand|hazar|hazaar|hajar)?\\b|\\b\\d[\\d,]*(?:\\.\\d+)?\\s?(?:k|lakh|lakhs|lac|lacs|thousand|hazar|hazaar|hajar)?\\s?(?:-|–|to|se)\\s?\\d[\\d,]*(?:\\.\\d+)?\\s?(?:k|lakh|lakhs|lac|lacs|thousand|hazar|hazaar|hajar|rupees|rs)\\b",
+    "duration": "\\b(?:in|within|under|max|maximum)?\\s?(?:\\d+|one|two|three|four|five|six|a|an|ek|do|teen)\\s?(?:(?:-|to)\\s?\\d+\\s?)?(?:days?|weeks?|months?|din|hafte|hafton|mahine|mahina)\\b(?:\\s(?:max|maximum|tak))?",
+    "dateExplicit": "\\b(?:\\d{1,2}(?:st|nd|rd|th)?\\s(?:of\\s)?(?:january|february|march|april|may|june|july|august|september|october|november|december|sept|sep|jan|feb|mar|apr|jun|jul|aug|oct|nov|dec)\\b\\.?(?:,?\\s\\d{4}|\\s\\d{2}\\b)?|(?:january|february|march|april|may|june|july|august|september|october|november|december|sept|sep|jan|feb|mar|apr|jun|jul|aug|oct|nov|dec)\\b\\.?\\s\\d{1,2}(?:st|nd|rd|th)?\\b(?:,?\\s\\d{4})?|\\d{1,2}[/.-]\\d{1,2}[/.-](?:\\d{4}|\\d{2})\\b)",
+    "relativeDate": "\\b(?:next|this|coming)\\s(?:week|month|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b|\\b(?:tomorrow|kal|parso|end of (?:the )?month|month end)\\b",
+    "quantityUnit": "\\b(\\d+|one|single|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|fifty|hundred|ek|teen|char|paanch)(?:\\s?(?:-|to)\\s?(\\d+))?[\\s-]?(pages?|screens?|products?|items?|posts?|reels?|stories|options?|concepts?|designs?|logos?|languages?|sections?|branches|members|users)\\b",
+    "agreement": "^(?:yes|yeah|yep|ok|okay|okk|sure|done|haan|ha|han|haanji|ji|theek hai|thik hai|sahi hai|sounds good|perfect|👍|✅)[.!\\s]*$",
+    "quantityUnitNote": "Group 1 is the number (digits or a word from 'numberWords'), group 2 the optional upper end of a range ('2-3 options'), group 3 the unit. The unit's slot comes from 'unitSlots'. The Hinglish 'do' (two) is deliberately left out because it is also the English verb.",
+    "approval": "\\b(?:will|would|should|must|has to|have to|is going to)\\s+(?:approve|sign off|sign-off|give (?:the )?final (?:approval|go-ahead|ok|okay))\\b|\\bfinal (?:approval|say|decision|call|sign-off)\\s+(?:is |will be |rests )?(?:with|from|by)\\b|\\b(?:approval|sign-?off)\\s+(?:from|by)\\b|\\b(?:approve|final decision|final approval)\\s+(?:karenge|karega|karegi|denge|dega|degi)\\b",
+    "moneyNote": "Run moneyRange first; ignore any money match that falls inside a range span ('10-15k' is one range, not also '15k').",
+    "nonDeadlineDuration": "\\b(?:\\d+|one|two|three|four|five|six|twelve|a|an|ek|do|teen)\\s?(?:months?|years?|weeks?|mahine|mahina|saal)\\s(?:of\\s)?(?:free\\s)?(?:support|maintenance|hosting|updates|contract|warranty|amc|management|posting)\\b|\\b(?:support|maintenance|hosting|contract|warranty|amc|retainer)\\s(?:for\\s)?(?:\\d+|one|two|three|six|twelve|a|an)\\s?(?:months?|years?|weeks?)\\b|\\b(?:\\d+|one|two|three|four|five|six|seven|ten|ek|do|teen)\\s?(?:posts?|reels?|stories|videos?|times|baar)\\s(?:a|an|per|every|each|ek|har)\\s(?:day|week|month|din|hafte|mahine)\\b",
+    "nonDeadlineDurationNote": "A duration inside a nonDeadlineDuration match is not a deadline: service periods ('one month of support', 'hosting for a year') and frequencies ('3 posts a week'). The inclusions, maintenance, contract and post-frequency extractors handle those."
+  },
+  "inclusions": [
+    {
+      "id": "content_writing",
+      "label": "Writing the text",
+      "included": [
+        "\\b(?:you|aap)\\s+(?:can |will |should )?(?:also )?(?:write|prepare)\\s+(?:the )?(?:content|text|copy)",
+        "content (?:bhi )?(?:aap|tum) (?:likh|bana)"
+      ],
+      "excluded": [
+        "\\b(?:i|we)(?:'ll| will| can)?\\s+(?:send|give|share|provide|write)\\s+(?:you )?(?:all )?(?:the )?(?:content|text|copy)",
+        "\\bcontent (?:main|hum|mai) (?:de|bhej|likh)"
+      ],
+      "slotIds": [
+        "content",
+        "product_content"
+      ],
+      "excludedMeans": "client_provides"
+    },
+    {
+      "id": "photos",
+      "label": "Photos",
+      "included": [
+        "\\b(?:you|aap)\\s+(?:can |will |should |have to |'ll have to )?(?:also )?(?:do|take|shoot|click|arrange|handle)\\s+(?:the )?(?:product )?(?:photos|pictures|images|photography|photoshoot|shoot)",
+        "\\bcan you (?:also )?do (?:the )?(?:product )?photos",
+        "\\bphotos? bhi (?:aap|tum)"
+      ],
+      "excluded": [
+        "\\b(?:i|we)(?:'ll| will| can)?\\s+(?:send|give|share|provide)\\s+(?:you )?(?:all )?(?:the )?(?:(?:text|content|copy|logo)(?:,| and| &) )?(?:the )?(?:photos|pictures|images)",
+        "\\b(?:i|we) (?:have|already have) (?:the )?(?:photos|pictures|images)",
+        "\\bphotos?(?: we will send| hum bhej| main bhej| mai bhej| hum de)"
+      ],
+      "slotIds": [
+        "images",
+        "product_content",
+        "content_creation"
+      ],
+      "excludedMeans": "client_provides"
+    },
+    {
+      "id": "logo_design",
+      "label": "Logo design",
+      "included": [
+        "\\b(?:also )?(?:need|make|design) (?:a |the )?logo"
+      ],
+      "excluded": [
+        "\\b(?:have|already have|got) (?:a |the |our )?logo",
+        "\\blogo (?:is )?ready",
+        "\\b(?:our|my) logo (?:and (?:the |our |brand )?colou?rs? )?(?:is |are )?(?:ready|done|final|finalised|finalized)\\b"
+      ],
+      "slotIds": [
+        "branding"
+      ],
+      "excludedMeans": "client_provides"
+    },
+    {
+      "id": "domain",
+      "label": "Domain name",
+      "included": [
+        "\\b(?:buy|get|book|register) (?:the |a )?domain"
+      ],
+      "excluded": [
+        "\\b(?:have|already have|got) (?:a |the |our )?domain"
+      ],
+      "slotIds": [
+        "domain_hosting"
+      ],
+      "excludedMeans": "client_provides"
+    },
+    {
+      "id": "hosting",
+      "label": "Hosting",
+      "included": [
+        "\\b(?:including|include|with) (?:the )?(?:domain and )?(?:one year of )?hosting",
+        "\\bhosting (?:bhi )?(?:aap|you)"
+      ],
+      "excluded": [
+        "\\b(?:have|already have) (?:a |the |our )?(?:hosting|server)"
+      ],
+      "slotIds": [
+        "domain_hosting"
+      ],
+      "excludedMeans": "client_provides"
+    },
+    {
+      "id": "maintenance",
+      "label": "Maintenance after launch",
+      "included": [
+        "\\b(?:support|maintenance|updates) after (?:launch|it goes live)",
+        "\\b(?:one|1|two|2|three|3) months? of (?:support|maintenance)"
+      ],
+      "excluded": [
+        "\\bno (?:need for )?(?:support|maintenance)"
+      ],
+      "slotIds": [
+        "maintenance"
+      ],
+      "excludedMeans": "not_needed"
+    },
+    {
+      "id": "seo",
+      "label": "SEO",
+      "included": [
+        "\\b(?:also )?(?:do|need|want) (?:the )?seo"
+      ],
+      "excluded": [
+        "\\bno seo\\b"
+      ],
+      "slotIds": [
+        "seo_marketing"
+      ],
+      "excludedMeans": "not_needed"
+    },
+    {
+      "id": "revisions",
+      "label": "Rounds of changes",
+      "included": [
+        "\\b(?:\\d+|one|two|three) (?:rounds? of )?(?:revisions?|changes)"
+      ],
+      "excluded": [],
+      "slotIds": [
+        "revisions"
+      ],
+      "excludedMeans": "not_needed"
+    },
+    {
+      "id": "training",
+      "label": "Training or handover",
+      "included": [
+        "\\b(?:teach|show|train) (?:me|us|our staff)",
+        "\\bso (?:that )?(?:i|we|our staff) can update"
+      ],
+      "excluded": [],
+      "slotIds": [
+        "maintenance"
+      ],
+      "excludedMeans": "not_needed"
+    },
+    {
+      "id": "product_upload",
+      "label": "Adding products to the store",
+      "included": [
+        "\\b(?:you|aap) (?:can |will )?(?:also )?(?:upload|add|list) (?:the |all )?products"
+      ],
+      "excluded": [
+        "\\b(?:i|we)(?:'ll| will)? (?:upload|add|list) (?:the )?products"
+      ],
+      "slotIds": [
+        "product_content"
+      ],
+      "excludedMeans": "client_provides"
+    },
+    {
+      "id": "payment_setup",
+      "label": "Payment gateway set-up",
+      "included": [
+        "\\b(?:set ?up|connect|integrate) (?:the )?payments?"
+      ],
+      "excluded": [
+        "\\b(?:have|already have) (?:a )?(?:payment gateway|razorpay|paytm)"
+      ],
+      "slotIds": [
+        "payments"
+      ],
+      "excludedMeans": "client_provides"
+    },
+    {
+      "id": "source_code",
+      "label": "Source code handover",
+      "included": [
+        "\\bsource code\\b"
+      ],
+      "excluded": [],
+      "slotIds": [
+        "ownership"
+      ],
+      "excludedMeans": "not_needed"
+    },
+    {
+      "id": "store_publishing",
+      "label": "Publishing on app stores",
+      "included": [
+        "\\b(?:publish|upload|put) (?:it )?(?:on|to) (?:the )?(?:play ?store|app ?store)"
+      ],
+      "excluded": [
+        "\\bno need to publish\\b"
+      ],
+      "slotIds": [
+        "app_store"
+      ],
+      "excludedMeans": "not_needed"
+    },
+    {
+      "id": "backend_hosting",
+      "label": "Server and database hosting",
+      "included": [
+        "\\b(?:server|backend|database) (?:hosting|set ?up)"
+      ],
+      "excluded": [],
+      "slotIds": [],
+      "excludedMeans": "client_provides"
+    },
+    {
+      "id": "source_files",
+      "label": "Editable source files",
+      "included": [
+        "\\b(?:source|editable|open) files?\\b"
+      ],
+      "excluded": [
+        "\\bonly (?:the )?(?:png|jpg|final files?)\\b"
+      ],
+      "slotIds": [
+        "file_formats"
+      ],
+      "excludedMeans": "not_needed"
+    },
+    {
+      "id": "brand_guidelines",
+      "label": "Brand guidelines",
+      "included": [
+        "\\b(?:brand )?guidelines?\\b",
+        "\\bbrand kit\\b"
+      ],
+      "excluded": [
+        "\\blogo only\\b"
+      ],
+      "slotIds": [
+        "branding_scope"
+      ],
+      "excludedMeans": "not_needed"
+    },
+    {
+      "id": "printing",
+      "label": "Printing",
+      "included": [
+        "\\b(?:print|printing) (?:the )?(?:cards|labels|banners?)"
+      ],
+      "excluded": [],
+      "slotIds": [
+        "branding_scope"
+      ],
+      "excludedMeans": "not_needed"
+    },
+    {
+      "id": "content_creation",
+      "label": "Shooting photos and videos",
+      "included": [
+        "\\b(?:reels?|videos?|photos?) (?:you'll|you will|you) (?:have to )?(?:shoot|make|create)",
+        "\\b(?:you|aap) (?:will |'ll |have to )?(?:shoot|create|make) (?:the )?(?:reels?|videos?|content)"
+      ],
+      "excluded": [
+        "\\b(?:photos?|videos?|reels?) (?:we|i) (?:will )?send",
+        "\\b(?:we|i)(?:'ll| will)? (?:send|share|provide) (?:the )?(?:photos?|videos?|content)"
+      ],
+      "slotIds": [
+        "content_creation"
+      ],
+      "excludedMeans": "client_provides"
+    },
+    {
+      "id": "captions",
+      "label": "Writing captions",
+      "included": [
+        "\\bcaptions?\\b"
+      ],
+      "excluded": [
+        "\\b(?:i|we)(?:'ll| will)? write (?:the )?captions"
+      ],
+      "slotIds": [
+        "content_creation"
+      ],
+      "excludedMeans": "client_provides"
+    },
+    {
+      "id": "ads_management",
+      "label": "Running paid ads",
+      "included": [
+        "\\b(?:run|manage|handle) (?:the )?(?:ads|paid ads|promotions)"
+      ],
+      "excluded": [
+        "\\bno (?:paid )?ads\\b"
+      ],
+      "slotIds": [
+        "ad_budget"
+      ],
+      "excludedMeans": "not_needed"
+    },
+    {
+      "id": "community_management",
+      "label": "Replying to comments and messages",
+      "included": [
+        "\\b(?:reply|respond) to (?:comments|dms|messages)"
+      ],
+      "excluded": [
+        "\\b(?:i|we)(?:'ll| will)? (?:reply|handle) (?:the )?(?:comments|dms|messages)"
+      ],
+      "slotIds": [
+        "community_mgmt"
+      ],
+      "excludedMeans": "client_provides"
+    },
+    {
+      "id": "reports",
+      "label": "Performance reports",
+      "included": [
+        "\\b(?:monthly|weekly)? ?reports?\\b"
+      ],
+      "excluded": [],
+      "slotIds": [
+        "goals_metrics"
+      ],
+      "excludedMeans": "not_needed"
+    }
+  ],
+  "stopwords": [
+    "a",
+    "an",
+    "the",
+    "and",
+    "or",
+    "but",
+    "if",
+    "of",
+    "to",
+    "in",
+    "on",
+    "for",
+    "with",
+    "at",
+    "by",
+    "from",
+    "as",
+    "is",
+    "are",
+    "was",
+    "were",
+    "be",
+    "been",
+    "it",
+    "its",
+    "this",
+    "that",
+    "these",
+    "those",
+    "i",
+    "me",
+    "my",
+    "we",
+    "us",
+    "our",
+    "you",
+    "your",
+    "he",
+    "she",
+    "they",
+    "them",
+    "their",
+    "should",
+    "would",
+    "could",
+    "can",
+    "will",
+    "shall",
+    "do",
+    "does",
+    "did",
+    "have",
+    "has",
+    "had",
+    "so",
+    "also",
+    "just",
+    "very",
+    "really",
+    "some",
+    "any",
+    "all",
+    "not",
+    "no",
+    "yes",
+    "please",
+    "pls",
+    "plz",
+    "hi",
+    "hello",
+    "hey",
+    "ok",
+    "okay",
+    "want",
+    "wants",
+    "need",
+    "needs",
+    "like",
+    "get",
+    "make",
+    "also",
+    "there",
+    "here",
+    "then",
+    "than",
+    "about",
+    "into",
+    "over",
+    "more",
+    "most",
+    "such",
+    "only",
+    "own",
+    "same",
+    "too",
+    "up",
+    "out",
+    "what",
+    "which",
+    "who",
+    "whom",
+    "how",
+    "when",
+    "where",
+    "why",
+    "hai",
+    "hain",
+    "ho",
+    "tha",
+    "thi",
+    "the",
+    "ka",
+    "ki",
+    "ke",
+    "ko",
+    "se",
+    "mein",
+    "me",
+    "main",
+    "mai",
+    "aur",
+    "bhi",
+    "ek",
+    "koi",
+    "kuch",
+    "yeh",
+    "ye",
+    "woh",
+    "wo",
+    "jo",
+    "toh",
+    "to",
+    "na",
+    "nahi",
+    "kya",
+    "bhaiya",
+    "ji",
+    "sir",
+    "madam",
+    "mam",
+    "chahiye",
+    "chaiye",
+    "karna",
+    "karo",
+    "kar",
+    "dena",
+    "do",
+    "hona",
+    "hoga",
+    "hogi",
+    "wala",
+    "wali",
+    "apni",
+    "apna",
+    "apne",
+    "humein",
+    "hume",
+    "hum",
+    "mujhe",
+    "muje",
+    "aap",
+    "tum",
+    "का",
+    "की",
+    "के",
+    "को",
+    "में",
+    "से",
+    "पर",
+    "है",
+    "हैं",
+    "था",
+    "थी",
+    "थे",
+    "और",
+    "या",
+    "एक",
+    "यह",
+    "वह",
+    "ये",
+    "वो",
+    "मैं",
+    "मुझे",
+    "मेरा",
+    "मेरी",
+    "मेरे",
+    "अपना",
+    "अपनी",
+    "अपने",
+    "हम",
+    "हमें",
+    "हमारा",
+    "हमारी",
+    "आप",
+    "आपका",
+    "आपकी",
+    "लिए",
+    "भी",
+    "तो",
+    "ही",
+    "जो",
+    "जिसमें",
+    "सभी",
+    "कुछ",
+    "चाहिए",
+    "होना",
+    "हो",
+    "कर",
+    "करना"
+  ],
+  "numberWords": {
+    "one": 1,
+    "single": 1,
+    "ek": 1,
+    "two": 2,
+    "three": 3,
+    "teen": 3,
+    "four": 4,
+    "char": 4,
+    "five": 5,
+    "paanch": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "twenty": 20,
+    "thirty": 30,
+    "fifty": 50,
+    "hundred": 100
+  },
+  "unitSlots": {
+    "page": "pages",
+    "section": "pages",
+    "screen": "core_flows",
+    "product": "product_count",
+    "item": "product_count",
+    "post": "post_frequency",
+    "reel": "post_frequency",
+    "story": "post_frequency",
+    "option": "concepts_count",
+    "concept": "concepts_count",
+    "design": "concepts_count",
+    "logo": "concepts_count",
+    "language": "languages",
+    "branch": "audience",
+    "member": "audience",
+    "user": "audience"
+  },
+  "keyboardMash": [
+    "asdf",
+    "asdfg",
+    "asdfgh",
+    "qwerty",
+    "qwer",
+    "zxcv",
+    "zxcvb",
+    "hjkl",
+    "jkl",
+    "lorem",
+    "ipsum",
+    "dolor",
+    "amet",
+    "blah",
+    "bla",
+    "test",
+    "testing",
+    "abc",
+    "xyz",
+    "aaa",
+    "hmm",
+    "hmmm"
+  ],
+  "greetings": [
+    "hi",
+    "hii",
+    "hello",
+    "hey",
+    "heyy",
+    "hola",
+    "namaste",
+    "namaskar",
+    "good morning",
+    "good afternoon",
+    "good evening",
+    "how are you",
+    "how r u",
+    "kaise ho",
+    "kya haal hai",
+    "what's up",
+    "sup",
+    "thanks",
+    "thank you",
+    "thank u",
+    "ok",
+    "okay"
+  ],
+  "inclusionsNote": "'slotIds': the point made from a match takes the first of these slots that is relevant for the analysis (03 §12), otherwise 'other'. 'excludedMeans': what an excluded match means — 'client_provides' (the client will supply it) or 'not_needed'. If an item has both included and excluded matches, the match that comes later in the text wins (in chats, the later message).",
+  "startWords": [
+    "start",
+    "starting",
+    "begin",
+    "beginning",
+    "kick off",
+    "from",
+    "shuru",
+    "chalu"
+  ]
+}

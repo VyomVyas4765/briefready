@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "notes": "Used by npm run calibrate:clustering: embed both texts, compute cosine similarity, choose GAP_TAU that best separates same=true from same=false. Record the chosen value and accuracy in CHANGES.md.",
+  "pairs": [
+    {
+      "a": "Clean, minimal design with lots of white space",
+      "b": "Minimal, clean visual style",
+      "same": true
+    },
+    {
+      "a": "Within two weeks",
+      "b": "In about 2 weeks",
+      "same": true
+    },
+    {
+      "a": "Works well on mobile phones",
+      "b": "Looks good on phones",
+      "same": true
+    },
+    {
+      "a": "Under ten thousand rupees",
+      "b": "Below ₹10,000",
+      "same": true
+    },
+    {
+      "a": "Show the menu online",
+      "b": "Display the menu on the website",
+      "same": true
+    },
+    {
+      "a": "Book classes from the app",
+      "b": "Reserve a class slot in the app",
+      "same": true
+    },
+    {
+      "a": "Built with the latest technology",
+      "b": "Uses an up-to-date tech stack",
+      "same": true
+    },
+    {
+      "a": "Very few pages",
+      "b": "Just a couple of pages",
+      "same": true
+    },
+    {
+      "a": "Elegant styling with lots of space",
+      "b": "Classy, minimal and elegant look",
+      "same": true
+    },
+    {
+      "a": "Same look and colours as Zomato",
+      "b": "Visual style similar to Zomato",
+      "same": true
+    },
+    {
+      "a": "Clean, minimal design",
+      "b": "Built with the latest technology",
+      "same": false
+    },
+    {
+      "a": "Within a week",
+      "b": "Within a month",
+      "same": false
+    },
+    {
+      "a": "Only a few pages",
+      "b": "A plain, uncluttered design",
+      "same": false
+    },
+    {
+      "a": "Elegant, minimal styling",
+      "b": "Rich visuals and animations",
+      "same": false
+    },
+    {
+      "a": "Same look as Zomato",
+      "b": "Online ordering like Zomato",
+      "same": false
+    },
+    {
+      "a": "More followers",
+      "b": "More orders from Instagram",
+      "same": false
+    },
+    {
+      "a": "Low cost",
+      "b": "Few pages",
+      "same": false
+    },
+    {
+      "a": "Works well on phones",
+      "b": "Clean, minimal design",
+      "same": false
+    },
+    {
+      "a": "Daily posts",
+      "b": "Posts every week",
+      "same": false
+    },
+    {
+      "a": "Simple navigation for customers",
+      "b": "Cheap to build",
+      "same": false
+    }
+  ]
+}

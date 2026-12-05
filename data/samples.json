@@ -1,0 +1,503 @@
+{
+  "version": 1,
+  "notes": "Samples power the Examples page, the Home sample chips (the 4 samples with featured=true, in file order, labelled with chipLabel; see docs/04 §5.2) and the eval. Precomputed results go to apps/web/public/samples/<id>.json with analysis id 'sample-<id>'. 'expect' is checked in full mode by npm run eval (targets in docs/06 §5); 'rulesExpect' is checked in rules mode by unit tests and must pass 100%. Field meanings are in docs/06 §5. Only the fields present are compared.",
+  "samples": [
+    {
+      "id": "modern-website",
+      "title": "Modern website, quickly",
+      "chipLabel": "Modern website",
+      "featured": true,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": [
+        "Problem statement example",
+        "Very short"
+      ],
+      "text": "Build a modern website quickly",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "website",
+        "unclearPhrases": [
+          "modern",
+          "quickly"
+        ],
+        "missingSlots": [
+          "pages",
+          "features",
+          "budget",
+          "content",
+          "sign_off"
+        ],
+        "confirmedContains": [
+          "website"
+        ],
+        "band": "not_ready",
+        "maxVisibleQuestions": 7
+      },
+      "rulesExpect": {
+        "primaryType": "website",
+        "confirmedCount": 1,
+        "unclearPhrases": [
+          "modern",
+          "quickly"
+        ],
+        "missingSlots": [
+          "pages",
+          "features",
+          "budget",
+          "content",
+          "sign_off"
+        ],
+        "visibleQuestions": 7,
+        "band": "not_ready"
+      }
+    },
+    {
+      "id": "bakery-hinglish",
+      "title": "Bakery website (Hinglish)",
+      "chipLabel": "Bakery in Hinglish",
+      "featured": true,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": [
+        "Hinglish",
+        "Like X"
+      ],
+      "text": "Hi bhaiya, mujhe apni bakery ke liye ek simple website chahiye. Kuch Zomato jaisa jisme menu dikhe aur log online order kar sakein. Photos main bhej dunga. Diwali se pehle ho jaye toh best hai, budget zyada nahi hai.",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "website",
+        "unclearPhrases": [
+          "simple",
+          "Zomato jaisa",
+          "Diwali se pehle",
+          "budget zyada nahi"
+        ],
+        "confirmedContains": [
+          "menu",
+          "order"
+        ],
+        "inclusions": {
+          "photos": "excluded"
+        },
+        "missingSlots": [
+          "content",
+          "sign_off",
+          "domain_hosting"
+        ],
+        "band": "not_ready",
+        "likeRefs": [
+          "Zomato"
+        ]
+      },
+      "rulesExpect": {
+        "primaryType": "website",
+        "inclusions": {
+          "photos": "excluded"
+        },
+        "likeRefs": [
+          "Zomato"
+        ],
+        "unclearSlots": [
+          "deadline",
+          "budget"
+        ]
+      }
+    },
+    {
+      "id": "gym-app",
+      "title": "Gym app like Cult.fit",
+      "chipLabel": "Gym app",
+      "featured": true,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": [
+        "Mobile app",
+        "Like X"
+      ],
+      "text": "We want an app for our gym, something like Cult.fit, where members can book classes and track their workouts. It should be user friendly and modern. We need it in 2 months. We have around 400 members right now.",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "mobile_app",
+        "unclearPhrases": [
+          "Cult.fit",
+          "user friendly",
+          "modern"
+        ],
+        "confirmedContains": [
+          "book classes",
+          "2 months",
+          "400 members"
+        ],
+        "missingSlots": [
+          "app_platforms",
+          "budget",
+          "app_store",
+          "sign_off"
+        ],
+        "band": "not_ready",
+        "likeRefs": [
+          "Cult.fit"
+        ]
+      },
+      "rulesExpect": {
+        "primaryType": "mobile_app",
+        "likeRefs": [
+          "Cult.fit"
+        ]
+      }
+    },
+    {
+      "id": "clothing-logo",
+      "title": "Logo for a clothing brand",
+      "featured": false,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": [
+        "Branding"
+      ],
+      "text": "Need a logo for my clothing brand, something minimal but premium. Maybe 2-3 options to start with. Colours you decide. Brand name is Kaarigar Threads.",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "branding",
+        "unclearPhrases": [
+          "minimal",
+          "premium"
+        ],
+        "confirmedContains": [
+          "2-3 options",
+          "Kaarigar Threads"
+        ],
+        "missingSlots": [
+          "deadline",
+          "budget",
+          "file_formats",
+          "logo_usage"
+        ],
+        "band": "not_ready"
+      },
+      "rulesExpect": {
+        "primaryType": "branding",
+        "unclearPhrases": [
+          "minimal",
+          "premium"
+        ]
+      }
+    },
+    {
+      "id": "restaurant-instagram",
+      "title": "Restaurant Instagram",
+      "featured": false,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": [
+        "Social media"
+      ],
+      "text": "Can you handle our restaurant's Instagram? We want more followers and engagement. Posts daily, reels also. Starting next week. Photos we will send, but reels you'll have to shoot.",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "social_media",
+        "unclearPhrases": [
+          "more followers"
+        ],
+        "confirmedContains": [
+          "daily",
+          "reels",
+          "next week"
+        ],
+        "inclusions": {
+          "photos": "excluded",
+          "content_creation": "included"
+        },
+        "missingSlots": [
+          "budget",
+          "contract_length",
+          "approvals"
+        ],
+        "band": "not_ready"
+      },
+      "rulesExpect": {
+        "primaryType": "social_media",
+        "inclusions": {
+          "photos": "excluded",
+          "content_creation": "included"
+        }
+      }
+    },
+    {
+      "id": "candle-store",
+      "title": "Handmade candle store",
+      "featured": false,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": [
+        "Online store",
+        "Like X"
+      ],
+      "text": "I sell handmade candles and want an online store with payments. Around 30 products for now. It should look aesthetic, like those Pinterest shops. Can you also do the product photos? Budget around 25k.",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "ecommerce",
+        "unclearPhrases": [
+          "aesthetic",
+          "Pinterest"
+        ],
+        "confirmedContains": [
+          "payments",
+          "30 products",
+          "25k"
+        ],
+        "inclusions": {
+          "photos": "included"
+        },
+        "missingSlots": [
+          "shipping",
+          "store_platform",
+          "deadline"
+        ],
+        "band": "not_ready",
+        "likeRefs": [
+          "Pinterest"
+        ],
+        "risks": [
+          "third_party"
+        ]
+      },
+      "rulesExpect": {
+        "primaryType": "ecommerce",
+        "inclusions": {
+          "photos": "included"
+        },
+        "risks": [
+          "third_party"
+        ],
+        "likeRefs": [
+          "Pinterest"
+        ]
+      }
+    },
+    {
+      "id": "salon-booking",
+      "title": "Salon booking system",
+      "featured": false,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": [
+        "Web app"
+      ],
+      "text": "Need a booking system for my salon. Customers should book slots online, staff should see their appointments, and WhatsApp reminders would be great. Basic version first, we can add more later. We have 3 branches in Pune.",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "web_app",
+        "unclearPhrases": [
+          "Basic version first"
+        ],
+        "confirmedContains": [
+          "book slots online",
+          "WhatsApp reminders",
+          "3 branches"
+        ],
+        "risks": [
+          "third_party",
+          "open_scope"
+        ],
+        "missingSlots": [
+          "budget",
+          "deadline",
+          "sign_off",
+          "maintenance"
+        ],
+        "band": "not_ready"
+      },
+      "rulesExpect": {
+        "primaryType": "web_app",
+        "risks": [
+          "third_party",
+          "open_scope"
+        ]
+      }
+    },
+    {
+      "id": "chat-sweet-shop",
+      "title": "WhatsApp chat: sweet shop (changes mind)",
+      "chipLabel": "Chat with mixed messages",
+      "featured": true,
+      "mode": "freelancer",
+      "kind": "chat",
+      "tags": [
+        "Chat export",
+        "Contradictions",
+        "Hinglish"
+      ],
+      "chatFile": "chat-android-sample.txt",
+      "clientSender": "Kapoor Sweets",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "website",
+        "contradictionSlots": [
+          "pages",
+          "budget"
+        ],
+        "unclearPhrases": [
+          "premium",
+          "Haldiram jaisa",
+          "Diwali se pehle"
+        ],
+        "inclusions": {
+          "photos": "excluded"
+        },
+        "mediaSkipped": 2,
+        "deletedMessages": 1,
+        "band": "not_ready",
+        "likeRefs": [
+          "Haldiram"
+        ]
+      },
+      "rulesExpect": {
+        "primaryType": "website",
+        "contradictionSlots": [
+          "pages",
+          "budget"
+        ],
+        "inclusions": {
+          "photos": "excluded"
+        },
+        "likeRefs": [
+          "Haldiram"
+        ],
+        "risks": [
+          "contradiction",
+          "open_scope"
+        ],
+        "mediaSkipped": 2,
+        "deletedMessages": 1
+      }
+    },
+    {
+      "id": "chat-gym",
+      "title": "WhatsApp chat: gym app (iPhone export)",
+      "featured": false,
+      "mode": "freelancer",
+      "kind": "chat",
+      "tags": [
+        "Chat export",
+        "Mobile app"
+      ],
+      "chatFile": "chat-ios-sample.txt",
+      "clientSender": "Ankit Gym",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "mobile_app",
+        "confirmedContains": [
+          "book classes",
+          "2 months",
+          "Both"
+        ],
+        "unclearPhrases": [
+          "Cult.fit",
+          "Not too expensive"
+        ],
+        "mediaSkipped": 2,
+        "band": "not_ready",
+        "likeRefs": [
+          "Cult.fit"
+        ]
+      },
+      "rulesExpect": {
+        "primaryType": "mobile_app",
+        "mediaSkipped": 2
+      }
+    },
+    {
+      "id": "make-app",
+      "title": "Two words: \"make app\"",
+      "featured": false,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": [
+        "Very short"
+      ],
+      "text": "make app",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "mobile_app",
+        "notices": [
+          "very_short"
+        ],
+        "band": "not_ready"
+      },
+      "rulesExpect": {
+        "primaryType": "mobile_app",
+        "notices": [
+          "very_short"
+        ],
+        "band": "not_ready"
+      }
+    },
+    {
+      "id": "detailed-ready",
+      "title": "Detailed request (ready to quote)",
+      "featured": false,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": [
+        "Detailed"
+      ],
+      "text": "We're Sharma Dental Clinic in Indore. We need a 5-page website: Home, About the doctors, Treatments, Patient reviews and Contact. Patients should be able to book an appointment through a form that emails us, and we want a WhatsApp chat button. We'll provide all the text and photos, and our logo and colours are ready (blue and white). Keep the design clean and calm, similar to Practo's clinic pages. Please build it on WordPress so our staff can update timings themselves. Budget is ₹30,000 including the domain and one year of hosting. It must be live by 20 January 2027. Dr. Mehta will approve the final design. Two rounds of changes are fine, and we'd like one month of support after launch.",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "website",
+        "confirmedContains": [
+          "5-page",
+          "WordPress",
+          "₹30,000",
+          "20 January 2027",
+          "Dr. Mehta"
+        ],
+        "notices": [
+          "ready"
+        ],
+        "band": "ready",
+        "likeRefs": [
+          "Practo"
+        ]
+      },
+      "rulesExpect": {
+        "primaryType": "website",
+        "likeRefs": [
+          "Practo"
+        ]
+      }
+    },
+    {
+      "id": "client-yoga",
+      "title": "Client mode: yoga classes",
+      "featured": false,
+      "mode": "client",
+      "kind": "text",
+      "tags": [
+        "Client mode"
+      ],
+      "text": "I want a website for my yoga classes. It should look peaceful and show the class timings. Need it soon.",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "website",
+        "unclearPhrases": [
+          "peaceful",
+          "soon"
+        ],
+        "confirmedContains": [
+          "class timings"
+        ],
+        "band": "not_ready"
+      },
+      "rulesExpect": {
+        "primaryType": "website",
+        "unclearPhrases": [
+          "peaceful",
+          "soon"
+        ]
+      }
+    }
+  ]
+}

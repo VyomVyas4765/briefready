@@ -1,0 +1,1345 @@
+{
+  "version": 1,
+  "notes": "Slots are shared across project types. 'core' slots count toward readiness and Missing; 'extra' slots count only when mentioned and otherwise appear under 'Also worth asking'. Order inside 'core' is the tie-break order for Missing and questions. Keep questions to one decision, under 20 words, with options under 6 words. Keywords include Devanagari forms; match them with Unicode-aware boundaries (see lexicon notes). Match keywords from all types together, longest match first, never counting overlapping spans twice (03 §6).",
+  "slots": {
+    "deliverable": {
+      "id": "deliverable",
+      "label": "What needs to be made",
+      "description": "The thing being made: a website, app, logo, store, social media work and so on.",
+      "weight": 3,
+      "whoDecides": "client",
+      "question": "What exactly do you need made?",
+      "options": [
+        "Website",
+        "Mobile app",
+        "Online store",
+        "Logo or branding",
+        "Social media content"
+      ],
+      "allowOther": true
+    },
+    "goal": {
+      "id": "goal",
+      "label": "Purpose",
+      "description": "What the project should achieve for the business.",
+      "weight": 3,
+      "whoDecides": "client",
+      "question": "What's the main thing this should do for your business?",
+      "options": [
+        "Get more enquiries",
+        "Sell online",
+        "Show my work or menu",
+        "Take bookings",
+        "Build awareness"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(so that|to get|for more|goal|purpose|taaki|isliye)\\b"
+      ]
+    },
+    "audience": {
+      "id": "audience",
+      "label": "Audience",
+      "description": "Who it's for: customers, users or followers.",
+      "weight": 2,
+      "whoDecides": "client",
+      "question": "Who are your main customers or users?",
+      "options": [
+        "Local customers",
+        "Young people and students",
+        "Businesses",
+        "Everyone"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(customers?|clients?|students?|patients?|members?|users?|visitors?|followers?)\\b"
+      ]
+    },
+    "pages": {
+      "id": "pages",
+      "label": "Pages",
+      "description": "Which pages or sections are needed.",
+      "weight": 5,
+      "whoDecides": "both",
+      "question": "Which pages do you need?",
+      "options": [
+        "Just one page",
+        "3–5 pages (Home, About, Services, Contact)",
+        "6–10 pages",
+        "Not sure, suggest some"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(pages?|sections?|home ?page|about|contact|gallery|menu page)\\b"
+      ]
+    },
+    "features": {
+      "id": "features",
+      "label": "Features",
+      "description": "What people should be able to do: forms, booking, ordering, login and so on.",
+      "weight": 5,
+      "whoDecides": "client",
+      "question": "Besides showing information, what should people be able to do on it?",
+      "options": [
+        "Contact form or call button",
+        "Book appointments",
+        "Order or pay online",
+        "Log in to an account",
+        "Nothing extra"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(book|order|pay|login|log in|sign up|form|chat|search|filter|track)\\w*\\b"
+      ]
+    },
+    "content": {
+      "id": "content",
+      "label": "Text content",
+      "description": "Who writes the words on each page.",
+      "weight": 4,
+      "whoDecides": "client",
+      "question": "Will you provide the text for each page, or should it be written for you?",
+      "options": [
+        "I'll provide it",
+        "Please write it",
+        "A mix of both"
+      ],
+      "allowOther": false,
+      "materials": [
+        "Text for each page (about, services, prices)"
+      ],
+      "coverageHints": [
+        "\\b(content|text|copy|write[- ]?ups?|descriptions?)\\b"
+      ]
+    },
+    "images": {
+      "id": "images",
+      "label": "Photos and images",
+      "description": "Who provides photos and graphics.",
+      "weight": 3,
+      "whoDecides": "client",
+      "question": "Do you have photos to use, or do they need to be arranged?",
+      "options": [
+        "I have photos",
+        "Use stock photos",
+        "Need a photoshoot",
+        "Not sure"
+      ],
+      "allowOther": true,
+      "materials": [
+        "Photos (products, shop, team)"
+      ],
+      "coverageHints": [
+        "\\b(photos?|pictures?|images?|pics|tasveer)\\b"
+      ]
+    },
+    "branding": {
+      "id": "branding",
+      "label": "Logo and brand colours",
+      "description": "Whether a logo, colours and fonts already exist.",
+      "weight": 3,
+      "whoDecides": "client",
+      "question": "Do you already have a logo and brand colours?",
+      "options": [
+        "Yes, I'll share them",
+        "No, I need them made",
+        "Logo yes, colours not fixed"
+      ],
+      "allowOther": true,
+      "materials": [
+        "Logo files (PNG or SVG)",
+        "Brand colours"
+      ],
+      "coverageHints": [
+        "\\b(logo|brand colou?rs?|colou?rs?|fonts?)\\b"
+      ]
+    },
+    "visual_style": {
+      "id": "visual_style",
+      "label": "Look and feel",
+      "description": "The style the client has in mind.",
+      "weight": 3,
+      "whoDecides": "client",
+      "question": "What should it feel like?",
+      "options": [
+        "Clean and minimal",
+        "Bold and colourful",
+        "Premium and elegant",
+        "Fun and playful"
+      ],
+      "allowOther": true
+    },
+    "reference_sites": {
+      "id": "reference_sites",
+      "label": "Reference examples",
+      "description": "Websites or apps the client likes, and what they like about them.",
+      "weight": 2,
+      "whoDecides": "client",
+      "question": "Can you share 2–3 websites or apps you like, and what you like about each?",
+      "options": [],
+      "allowOther": true
+    },
+    "platform": {
+      "id": "platform",
+      "label": "Platform",
+      "description": "How it's built: WordPress, Shopify, custom code and so on.",
+      "weight": 3,
+      "whoDecides": "freelancer",
+      "question": "Do you have a preference for how it's built, or should I recommend something?",
+      "options": [
+        "Recommend something",
+        "WordPress",
+        "Shopify",
+        "Custom-built"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(wordpress|shopify|wix|webflow|squarespace|custom|react|next\\.?js|flutter)\\b"
+      ]
+    },
+    "devices": {
+      "id": "devices",
+      "label": "Devices",
+      "description": "Whether people mostly use phones, computers or both.",
+      "weight": 2,
+      "whoDecides": "both",
+      "question": "Will most people use it on their phones?",
+      "options": [
+        "Mostly phones",
+        "Mostly computers",
+        "Both equally"
+      ],
+      "allowOther": false
+    },
+    "languages": {
+      "id": "languages",
+      "label": "Languages",
+      "description": "Which languages the content is in.",
+      "weight": 2,
+      "whoDecides": "client",
+      "question": "Which languages should it be in?",
+      "options": [
+        "English",
+        "Hindi",
+        "English and Hindi",
+        "Another language"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(hindi|english|marathi|gujarati|tamil|telugu|bengali|kannada|malayalam|language)\\b"
+      ]
+    },
+    "integrations": {
+      "id": "integrations",
+      "label": "Connections to other tools",
+      "description": "Payments, WhatsApp, maps, email and similar connections.",
+      "weight": 4,
+      "whoDecides": "both",
+      "question": "Does it need to connect to anything, such as payments, WhatsApp, Google Maps or email?",
+      "options": [
+        "Payments",
+        "WhatsApp",
+        "Google Maps",
+        "Email or newsletter",
+        "None"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(payment|upi|razorpay|paytm|whatsapp|maps?|newsletter|calendar|sms|otp)\\b"
+      ]
+    },
+    "deadline": {
+      "id": "deadline",
+      "label": "Deadline",
+      "description": "When it must be ready.",
+      "weight": 5,
+      "whoDecides": "both",
+      "question": "By what date do you need it live?",
+      "options": [
+        "Within 2 weeks",
+        "Within a month",
+        "1–3 months",
+        "No fixed date"
+      ],
+      "allowOther": true
+    },
+    "budget": {
+      "id": "budget",
+      "label": "Budget",
+      "description": "The budget range.",
+      "weight": 5,
+      "whoDecides": "client",
+      "question": "What budget range do you have in mind?",
+      "options": [
+        "Under ₹10,000",
+        "₹10,000–25,000",
+        "₹25,000–50,000",
+        "Above ₹50,000",
+        "Not sure yet"
+      ],
+      "allowOther": true
+    },
+    "domain_hosting": {
+      "id": "domain_hosting",
+      "label": "Domain and hosting",
+      "description": "The web address and where the site is hosted.",
+      "weight": 3,
+      "whoDecides": "both",
+      "question": "Do you already have a domain name (web address) and hosting?",
+      "options": [
+        "I have both",
+        "I have a domain only",
+        "I need both",
+        "Not sure"
+      ],
+      "allowOther": false,
+      "materials": [
+        "Domain and hosting login details"
+      ],
+      "coverageHints": [
+        "\\b(domain|hosting|\\.com|\\.in|web address|server)\\b"
+      ]
+    },
+    "sign_off": {
+      "id": "sign_off",
+      "label": "Approval",
+      "description": "Who approves the work and what counts as done.",
+      "weight": 4,
+      "whoDecides": "client",
+      "question": "Who will approve the final work, and what would make it 'done' for you?",
+      "options": [
+        "Just me",
+        "Me and a partner",
+        "A team"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(approve|approval|sign[- ]?off|final say|decide)\\w*\\b"
+      ]
+    },
+    "revisions": {
+      "id": "revisions",
+      "label": "Revisions",
+      "description": "How many rounds of changes are included.",
+      "weight": 3,
+      "whoDecides": "both",
+      "question": "How many rounds of changes should be included?",
+      "options": [
+        "1 round",
+        "2 rounds",
+        "3 rounds",
+        "Let's discuss"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(revisions?|changes|edits|iterations?)\\b"
+      ]
+    },
+    "maintenance": {
+      "id": "maintenance",
+      "label": "After launch",
+      "description": "Updates and support after it goes live.",
+      "weight": 3,
+      "whoDecides": "both",
+      "question": "Will you need help with updates after it goes live?",
+      "options": [
+        "No",
+        "For the first month",
+        "Ongoing monthly support"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(maintenance|maintain|support|updates?|amc)\\b"
+      ]
+    },
+    "seo_marketing": {
+      "id": "seo_marketing",
+      "label": "Getting found online",
+      "description": "Google visibility, basic SEO and launch marketing.",
+      "weight": 2,
+      "whoDecides": "both",
+      "question": "Do you want help getting found on Google?",
+      "options": [
+        "Yes, basic SEO",
+        "No",
+        "Later"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(seo|google|rank|search)\\b"
+      ]
+    },
+    "users_roles": {
+      "id": "users_roles",
+      "label": "Who uses it",
+      "description": "The types of users and what each can do.",
+      "weight": 5,
+      "whoDecides": "client",
+      "question": "Who will use the system: just customers, or staff and admins too?",
+      "options": [
+        "Customers only",
+        "Customers and staff",
+        "Customers, staff and an admin"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(staff|admin|manager|trainers?|employees?|customers?)\\b"
+      ]
+    },
+    "core_flows": {
+      "id": "core_flows",
+      "label": "Main tasks",
+      "description": "The two or three things users must be able to do.",
+      "weight": 5,
+      "whoDecides": "client",
+      "question": "What are the 2–3 most important things people must be able to do?",
+      "options": [],
+      "allowOther": true
+    },
+    "accounts_login": {
+      "id": "accounts_login",
+      "label": "Accounts and login",
+      "description": "Whether users sign in, and how.",
+      "weight": 4,
+      "whoDecides": "both",
+      "question": "Do users need to log in? If so, how?",
+      "options": [
+        "No login",
+        "Phone OTP",
+        "Email and password",
+        "Google sign-in"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(login|log in|sign ?up|sign ?in|account|otp|password)\\b"
+      ]
+    },
+    "notifications": {
+      "id": "notifications",
+      "label": "Reminders and alerts",
+      "description": "Reminders and alerts by WhatsApp, SMS, email or push.",
+      "weight": 3,
+      "whoDecides": "both",
+      "question": "Should it send reminders or alerts? Through which channel?",
+      "options": [
+        "WhatsApp",
+        "SMS",
+        "Email",
+        "App notifications",
+        "No notifications"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(remind\\w*|notif\\w*|alerts?)\\b"
+      ]
+    },
+    "admin_panel": {
+      "id": "admin_panel",
+      "label": "Owner controls and reports",
+      "description": "What the owner needs to manage and see.",
+      "weight": 3,
+      "whoDecides": "client",
+      "question": "What do you need to manage or see as the owner: bookings, reports, staff?",
+      "options": [
+        "Manage bookings",
+        "See reports",
+        "Manage staff",
+        "Nothing special"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(admin|dashboard|reports?|manage)\\b"
+      ]
+    },
+    "app_platforms": {
+      "id": "app_platforms",
+      "label": "Android or iPhone",
+      "description": "Which phones the app must run on.",
+      "weight": 5,
+      "whoDecides": "both",
+      "question": "Does it need to work on Android, iPhone, or both?",
+      "options": [
+        "Android only",
+        "iPhone only",
+        "Both"
+      ],
+      "allowOther": false,
+      "coverageHints": [
+        "\\b(android|ios|iphone|play store|app store|both)\\b"
+      ]
+    },
+    "app_store": {
+      "id": "app_store",
+      "label": "Publishing the app",
+      "description": "Developer accounts and publishing on the app stores.",
+      "weight": 3,
+      "whoDecides": "both",
+      "question": "Should the app be published on the Play Store or App Store, and under whose account?",
+      "options": [
+        "Yes, under my account",
+        "Under your account",
+        "Not needed (internal use)"
+      ],
+      "allowOther": true,
+      "materials": [
+        "Play Store or App Store developer account"
+      ],
+      "coverageHints": [
+        "\\b(play ?store|app ?store|publish)\\w*\\b"
+      ]
+    },
+    "product_count": {
+      "id": "product_count",
+      "label": "Number of products",
+      "description": "Roughly how many products will be listed.",
+      "weight": 4,
+      "whoDecides": "client",
+      "question": "Roughly how many products will you sell?",
+      "options": [
+        "Under 20",
+        "20–100",
+        "100–500",
+        "More than 500"
+      ],
+      "allowOther": true
+    },
+    "payments": {
+      "id": "payments",
+      "label": "Payments",
+      "description": "Which payment options customers need.",
+      "weight": 5,
+      "whoDecides": "both",
+      "question": "Which payment options do you need?",
+      "options": [
+        "UPI",
+        "Cards",
+        "Cash on delivery",
+        "All of these"
+      ],
+      "allowOther": true,
+      "materials": [
+        "Payment gateway account"
+      ],
+      "coverageHints": [
+        "\\b(payments?|pay|upi|cod|cash on delivery|razorpay|paytm|cards?)\\b"
+      ]
+    },
+    "shipping": {
+      "id": "shipping",
+      "label": "Shipping and delivery",
+      "description": "How orders reach customers, and where.",
+      "weight": 4,
+      "whoDecides": "client",
+      "question": "How will orders be delivered, and where do you ship?",
+      "options": [
+        "Local delivery only",
+        "Across India",
+        "International",
+        "Pickup only"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(ship\\w*|deliver\\w*|courier|pickup|pincode)\\b"
+      ]
+    },
+    "product_content": {
+      "id": "product_content",
+      "label": "Product photos and details",
+      "description": "Photos, descriptions and prices for each product.",
+      "weight": 4,
+      "whoDecides": "client",
+      "question": "Do you have photos, descriptions and prices for each product?",
+      "options": [
+        "Yes, ready",
+        "Some of it",
+        "I need help with it"
+      ],
+      "allowOther": true,
+      "materials": [
+        "Product photos",
+        "Product names, descriptions and prices"
+      ],
+      "coverageHints": [
+        "\\b(product (photos?|details|descriptions?)|prices?|catalog(ue)?)\\b"
+      ]
+    },
+    "store_platform": {
+      "id": "store_platform",
+      "label": "Store platform",
+      "description": "A ready platform such as Shopify or WooCommerce, or a custom store.",
+      "weight": 4,
+      "whoDecides": "freelancer",
+      "question": "Do you prefer a ready platform like Shopify, or a custom-built store?",
+      "options": [
+        "Recommend something",
+        "Shopify",
+        "WooCommerce",
+        "Custom-built"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(shopify|woocommerce|wix|custom|dukaan|instamojo)\\b"
+      ]
+    },
+    "policies": {
+      "id": "policies",
+      "label": "Store policies",
+      "description": "Return, refund and shipping policies.",
+      "weight": 2,
+      "whoDecides": "client",
+      "question": "Do you have return, refund and shipping policies written?",
+      "options": [
+        "Yes",
+        "No, I need help",
+        "Not sure"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(return|refund|policy|policies|exchange)\\b"
+      ]
+    },
+    "brand_name": {
+      "id": "brand_name",
+      "label": "Brand name",
+      "description": "The exact name and tagline to use.",
+      "weight": 4,
+      "whoDecides": "client",
+      "question": "What's the exact brand name, and is there a tagline?",
+      "options": [],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(brand name|name is|naam)\\b"
+      ]
+    },
+    "branding_scope": {
+      "id": "branding_scope",
+      "label": "What's included",
+      "description": "A logo only, or a full brand kit with colours, fonts and guidelines.",
+      "weight": 5,
+      "whoDecides": "both",
+      "question": "Do you need only a logo, or a full brand kit with colours and fonts?",
+      "options": [
+        "Logo only",
+        "Logo plus colours and fonts",
+        "Full brand kit"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(logo only|brand kit|identity|guidelines|visiting cards?|business cards?|packaging)\\b"
+      ]
+    },
+    "concepts_count": {
+      "id": "concepts_count",
+      "label": "Number of first ideas",
+      "description": "How many initial concepts to show.",
+      "weight": 4,
+      "whoDecides": "both",
+      "question": "How many first logo ideas would you like to see?",
+      "options": [
+        "1",
+        "2–3",
+        "4 or more"
+      ],
+      "allowOther": false,
+      "coverageHints": [
+        "\\b(\\d+|one|two|three)\\s*(-|to)?\\s*(\\d+)?\\s*(options?|concepts?|designs?|ideas?)\\b"
+      ]
+    },
+    "logo_usage": {
+      "id": "logo_usage",
+      "label": "Where it will be used",
+      "description": "Where the logo will mostly appear.",
+      "weight": 3,
+      "whoDecides": "client",
+      "question": "Where will the logo mostly be used?",
+      "options": [
+        "Social media",
+        "Packaging and labels",
+        "Shop signage",
+        "Website or app",
+        "Everywhere"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(packaging|labels?|signage|board|instagram|tags?|stickers?)\\b"
+      ]
+    },
+    "file_formats": {
+      "id": "file_formats",
+      "label": "Final files",
+      "description": "Which final file formats are delivered.",
+      "weight": 3,
+      "whoDecides": "both",
+      "question": "Which final files do you need?",
+      "options": [
+        "PNG and JPG",
+        "Vector files (SVG, PDF) too",
+        "Not sure, include the standard set"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(png|jpg|jpeg|svg|pdf|vector|ai file|source files?)\\b"
+      ]
+    },
+    "colour_preferences": {
+      "id": "colour_preferences",
+      "label": "Colour preferences",
+      "description": "Colours the client likes or wants to avoid.",
+      "weight": 2,
+      "whoDecides": "client",
+      "question": "Are there colours you love or want to avoid?",
+      "options": [
+        "Leave it to the designer"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(colou?rs?|rang)\\b"
+      ]
+    },
+    "competitors": {
+      "id": "competitors",
+      "label": "Competitors",
+      "description": "Brands to stand apart from.",
+      "weight": 2,
+      "whoDecides": "client",
+      "question": "Who are your main competitors, so the brand stands apart?",
+      "options": [],
+      "allowOther": true
+    },
+    "ownership": {
+      "id": "ownership",
+      "label": "Source files and rights",
+      "description": "Whether editable source files and full rights are handed over.",
+      "weight": 3,
+      "whoDecides": "both",
+      "question": "Should you receive the editable source files and full rights to the design?",
+      "options": [
+        "Yes",
+        "Final files only is fine"
+      ],
+      "allowOther": false,
+      "coverageHints": [
+        "\\b(source files?|rights|ownership|copyright|editable)\\b"
+      ]
+    },
+    "social_platforms": {
+      "id": "social_platforms",
+      "label": "Platforms",
+      "description": "Which social platforms to manage.",
+      "weight": 4,
+      "whoDecides": "client",
+      "question": "Which platforms should be managed?",
+      "options": [
+        "Instagram",
+        "Facebook",
+        "YouTube",
+        "LinkedIn",
+        "All of these"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(instagram|insta|facebook|fb|youtube|linkedin|twitter|x\\.com)\\b"
+      ]
+    },
+    "post_frequency": {
+      "id": "post_frequency",
+      "label": "How often to post",
+      "description": "Posts and reels per week.",
+      "weight": 5,
+      "whoDecides": "both",
+      "question": "How many posts and reels per week?",
+      "options": [
+        "3 per week",
+        "5 per week",
+        "Daily",
+        "Let's discuss"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(daily|weekly|per week|a week|every day|roz|har din)\\b"
+      ]
+    },
+    "content_types": {
+      "id": "content_types",
+      "label": "Content types",
+      "description": "Posts, reels, stories or carousels.",
+      "weight": 4,
+      "whoDecides": "both",
+      "question": "What kind of content: posts, reels, stories, or all of these?",
+      "options": [
+        "Posts",
+        "Reels",
+        "Stories",
+        "All of these"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(posts?|reels?|stories|story|carousels?|videos?)\\b"
+      ]
+    },
+    "content_creation": {
+      "id": "content_creation",
+      "label": "Who creates the content",
+      "description": "Who shoots photos and videos and writes captions.",
+      "weight": 4,
+      "whoDecides": "both",
+      "question": "Who shoots the photos and videos: you, or the person managing the account?",
+      "options": [
+        "I'll send photos and videos",
+        "You shoot them",
+        "A mix"
+      ],
+      "allowOther": true,
+      "materials": [
+        "Photos and videos to post"
+      ],
+      "coverageHints": [
+        "\\b(shoot|photos?|videos?|send|capture)\\b"
+      ]
+    },
+    "goals_metrics": {
+      "id": "goals_metrics",
+      "label": "Goals",
+      "description": "What success looks like and over what time.",
+      "weight": 4,
+      "whoDecides": "client",
+      "question": "What would you count as success after 3 months?",
+      "options": [
+        "More followers",
+        "More orders or visits",
+        "More enquiries",
+        "Brand awareness"
+      ],
+      "allowOther": true
+    },
+    "contract_length": {
+      "id": "contract_length",
+      "label": "Duration",
+      "description": "How long the work runs.",
+      "weight": 4,
+      "whoDecides": "both",
+      "question": "For how long do you want this handled?",
+      "options": [
+        "1-month trial",
+        "3 months",
+        "6 months",
+        "Ongoing"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(\\d+\\s*months?|monthly|ongoing|trial|long term)\\b"
+      ]
+    },
+    "approvals": {
+      "id": "approvals",
+      "label": "Approval process",
+      "description": "Whether posts are approved before publishing.",
+      "weight": 3,
+      "whoDecides": "client",
+      "question": "Do you want to approve each post before it goes out?",
+      "options": [
+        "Yes, every post",
+        "Weekly batch approval",
+        "No, go ahead"
+      ],
+      "allowOther": false
+    },
+    "ad_budget": {
+      "id": "ad_budget",
+      "label": "Ads budget",
+      "description": "A separate budget for paid ads.",
+      "weight": 3,
+      "whoDecides": "client",
+      "question": "Is there a separate budget for paid ads?",
+      "options": [
+        "No ads",
+        "Under ₹5,000 a month",
+        "₹5,000–20,000 a month",
+        "Let's discuss"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(ads?|boost\\w*|promot\\w*|sponsored)\\b"
+      ]
+    },
+    "community_mgmt": {
+      "id": "community_mgmt",
+      "label": "Replies and messages",
+      "description": "Whether comments and DMs are answered too.",
+      "weight": 2,
+      "whoDecides": "both",
+      "question": "Should comments and messages be answered as well?",
+      "options": [
+        "Yes",
+        "No, I'll handle them"
+      ],
+      "allowOther": false,
+      "coverageHints": [
+        "\\b(dms?|comments?|replies|reply|messages)\\b"
+      ]
+    },
+    "start_date": {
+      "id": "start_date",
+      "label": "Start date",
+      "description": "When the work should begin.",
+      "weight": 3,
+      "whoDecides": "both",
+      "question": "When should posting start?",
+      "options": [
+        "This week",
+        "Next week",
+        "Next month"
+      ],
+      "allowOther": true,
+      "coverageHints": [
+        "\\b(start\\w*|from next|kal se|from monday)\\b"
+      ]
+    }
+  },
+  "projectTypes": [
+    {
+      "id": "website",
+      "label": "Website",
+      "typeKeywords": [
+        "website",
+        "web site",
+        "site",
+        "webpage",
+        "web page",
+        "landing page",
+        "portfolio site",
+        "homepage",
+        "वेबसाइट",
+        "साइट"
+      ],
+      "signalKeywords": [
+        "pages",
+        "domain",
+        "hosting",
+        "seo",
+        "contact form",
+        "home page"
+      ],
+      "core": [
+        "deliverable",
+        "goal",
+        "pages",
+        "features",
+        "content",
+        "images",
+        "branding",
+        "visual_style",
+        "platform",
+        "deadline",
+        "budget",
+        "domain_hosting",
+        "sign_off",
+        "revisions",
+        "maintenance"
+      ],
+      "extra": [
+        "audience",
+        "reference_sites",
+        "devices",
+        "languages",
+        "integrations",
+        "seo_marketing"
+      ],
+      "commonPages": [
+        "Home",
+        "About",
+        "Services",
+        "Gallery",
+        "Contact"
+      ],
+      "deliverables": [
+        "Design preview for approval",
+        "Mobile-friendly website",
+        "Contact form or call button",
+        "Launch on your domain",
+        "Short handover guide"
+      ],
+      "inclusions": [
+        "content_writing",
+        "photos",
+        "logo_design",
+        "domain",
+        "hosting",
+        "maintenance",
+        "seo",
+        "revisions",
+        "training"
+      ]
+    },
+    {
+      "id": "web_app",
+      "label": "Web app or booking system",
+      "typeKeywords": [
+        "booking system",
+        "booking app",
+        "web app",
+        "webapp",
+        "portal",
+        "dashboard",
+        "management system",
+        "software",
+        "crm",
+        "erp",
+        "appointment system",
+        "billing system",
+        "web application",
+        "वेब ऐप",
+        "बुकिंग सिस्टम"
+      ],
+      "signalKeywords": [
+        "slots",
+        "appointments",
+        "staff",
+        "admin",
+        "login",
+        "users",
+        "reports",
+        "branches"
+      ],
+      "core": [
+        "deliverable",
+        "goal",
+        "users_roles",
+        "core_flows",
+        "accounts_login",
+        "features",
+        "integrations",
+        "notifications",
+        "admin_panel",
+        "platform",
+        "deadline",
+        "budget",
+        "sign_off",
+        "revisions",
+        "maintenance"
+      ],
+      "extra": [
+        "audience",
+        "devices",
+        "visual_style",
+        "branding",
+        "content",
+        "domain_hosting",
+        "languages"
+      ],
+      "commonPages": [
+        "Home",
+        "Login",
+        "Booking",
+        "Dashboard",
+        "Admin"
+      ],
+      "deliverables": [
+        "Screen designs for approval",
+        "Working web app",
+        "Admin access",
+        "Deployment and handover"
+      ],
+      "inclusions": [
+        "hosting",
+        "domain",
+        "maintenance",
+        "revisions",
+        "training",
+        "source_code"
+      ]
+    },
+    {
+      "id": "mobile_app",
+      "label": "Mobile app",
+      "typeKeywords": [
+        "app",
+        "mobile app",
+        "android app",
+        "ios app",
+        "iphone app",
+        "application",
+        "play store",
+        "app store",
+        "ऐप",
+        "एप",
+        "मोबाइल ऐप",
+        "एप्लिकेशन"
+      ],
+      "signalKeywords": [
+        "download",
+        "notifications",
+        "install",
+        "members",
+        "users"
+      ],
+      "core": [
+        "deliverable",
+        "goal",
+        "app_platforms",
+        "core_flows",
+        "features",
+        "accounts_login",
+        "visual_style",
+        "integrations",
+        "deadline",
+        "budget",
+        "app_store",
+        "sign_off",
+        "maintenance"
+      ],
+      "extra": [
+        "audience",
+        "branding",
+        "notifications",
+        "admin_panel",
+        "users_roles",
+        "languages",
+        "revisions",
+        "reference_sites"
+      ],
+      "commonPages": [
+        "Home",
+        "Login",
+        "Profile",
+        "Settings"
+      ],
+      "deliverables": [
+        "Screen designs for approval",
+        "Android or iPhone app (as agreed)",
+        "Store listing",
+        "Handover and source code"
+      ],
+      "inclusions": [
+        "store_publishing",
+        "maintenance",
+        "revisions",
+        "source_code",
+        "backend_hosting"
+      ]
+    },
+    {
+      "id": "ecommerce",
+      "label": "Online store",
+      "typeKeywords": [
+        "online store",
+        "online shop",
+        "e-commerce",
+        "ecommerce",
+        "sell online",
+        "shopify store",
+        "store website",
+        "online selling",
+        "shopping website",
+        "ऑनलाइन स्टोर",
+        "ऑनलाइन दुकान"
+      ],
+      "signalKeywords": [
+        "cart",
+        "checkout",
+        "payments",
+        "products",
+        "delivery",
+        "cod",
+        "upi",
+        "catalogue",
+        "catalog"
+      ],
+      "core": [
+        "deliverable",
+        "product_count",
+        "payments",
+        "shipping",
+        "product_content",
+        "store_platform",
+        "pages",
+        "visual_style",
+        "deadline",
+        "budget",
+        "domain_hosting",
+        "sign_off",
+        "maintenance"
+      ],
+      "extra": [
+        "branding",
+        "policies",
+        "integrations",
+        "seo_marketing",
+        "languages",
+        "revisions",
+        "reference_sites"
+      ],
+      "commonPages": [
+        "Home",
+        "Shop",
+        "Product page",
+        "Cart and checkout",
+        "About",
+        "Contact"
+      ],
+      "deliverables": [
+        "Store design preview",
+        "Product catalogue set up",
+        "Payments and checkout",
+        "Launch on your domain",
+        "Handover: managing products and orders"
+      ],
+      "inclusions": [
+        "content_writing",
+        "photos",
+        "product_upload",
+        "domain",
+        "hosting",
+        "payment_setup",
+        "maintenance",
+        "revisions",
+        "training"
+      ]
+    },
+    {
+      "id": "branding",
+      "label": "Logo and branding",
+      "typeKeywords": [
+        "logo",
+        "branding",
+        "brand identity",
+        "brand kit",
+        "visiting card",
+        "business card",
+        "brand design",
+        "लोगो",
+        "ब्रांडिंग"
+      ],
+      "signalKeywords": [
+        "colours",
+        "colors",
+        "fonts",
+        "minimal",
+        "premium",
+        "packaging",
+        "label"
+      ],
+      "core": [
+        "deliverable",
+        "brand_name",
+        "branding_scope",
+        "concepts_count",
+        "logo_usage",
+        "file_formats",
+        "visual_style",
+        "deadline",
+        "budget",
+        "revisions",
+        "ownership"
+      ],
+      "extra": [
+        "colour_preferences",
+        "competitors",
+        "audience",
+        "reference_sites",
+        "sign_off"
+      ],
+      "commonPages": [],
+      "deliverables": [
+        "First logo concepts",
+        "Final logo in agreed formats",
+        "Colour and font guide",
+        "Source files"
+      ],
+      "inclusions": [
+        "source_files",
+        "revisions",
+        "brand_guidelines",
+        "printing"
+      ]
+    },
+    {
+      "id": "social_media",
+      "label": "Social media",
+      "typeKeywords": [
+        "instagram",
+        "social media",
+        "insta page",
+        "facebook page",
+        "reels",
+        "youtube channel",
+        "linkedin page",
+        "social handles",
+        "इंस्टाग्राम",
+        "सोशल मीडिया"
+      ],
+      "signalKeywords": [
+        "followers",
+        "engagement",
+        "posts",
+        "content calendar",
+        "hashtags",
+        "stories",
+        "posting"
+      ],
+      "core": [
+        "deliverable",
+        "social_platforms",
+        "post_frequency",
+        "content_types",
+        "content_creation",
+        "goals_metrics",
+        "contract_length",
+        "approvals",
+        "budget",
+        "start_date"
+      ],
+      "extra": [
+        "ad_budget",
+        "community_mgmt",
+        "audience",
+        "branding",
+        "visual_style",
+        "sign_off"
+      ],
+      "commonPages": [],
+      "deliverables": [
+        "Content calendar",
+        "Posts and reels as agreed",
+        "Captions and hashtags",
+        "Monthly report"
+      ],
+      "inclusions": [
+        "content_creation",
+        "photos",
+        "captions",
+        "ads_management",
+        "community_management",
+        "reports"
+      ]
+    },
+    {
+      "id": "other",
+      "label": "Other",
+      "typeKeywords": [],
+      "signalKeywords": [],
+      "core": [
+        "deliverable",
+        "goal",
+        "features",
+        "deadline",
+        "budget",
+        "sign_off"
+      ],
+      "extra": [
+        "audience",
+        "revisions",
+        "reference_sites"
+      ],
+      "commonPages": [],
+      "deliverables": [
+        "Agreed list of deliverables",
+        "Final handover"
+      ],
+      "inclusions": [
+        "revisions",
+        "maintenance"
+      ]
+    }
+  ]
+}
