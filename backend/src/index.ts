@@ -1,5 +1,5 @@
 import { createApp } from './app';
-import { parseEnv } from './env';
+import { describeLlmSetup, parseEnv } from './env';
 import { createLogger } from './logger';
 
 // Local development reads backend/.env if present; hosting platforms set real environment variables.
@@ -16,7 +16,8 @@ const logger = createLogger(env);
 const app = createApp(env, logger);
 
 const server = app.listen(env.PORT, () => {
-  logger.info({ port: env.PORT, llmProvider: env.LLM_PROVIDER }, 'BriefReady API listening');
+  logger.info({ port: env.PORT }, 'BriefReady API listening');
+  logger.info(describeLlmSetup(env));
 });
 
 function shutdown(signal: string): void {

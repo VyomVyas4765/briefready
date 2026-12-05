@@ -13,12 +13,22 @@ export const EnvSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: positiveInt(8787),
+    /** "gemini" uses the real AI (with Groq as the fallback when its key is set); "mock" uses fixtures. */
     LLM_PROVIDER: z.enum(['gemini', 'mock']).default('mock'),
+
+    // Primary AI: Google Gemini. Model ids are never hard-coded: they come from these variables.
     GEMINI_API_KEY: optionalString,
-    // Model ids are never hard-coded: they come from these variables.
     LLM_MODEL_EXTRACT: optionalString,
     LLM_MODEL_READER: optionalString,
     EMBEDDING_MODEL: optionalString,
+
+    // Fallback AI: Groq (open models such as gpt-oss), used when Gemini fails or runs out of quota. Groq has no embeddings, so
+    // clustering falls back to word overlap when Gemini is unavailable.
+    GROQ_API_KEY: optionalString,
+    GROQ_BASE_URL: z.url().default('https://api.groq.com/openai/v1'),
+    GROQ_MODEL_EXTRACT: optionalString,
+    GROQ_MODEL_READER: optionalString,
+
     MONGODB_URI: optionalString,
     /** Comma-separated; `*` matches one subdomain label, e.g. https://*.vercel.app */
     ALLOWED_ORIGINS: z.string().default('http://localhost:5173'),
@@ -32,21 +42,21 @@ export const EnvSchema = z
       .default('info'),
   })
   .superRefine((env, ctx) => {
-    if (env.LLM_PROVIDER !== 'gemini') return;
-    const required = [
-      'GEMINI_API_KEY',
-      'LLM_MODEL_EXTRACT',
-      'LLM_MODEL_READER',
-      'EMBEDDING_MODEL',
-    ] as const;
-    for (const key of required) {
-      if (!env[key]) {
-        ctx.addIssue({
-          code: 'custom',
-          path: [key],
-          message: `${key} is required when LLM_PROVIDER is "gemini"`,
-        });
+    // A missing key is fine (the app runs in quick mode); a key without its model ids is a mistake.
+    const requireAll = (keys: readonly (keyof typeof env)[], because: string) => {
+      for (const key of keys) {
+        if (!env[key])
+          ctx.addIssue({ code: 'custom', path: [key], message: `${key} is required ${because}` });
       }
+    };
+    if (env.LLM_PROVIDER === 'gemini' && env.GEMINI_API_KEY) {
+      requireAll(
+        ['LLM_MODEL_EXTRACT', 'LLM_MODEL_READER', 'EMBEDDING_MODEL'],
+        'when GEMINI_API_KEY is set',
+      );
+    }
+    if (env.GROQ_API_KEY) {
+      requireAll(['GROQ_MODEL_EXTRACT', 'GROQ_MODEL_READER'], 'when GROQ_API_KEY is set');
     }
   });
 
@@ -64,7 +74,30 @@ export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
   return result.data;
 }
 
-/** True when a real LLM provider is set up (the health check reports this). */
-export function isLlmConfigured(env: Env): boolean {
+/** The primary AI (Gemini) is set up. */
+export function isPrimaryLlmConfigured(env: Env): boolean {
   return env.LLM_PROVIDER === 'gemini' && Boolean(env.GEMINI_API_KEY);
+}
+
+/** The fallback AI (Groq) is set up. */
+export function isFallbackLlmConfigured(env: Env): boolean {
+  return env.LLM_PROVIDER === 'gemini' && Boolean(env.GROQ_API_KEY);
+}
+
+/** True when any real AI provider is set up (the health check reports this). */
+export function isLlmConfigured(env: Env): boolean {
+  return isPrimaryLlmConfigured(env) || isFallbackLlmConfigured(env);
+}
+
+/** A one-line description of the AI setup for the startup log (never includes keys). */
+export function describeLlmSetup(env: Env): string {
+  if (env.LLM_PROVIDER === 'mock') return 'AI: mock fixtures (LLM_PROVIDER=mock)';
+  const parts: string[] = [];
+  if (isPrimaryLlmConfigured(env))
+    parts.push(`Gemini primary (${env.LLM_MODEL_EXTRACT}, ${env.LLM_MODEL_READER})`);
+  if (isFallbackLlmConfigured(env))
+    parts.push(`Groq fallback (${env.GROQ_MODEL_EXTRACT}, ${env.GROQ_MODEL_READER})`);
+  return parts.length
+    ? `AI: ${parts.join(' + ')}`
+    : 'AI: no API key set, so analyses use quick mode (built-in rules) only';
 }

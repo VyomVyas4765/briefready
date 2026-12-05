@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { isOriginAllowed, parseAllowedOrigins } from '../src/cors';
-import { parseEnv } from '../src/env';
+import {
+  describeLlmSetup,
+  isFallbackLlmConfigured,
+  isLlmConfigured,
+  isPrimaryLlmConfigured,
+  parseEnv,
+} from '../src/env';
 
 describe('parseEnv', () => {
   it('applies safe defaults (mock LLM, localhost origin)', () => {
@@ -16,11 +22,50 @@ describe('parseEnv', () => {
     expect(env.GEMINI_API_KEY).toBeUndefined();
   });
 
-  it('requires the key and model ids when the provider is gemini, without echoing values', () => {
-    const attempt = () => parseEnv({ LLM_PROVIDER: 'gemini', LLM_MODEL_READER: 'secret-ish' });
-    expect(attempt).toThrow(/GEMINI_API_KEY is required/);
-    expect(attempt).toThrow(/LLM_MODEL_EXTRACT is required/);
-    expect(attempt).not.toThrow(/secret-ish/);
+  it('starts without any API key (quick mode only)', () => {
+    const env = parseEnv({ LLM_PROVIDER: 'gemini' });
+    expect(isLlmConfigured(env)).toBe(false);
+    expect(describeLlmSetup(env)).toMatch(/quick mode/);
+  });
+
+  it('requires model ids once a key is set, without echoing any values', () => {
+    const gemini = () => parseEnv({ LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'secret-key-value' });
+    expect(gemini).toThrow(/LLM_MODEL_EXTRACT is required when GEMINI_API_KEY is set/);
+    expect(gemini).not.toThrow(/secret-key-value/);
+    const groq = () => parseEnv({ LLM_PROVIDER: 'gemini', GROQ_API_KEY: 'groq-secret' });
+    expect(groq).toThrow(/GROQ_MODEL_READER is required when GROQ_API_KEY is set/);
+  });
+
+  it('uses Gemini as primary and Groq as fallback, and describes the setup without keys', () => {
+    const env = parseEnv({
+      LLM_PROVIDER: 'gemini',
+      GEMINI_API_KEY: 'gemini-secret',
+      LLM_MODEL_EXTRACT: 'flash',
+      LLM_MODEL_READER: 'flash-lite',
+      EMBEDDING_MODEL: 'embedding',
+      GROQ_API_KEY: 'groq-secret',
+      GROQ_MODEL_EXTRACT: 'gpt-oss-a',
+      GROQ_MODEL_READER: 'gpt-oss-b',
+    });
+    expect(isPrimaryLlmConfigured(env)).toBe(true);
+    expect(isFallbackLlmConfigured(env)).toBe(true);
+    expect(env.GROQ_BASE_URL).toBe('https://api.groq.com/openai/v1');
+    const description = describeLlmSetup(env);
+    expect(description).toBe(
+      'AI: Gemini primary (flash, flash-lite) + Groq fallback (gpt-oss-a, gpt-oss-b)',
+    );
+    expect(description).not.toMatch(/secret/);
+  });
+
+  it('ignores the keys in mock mode', () => {
+    const env = parseEnv({
+      LLM_PROVIDER: 'mock',
+      GEMINI_API_KEY: 'k',
+      LLM_MODEL_EXTRACT: 'a',
+      LLM_MODEL_READER: 'b',
+      EMBEDDING_MODEL: 'c',
+    });
+    expect(isLlmConfigured(env)).toBe(false);
   });
 
   it('rejects a non-numeric port', () => {
