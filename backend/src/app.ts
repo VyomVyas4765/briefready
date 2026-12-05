@@ -1,0 +1,97 @@
+import { randomUUID } from 'node:crypto';
+import cors from 'cors';
+import express, { type ErrorRequestHandler, type Express, type RequestHandler } from 'express';
+import helmet from 'helmet';
+import type { ApiError } from '@briefready/shared';
+import { isOriginAllowed, parseAllowedOrigins } from './cors';
+import type { Env } from './env';
+import type { Logger } from './logger';
+import { healthRouter } from './routes/health';
+
+const REQUEST_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
+
+/** Gives every request an id (kept from X-Request-Id when it looks safe) and logs one line per response. */
+function requestLogging(logger: Logger): RequestHandler {
+  return (req, res, next) => {
+    const incoming = req.get('x-request-id');
+    const requestId = incoming && REQUEST_ID_PATTERN.test(incoming) ? incoming : randomUUID();
+    res.locals.requestId = requestId;
+    res.set('X-Request-Id', requestId);
+    // Captured now: mounted routers rewrite req.path by the time the response finishes.
+    const path = req.path;
+    const startedAt = performance.now();
+    res.on('finish', () => {
+      // Method, path and timing only: request bodies (client text) are never logged.
+      logger.info(
+        {
+          requestId,
+          method: req.method,
+          path,
+          status: res.statusCode,
+          ms: Math.round(performance.now() - startedAt),
+        },
+        'request',
+      );
+    });
+    next();
+  };
+}
+
+function sendError(res: express.Response, status: number, body: ApiError): void {
+  res.status(status).json(body);
+}
+
+const notFound: RequestHandler = (_req, res) => {
+  sendError(res, 404, { error: 'not_found', message: "This endpoint doesn't exist." });
+};
+
+function errorHandler(logger: Logger): ErrorRequestHandler {
+  return (err: unknown, _req, res, next) => {
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
+    const type = typeof err === 'object' && err !== null && 'type' in err ? err.type : undefined;
+    if (type === 'entity.too.large') {
+      sendError(res, 413, { error: 'payload_too_large', message: 'That request is too large.' });
+      return;
+    }
+    if (type === 'entity.parse.failed') {
+      sendError(res, 400, { error: 'bad_request', message: "The request body isn't valid JSON." });
+      return;
+    }
+    logger.error({ requestId: res.locals.requestId, err }, 'unhandled error');
+    sendError(res, 500, {
+      error: 'internal',
+      message: 'Something went wrong on our side. Please try again.',
+    });
+  };
+}
+
+export function createApp(env: Env, logger: Logger): Express {
+  const app = express();
+  const allowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGINS);
+
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+  app.use(requestLogging(logger));
+  app.use(helmet());
+  app.use(
+    cors({
+      // Requests without an Origin header (curl, server-to-server, same-origin) are allowed.
+      origin: (origin, callback) => {
+        callback(null, origin === undefined || isOriginAllowed(origin, allowedOrigins));
+      },
+      exposedHeaders: ['X-Request-Id', 'Retry-After'],
+      maxAge: 600,
+    }),
+  );
+  app.use(express.json({ limit: '64kb' }));
+
+  app.use('/api', healthRouter(env));
+  app.use('/api', notFound);
+  app.use(notFound);
+  app.use(errorHandler(logger));
+
+  return app;
+}
