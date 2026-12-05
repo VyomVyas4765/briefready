@@ -1,0 +1,189 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`text exports > plain text: snapshot for the WhatsApp chat sample 1`] = `
+"WEBSITE BRIEF
+Not ready to quote · 4 confirmed · 7 unclear · 8 missing
+
+SUMMARY
+The client wants a website. 4 details are confirmed, 7 need clarifying and 8 decisions are still open. It isn't ready to quote yet.
+
+ORIGINAL REQUEST
+“[m1] Client: Hello Riya, Sharma ji ne aapka number diya
+[m2] Client: Humein apni sweet shop ke liye website banwani hai
+[m3] Client: 5 pages chahiye - home, about, menu, gallery, contact
+[m4] Freelancer: Sure! Do you want people to order online too?
+[m5] Client: Haan
+[m6] Client: Aur look ekdum premium hona chahiye, Haldiram jaisa
+[m8] Client: Ye dekho, aisa kuch
+[m9] Freelancer: Got it. What's your budget?
+[m10] Client: 15k tak
+[m11] Client: Diwali se pehle live hona chahiye
+[m14] Client: Riya ji, socha abhi sirf ek page hi bana dete hain
+baaki baad mein dekhenge
+[m15] Client: Aur budget 10k ke andar rakhna please
+[m16] Client: Photos hum bhej denge
+[m17] Freelancer: Okay, noted 👍”
+
+CONFIRMED REQUIREMENTS
+- A website
+  “Humein apni sweet shop ke liye website banwani hai”
+- Pages: Home, About, Menu, Gallery, Contact
+  “5 pages chahiye - home, about, menu, gallery, contact”
+- Online ordering (In reply to “Sure! Do you want people to order online too?”)
+  “Haan”
+- Photos: the client will provide
+  “Photos hum bhej denge”
+
+UNCLEAR WORDING
+- 5 pages (Mentioned in two different ways.)
+  “5 pages”
+- Ek page (Mentioned in two different ways.)
+  “ek page”
+- Budget: 15k (Mentioned in two different ways.)
+  “15k tak”
+- Budget: 10k (Mentioned in two different ways.)
+  “Aur budget 10k ke andar rakhna please”
+- Deadline linked to Diwali (exact date not given)
+  “Diwali se pehle live hona chahiye”
+- Wants it like Haldiram (which part isn't said) (Common readings: The look and feel · The features · How it works, step by step · The scale (number of users or items))
+  “Haldiram jaisa”
+- Wants a premium feel (what that means isn't said) (Common readings: Elegant, minimal styling · Rich visuals and animations · Expensive-looking photos)
+  “premium”
+
+MISSING DECISIONS
+- Text content (Who writes the words on each page.)
+- Approval (Who approves the work and what counts as done.)
+- Purpose (What the project should achieve for the business.)
+- Logo and brand colours (Whether a logo, colours and fonts already exist.)
+- Platform (How it's built: WordPress, Shopify, custom code and so on.)
+- Domain and hosting (The web address and where the site is hosted.)
+- Revisions (How many rounds of changes are included.)
+- After launch (Updates and support after it goes live.)
+
+DELIVERABLES CHECKLIST
+[ ] Website
+[ ] Pages: Home, About, Menu, Gallery, Contact
+[ ] Online ordering
+[ ] Design preview for approval [To be confirmed]
+[ ] Mobile-friendly website [To be confirmed]
+[ ] Contact form or call button [To be confirmed]
+[ ] Launch on your domain [To be confirmed]
+[ ] Short handover guide [To be confirmed]
+
+QUESTIONS FOR THE CLIENT
+1. Earlier you mentioned "5 pages", later "Ek page". Which one should we go with?
+   Options: 5 pages / Ek page
+2. Earlier you mentioned "15k", later "10k". Which one should we go with?
+   Options: 15k / 10k
+3. By what date do you need it live?
+   Options: Within 2 weeks / Within a month / 1–3 months / No fixed date
+4. Will you provide the text for each page, or should it be written for you?
+   Options: I'll provide it / Please write it / A mix of both
+5. Who will approve the final work, and what would make it 'done' for you?
+   Options: Just me / Me and a partner / A team
+6. Which brands or websites feel premium to you?
+   Options: Elegant, minimal styling / Rich visuals and animations / Expensive-looking photos
+7. What do you like about Haldiram?
+   Options: The look and feel / The features / How it works, step by step / The scale (number of users or items) / The business model
+
+WHAT THE CLIENT NEEDS TO SEND
+- Text for each page (about, services, prices) (Needed)
+- Photos (products, shop, team) (Client will send)
+- Logo files (PNG or SVG) (Needed)
+- Brand colours (Needed)
+- Domain and hosting login details (Needed)
+
+INCLUDED OR NOT
+- Writing the text (Not mentioned yet)
+- Photos (The client will provide it)
+  “Photos hum bhej”
+- Logo design (Not mentioned yet)
+- Domain name (Not mentioned yet)
+- Hosting (Not mentioned yet)
+- Maintenance after launch (Not mentioned yet)
+- SEO (Not mentioned yet)
+- Rounds of changes (Not mentioned yet)
+- Training or handover (Not mentioned yet)
+
+Prepared with BriefReady · 5 Dec 2026"
+`;
+
+exports[`text exports > plain text: snapshot for the problem statement example 1`] = `
+"WEBSITE BRIEF
+Not ready to quote · 1 confirmed · 2 unclear · 12 missing
+Prepared by Riya Sharma, Freelance web developer · 5 Dec 2026
+
+SUMMARY
+The client wants a website. 1 detail is confirmed, 2 need clarifying and 12 decisions are still open. It isn't ready to quote yet.
+
+ORIGINAL REQUEST
+“Build a modern website quickly”
+
+CONFIRMED REQUIREMENTS
+- A website
+  “Build a modern website quickly”
+
+UNCLEAR WORDING
+- Wants it done soon ("quickly", no date given) (Common readings: Within a week · Within two weeks · Within a month)
+  “quickly”
+- Wants it to feel modern (what that means isn't said) (Common readings: A clean, minimal look · Built with the latest technology · Works well on phones)
+  “modern”
+
+MISSING DECISIONS
+- Pages (Which pages or sections are needed.)
+- Features (What people should be able to do: forms, booking, ordering, login and so on.)
+- Budget (The budget range.)
+- Text content (Who writes the words on each page.)
+- Approval (Who approves the work and what counts as done.)
+- Purpose (What the project should achieve for the business.)
+- Photos and images (Who provides photos and graphics.)
+- Logo and brand colours (Whether a logo, colours and fonts already exist.)
+- Platform (How it's built: WordPress, Shopify, custom code and so on.)
+- Domain and hosting (The web address and where the site is hosted.)
+- Revisions (How many rounds of changes are included.)
+- After launch (Updates and support after it goes live.)
+
+DELIVERABLES CHECKLIST
+[ ] Website
+[ ] Design preview for approval [To be confirmed]
+[ ] Mobile-friendly website [To be confirmed]
+[ ] Contact form or call button [To be confirmed]
+[ ] Launch on your domain [To be confirmed]
+[ ] Short handover guide [To be confirmed]
+
+QUESTIONS FOR THE CLIENT
+1. By what date do you need it live?
+   Options: Within a week / Within two weeks / Within a month
+2. Which pages do you need?
+   Options: Just one page / 3–5 pages (Home, About, Services, Contact) / 6–10 pages / Not sure, suggest some
+3. Besides showing information, what should people be able to do on it?
+   Options: Contact form or call button / Book appointments / Order or pay online / Log in to an account / Nothing extra
+4. What budget range do you have in mind?
+   Options: Under ₹10,000 / ₹10,000–25,000 / ₹25,000–50,000 / Above ₹50,000 / Not sure yet
+5. Will you provide the text for each page, or should it be written for you?
+   Options: I'll provide it / Please write it / A mix of both
+6. Who will approve the final work, and what would make it 'done' for you?
+   Options: Just me / Me and a partner / A team
+7. When you say modern, what matters most: the look, the technology, or how it works on phones?
+   Options: A clean, minimal look / Built with the latest technology / Works well on phones
+
+WHAT THE CLIENT NEEDS TO SEND
+- Text for each page (about, services, prices) (Needed)
+- Photos (products, shop, team) (Needed)
+- Logo files (PNG or SVG) (Needed)
+- Brand colours (Needed)
+- Domain and hosting login details (Needed)
+
+INCLUDED OR NOT
+- Writing the text (Not mentioned yet)
+- Photos (Not mentioned yet)
+- Logo design (Not mentioned yet)
+- Domain name (Not mentioned yet)
+- Hosting (Not mentioned yet)
+- Maintenance after launch (Not mentioned yet)
+- SEO (Not mentioned yet)
+- Rounds of changes (Not mentioned yet)
+- Training or handover (Not mentioned yet)
+
+Prepared by Riya Sharma, Freelance web developer with BriefReady · 5 Dec 2026"
+`;
