@@ -1,0 +1,90 @@
+{
+  "app": {
+    "name": "BriefReady",
+    "titleSuffix": "BriefReady",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "primary": "Main",
+    "footer": "Footer",
+    "tryBriefReady": "Try BriefReady",
+    "newBrief": "New brief",
+    "myBriefs": "My briefs",
+    "examples": "Examples",
+    "settings": "Settings",
+    "about": "About",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "footer": {
+    "credit": "© 2026 BriefReady · Team Oasis"
+  },
+  "placeholder": {
+    "inProgress": "This screen is being built.",
+    "reference": "Reference: {{id}}"
+  },
+  "apiStatus": {
+    "checking": "Checking the API…",
+    "connected": "API connected · engine {{version}}",
+    "unavailable": "API unavailable"
+  },
+  "shared": {
+    "header": "Shared via BriefReady",
+    "makeYourOwn": "Make your own brief"
+  },
+  "pages": {
+    "landing": {
+      "title": "Know what your client actually asked for.",
+      "body": "BriefReady sorts a client's message into what they said, what's unclear and what's missing, then gives you the questions to ask. It never fills the gaps with guesses."
+    },
+    "home": {
+      "title": "Paste a client's request",
+      "body": "Contact details are masked before analysis. Briefs are saved on this device unless you share a link."
+    },
+    "review": {
+      "title": "Review",
+      "body": "What's confirmed, what's unclear and what's missing will appear here."
+    },
+    "brief": {
+      "title": "Brief",
+      "body": "The editable draft brief will appear here."
+    },
+    "briefs": {
+      "title": "My briefs",
+      "body": "Saved on this device only."
+    },
+    "examples": {
+      "title": "Examples",
+      "body": "Real-world style requests to try. Each one opens instantly."
+    },
+    "settings": {
+      "title": "Settings",
+      "body": "Profile, preferences, privacy and data."
+    },
+    "shared": {
+      "title": "Shared brief",
+      "body": "A read-only brief will appear here."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "body": "How BriefReady handles your data, in plain words."
+    },
+    "terms": {
+      "title": "Terms",
+      "body": "The terms for using BriefReady."
+    },
+    "about": {
+      "title": "About BriefReady",
+      "body": "Made by Team Oasis for CodeAstra India 2026."
+    },
+    "shareTarget": {
+      "title": "Opening BriefReady…",
+      "body": "Text shared from another app will open here, ready to analyse."
+    },
+    "notFound": {
+      "title": "This page wandered off.",
+      "goHome": "Go home",
+      "newBrief": "New brief"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+/*
+ * Design tokens: the only place colours, type sizes, radii, shadows and motion values are defined.
+ * PLACEHOLDER VALUES (neutral greys, accessible status defaults) until the design direction is chosen.
+ *
+ * They are declared as Tailwind theme variables, so each one is both a CSS variable (var(--color-bg))
+ * and a utility (bg-bg, text-text-muted, rounded-md). Tailwind's default palette, type scale, radii and
+ * shadows are switched off, so components can only use these tokens.
+ */
+@theme static {
+  --color-*: initial;
+  /* Surfaces */
+  --color-bg: #ffffff;
+  --color-surface: #f6f6f7;
+  --color-surface-2: #ececef;
+  --color-border: #dcdce0;
+  --color-text: #111114;
+  --color-text-muted: #5c5c66;
+  --color-text-subtle: #8a8a94;
+  /* Brand */
+  --color-accent: #333340;
+  --color-accent-contrast: #ffffff;
+  /* Status */
+  --color-confirmed: #1f7a4d;
+  --color-confirmed-bg: #e6f3ec;
+  --color-unclear: #a35e0c;
+  --color-unclear-bg: #f8ecdb;
+  --color-missing: #a93226;
+  --color-missing-bg: #f6e1de;
+  --color-assumption: #5b4a9e;
+  --color-assumption-bg: #ece8f6;
+  --color-tbc: #5c5c66;
+  --color-tbc-bg: transparent;
+
+  /* Type */
+  --font-*: initial;
+  --font-display: system-ui, sans-serif;
+  --font-ui: system-ui, sans-serif;
+  --font-accent: ui-monospace, monospace;
+  --text-*: initial;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --text-2xl: 40px;
+  --text-3xl: 56px;
+
+  /* Shape and elevation */
+  --radius-*: initial;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+  --shadow-*: initial;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.08);
+
+  /* Motion */
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout (max-w-content, max-w-doc, w-rail) */
+  --container-content: 1280px;
+  --container-doc: 760px;
+  --container-rail: 320px;
+}
+
+:root {
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+  --dur-slow: 600ms;
+}
