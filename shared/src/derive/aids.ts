@@ -4,7 +4,7 @@
  */
 import { makeQuote } from '../rules/points';
 import { inclusionCatalogue, matchInclusions } from '../rules/inclusions';
-import { findLikeRefs } from '../scan/likeRefs';
+import { findLikeRefs } from '../rules/likeRefs';
 import { findAll, overlaps } from '../text/terms';
 import type {
   Aids,

@@ -3,7 +3,7 @@
  * `rulesExpect` must pass (these are deterministic, so 100% is required).
  */
 import { describe, expect, it } from 'vitest';
-import { AnalysisSchema, prepareTextInput, rulesPipeline } from '../src/index';
+import { AnalysisSchema, prepareTextInput, rulesPipeline } from '../src';
 import { edgeCaseText, edgeCases, failedExpectations, prepareSample, samples } from './helpers';
 
 describe('samples (rules mode)', () => {

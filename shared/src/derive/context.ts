@@ -5,7 +5,7 @@ import {
   type DecisionMaps,
   type Lexicon,
 } from '../data';
-import { compileLexicon, type CompiledLexicon } from '../lexicon/compiled';
+import { compileLexicon, type CompiledLexicon } from '../data/lexicon';
 import { blockedSpans } from '../rules/extractors';
 import type { AnalysisInput, Point, ProjectTypeGuess, ProjectTypeId, Span } from '../types';
 

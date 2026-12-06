@@ -35,6 +35,26 @@ export const AnalyzeRequestSchema = z.object({
   mode: ModeSchema,
   /** Set when the user chose a project type. */
   typeHint: ProjectTypeIdSchema.optional(),
+  /** "Analyse anyway": treat the text as a project request even if it doesn't look like one. */
+  forceRequest: z.boolean().optional(),
+  /** Set when the browser cut the input to the limit before sending it (sizes only). */
+  truncated: z
+    .object({
+      originalChars: z.number().int().nonnegative(),
+      keptChars: z.number().int().nonnegative(),
+      keptMessages: z.number().int().nonnegative().optional(),
+    })
+    .optional(),
+  /** Chat only: voice notes, images and other attachments the browser skipped (counts only). */
+  mediaSkipped: z
+    .object({
+      audio: z.number().int().nonnegative(),
+      image: z.number().int().nonnegative(),
+      video: z.number().int().nonnegative(),
+      document: z.number().int().nonnegative(),
+      other: z.number().int().nonnegative(),
+    })
+    .optional(),
 });
 
 export const AnalyzeStageSchema = z.enum(['extract', 'verify', 'readers', 'cluster', 'derive']);

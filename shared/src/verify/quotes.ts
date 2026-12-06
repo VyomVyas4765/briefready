@@ -3,7 +3,7 @@
  * statement says only what its quote says (`ground`).
  */
 import { lexicon as defaultLexicon, type Lexicon } from '../data';
-import { compileLexicon } from '../lexicon/compiled';
+import { compileLexicon } from '../data/lexicon';
 import { normalizeForMatch, normalizeQuote, toOriginalSpan } from '../text/normalize';
 import { extractNumbers } from '../text/numbers';
 import { contentWords, overlaps, trimSpan } from '../text/terms';

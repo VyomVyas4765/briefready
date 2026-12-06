@@ -85,12 +85,36 @@ export function extractNumbers(text: string, lexicon: Lexicon = defaultLexicon):
     if (m[1]) values.push(parseAmount(m[1], m[2]));
   }
   const words = numberWordValues(lexicon);
+  let previousWasNumber = false;
   for (const word of clean.toLowerCase().match(/[\p{L}]+/gu) ?? []) {
     const value = words.get(word);
-    if (value !== undefined) values.push(value);
+    const multiplier = WORD_MULTIPLIERS[word];
+    if (multiplier && previousWasNumber && values.length) {
+      // "ten thousand" is 10,000, not 10 and 1,000.
+      values[values.length - 1] = values[values.length - 1]! * multiplier;
+    } else if (value !== undefined) {
+      values.push(value);
+    } else if (multiplier && !DIGIT_BEFORE.test(clean)) {
+      values.push(multiplier);
+    }
+    previousWasNumber = value !== undefined || (multiplier !== undefined && previousWasNumber);
   }
   return values;
 }
+
+/** Words that multiply the number word before them ("two hundred", "ten thousand", "do lakh"). */
+const WORD_MULTIPLIERS: Record<string, number> = {
+  hundred: 100,
+  thousand: 1_000,
+  hazar: 1_000,
+  hazaar: 1_000,
+  lakh: 100_000,
+  lakhs: 100_000,
+  crore: 10_000_000,
+  crores: 10_000_000,
+};
+/** "thousand" after digits is already read by the digit pattern ("15 thousand"). */
+const DIGIT_BEFORE = /\d\s?(?:hundred|thousand|hazaa?r|lakhs?|crores?)/i;
 
 /** Numbers as written in the text ("₹20,000", "two"), each with its value. */
 export function numberTokens(

@@ -13,7 +13,7 @@ export const EnvSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: positiveInt(8787),
-    /** "gemini" uses the real AI (with Groq as the fallback when its key is set); "mock" uses fixtures. */
+    /** "gemini" uses the real AI (with Groq as the fallback when its key is set); "mock" uses a stand-in AI. */
     LLM_PROVIDER: z.enum(['gemini', 'mock']).default('mock'),
 
     // Primary AI: Google Gemini. Model ids are never hard-coded: they come from these variables.
@@ -91,7 +91,7 @@ export function isLlmConfigured(env: Env): boolean {
 
 /** A one-line description of the AI setup for the startup log (never includes keys). */
 export function describeLlmSetup(env: Env): string {
-  if (env.LLM_PROVIDER === 'mock') return 'AI: mock fixtures (LLM_PROVIDER=mock)';
+  if (env.LLM_PROVIDER === 'mock') return 'AI: mock stand-in (LLM_PROVIDER=mock)';
   const parts: string[] = [];
   if (isPrimaryLlmConfigured(env))
     parts.push(`Gemini primary (${env.LLM_MODEL_EXTRACT}, ${env.LLM_MODEL_READER})`);

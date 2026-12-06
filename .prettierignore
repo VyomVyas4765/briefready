@@ -1,5 +1,4 @@
 local/
 data/
-**/dist/
-**/coverage/
 package-lock.json
+scripts/eval-results.json

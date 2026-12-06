@@ -22,13 +22,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm run test --workspaces --if-present",
-    "test:e2e": "node scripts/not-yet.mjs test:e2e 5",
-    "eval": "node scripts/not-yet.mjs eval 3",
-    "precompute:samples": "node scripts/not-yet.mjs precompute:samples 7",
-    "analyze": "node scripts/not-yet.mjs analyze 3",
-    "analyze:rules": "tsx scripts/analyze-cli.ts --rules",
-    "calibrate:clustering": "node scripts/not-yet.mjs calibrate:clustering 3",
-    "screens": "node scripts/not-yet.mjs screens 10"
+    "analyze": "tsx scripts/analyze.ts",
+    "analyze:rules": "tsx scripts/analyze.ts --rules",
+    "eval": "tsx scripts/eval.ts",
+    "calibrate": "tsx scripts/calibrate.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -44,5 +41,11 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "printWidth": 100,
+    "trailingComma": "all",
+    "endOfLine": "lf"
   }
 }

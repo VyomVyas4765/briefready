@@ -9,10 +9,11 @@ export type * from './types';
 // Data
 export { decisionMaps, lexicon, getProjectType, getSlot } from './data';
 export type { DecisionMaps, Lexicon, Slot, ProjectType, LoadedWord, InclusionItem } from './data';
-export { compileLexicon, type CompiledLexicon } from './lexicon/compiled';
+export { compileLexicon, type CompiledLexicon } from './data/lexicon';
 
 // Text and privacy
 export { normalizeForMatch, normalizeQuote, toOriginalSpan } from './text/normalize';
+export { extractNumbers } from './text/numbers';
 export {
   mask,
   unmask,
@@ -20,7 +21,7 @@ export {
   hasMaskToken,
   type MaskResult,
   type MaskCounts,
-} from './privacy/mask';
+} from './input/mask';
 export {
   parseWhatsApp,
   prepareChatInput,
@@ -28,11 +29,11 @@ export {
   type ParsedChat,
   type ParsedMessage,
   type SenderSummary,
-} from './chat/parseWhatsApp';
+} from './input/whatsapp';
 
 // Analysis stages
-export { instantScan } from './scan/instantScan';
-export { classifyProjectType, scoreProjectTypes } from './classify/projectType';
+export { instantScan } from './rules/scan';
+export { classifyProjectType, scoreProjectTypes } from './rules/projectType';
 export { extractRulePoints } from './rules/extractors';
 export {
   locateQuote,
@@ -49,22 +50,24 @@ export {
   entropy,
   lexicalSimilarity,
   lexiconAmbiguity,
+  quantitiesDiffer,
 } from './gap/cluster';
 export {
   selectGapPhrases,
   applyAmbiguities,
+  guardAgreement,
   lexiconAmbiguityFor,
   type GapPhrase,
 } from './gap/phrases';
 export { clientScopes, relevantSlots, slotStates } from './derive/context';
-export { deriveAll, type AnalysisDraft } from './pipeline/deriveAll';
+export { deriveAll, type AnalysisDraft } from './derive/deriveAll';
 export {
   rulesPipeline,
   prepareTextInput,
   looksLikeRequest,
   newId,
   type RulesPipelineOptions,
-} from './pipeline/rulesPipeline';
+} from './derive/rulesPipeline';
 
 // Brief, exports and tools
 export {
@@ -77,12 +80,23 @@ export {
   toWhatsApp,
   type ComposeOptions,
   type Profile,
-} from './compose';
+} from './brief';
 export {
   checkEdit,
   applyEdit,
   keepAsAssumption,
   type EditCheck,
   type EditProblem,
-} from './edit/editGuard';
-export { checkReply, type ReplyCheckResult } from './tools/replyCheck';
+} from './brief/editGuard';
+export { checkReply, type ReplyCheckResult } from './brief/replyCheck';
+
+// AI output (server side): schemas and verification
+export * from './schemas/llm';
+export {
+  verifyExtraction,
+  mergeProjectTypes,
+  applySafetyNet,
+  type VerifiedExtraction,
+} from './verify/extraction';
+export { blockedSpans } from './rules/extractors';
+export { inclusionCatalogue } from './rules/inclusions';

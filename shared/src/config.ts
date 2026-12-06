@@ -4,8 +4,12 @@ export const ENGINE = {
   MAX_CHAT_MESSAGES: 300,
   GAP_MAX_PHRASES: 6,
   GAP_READERS: 4,
-  /** Clustering threshold for embeddings; to be tuned with the calibration pairs. */
-  GAP_TAU: 0.85,
+  /**
+   * Cosine similarity at or above which two reader interpretations mean the same thing. Calibrated on
+   * data/clustering-calibration.json with gemini-embedding-001 (768 dims): 0.886 separates 18 of 20 pairs, and
+   * the 2 misses (different numbers or time units) are handled by quantitiesDiffer().
+   */
+  GAP_TAU: 0.886,
   GAP_TAU_LEXICAL: 0.5,
   FUZZY_MIN: 0.9,
   OVERLAP_MIN: 0.34,

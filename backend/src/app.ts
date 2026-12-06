@@ -6,6 +6,11 @@ import type { ApiError } from '@briefready/shared';
 import { isOriginAllowed, parseAllowedOrigins } from './cors';
 import type { Env } from './env';
 import type { Logger } from './logger';
+import { createCaches, type Caches } from './cache';
+import type { EngineTimeouts } from './engine/orchestrator';
+import { createLlmFromEnv } from './llm';
+import type { LlmAdapter } from './llm/LlmAdapter';
+import { analyzeRouter } from './routes/analyze';
 import { healthRouter } from './routes/health';
 
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
@@ -68,7 +73,14 @@ function errorHandler(logger: Logger): ErrorRequestHandler {
   };
 }
 
-export function createApp(env: Env, logger: Logger): Express {
+export interface AppOptions {
+  /** The AI connection (defaults to the one configured in the environment; null = quick mode only). */
+  llm?: LlmAdapter | null;
+  caches?: Caches;
+  timeouts?: Partial<EngineTimeouts>;
+}
+
+export function createApp(env: Env, logger: Logger, options: AppOptions = {}): Express {
   const app = express();
   const allowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGINS);
 
@@ -89,6 +101,15 @@ export function createApp(env: Env, logger: Logger): Express {
   app.use(express.json({ limit: '64kb' }));
 
   app.use('/api', healthRouter(env));
+  app.use(
+    '/api',
+    analyzeRouter(env, logger, {
+      llm: options.llm === undefined ? createLlmFromEnv(env, logger) : options.llm,
+      logger,
+      ...(options.caches ?? createCaches()),
+      ...(options.timeouts ? { timeouts: options.timeouts } : {}),
+    }),
+  );
   app.use('/api', notFound);
   app.use(notFound);
   app.use(errorHandler(logger));

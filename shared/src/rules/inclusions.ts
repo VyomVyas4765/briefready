@@ -3,7 +3,7 @@
  * they'll handle it / don't need it (excluded). Never inferred: no match means "not mentioned".
  */
 import { decisionMaps as defaultMaps, type DecisionMaps, type InclusionItem } from '../data';
-import type { CompiledLexicon } from '../lexicon/compiled';
+import type { CompiledLexicon } from '../data/lexicon';
 import { findAll, overlaps, trimSpan } from '../text/terms';
 import type { ProjectTypeId, Span } from '../types';
 

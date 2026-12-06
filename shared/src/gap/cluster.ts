@@ -84,6 +84,32 @@ export function cosine(a: readonly number[], b: readonly number[]): number {
   return normA && normB ? dot / Math.sqrt(normA * normB) : 0;
 }
 
+const TIME_UNITS: [RegExp, string][] = [
+  [/\b(?:days?|daily|din)\b/i, 'day'],
+  [/\b(?:weeks?|weekly|hafte|hafton)\b/i, 'week'],
+  [/\b(?:months?|monthly|mahine|mahina)\b/i, 'month'],
+  [/\b(?:years?|yearly|annual|saal)\b/i, 'year'],
+];
+
+/**
+ * Embeddings can't tell "within a week" from "within a month" (they score 0.92 apart). Two readings with
+ * different numbers, or different time units, never count as the same meaning.
+ */
+export function quantitiesDiffer(
+  a: string,
+  b: string,
+  numbersIn: (text: string) => number[],
+): boolean {
+  const unitsOf = (text: string) =>
+    new Set(TIME_UNITS.filter(([pattern]) => pattern.test(text)).map(([, unit]) => unit));
+  const unitsA = unitsOf(a);
+  const unitsB = unitsOf(b);
+  if (unitsA.size && unitsB.size && ![...unitsA].some((unit) => unitsB.has(unit))) return true;
+  const numbersA = new Set(numbersIn(a));
+  const numbersB = numbersIn(b);
+  return numbersA.size > 0 && numbersB.length > 0 && !numbersB.some((n) => numbersA.has(n));
+}
+
 /** Jaccard index of stemmed content words: the fallback when embeddings aren't available. */
 export function lexicalSimilarity(a: string, b: string, stopwords: ReadonlySet<string>): number {
   const setA = new Set(contentWords(a, stopwords));

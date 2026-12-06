@@ -21,26 +21,33 @@ to send the client. It shows the gaps and never fills them with guesses.
 
 ```
 briefready/
-├── frontend/   React + Vite web app (landing page, review and brief flow, shared briefs)
-├── backend/    Express API (analysis stream, share links, health)
-├── shared/     Types, schemas and the analysis engine, used by both the browser and the API
-├── data/       Decision maps, word lists, sample requests and edge cases that drive the engine
-└── scripts/    Development helpers
+├── frontend/      React + Vite web app
+├── backend/       Express API: the AI stages, streaming, limits
+│   └── src/       engine/ (AI stages) · llm/ (Gemini, Groq) · routes/
+├── shared/        The analysis engine and data model, used by both the browser and the API
+│   └── src/       input/ · rules/ · verify/ · gap/ · derive/ · brief/ · schemas/ · data/ · text/
+├── data/          Decision maps, word lists, sample requests and edge cases that drive the engine
+└── scripts/       Command-line tools: analyze, eval, calibrate (and the latest eval results)
 ```
 
-The three code folders are npm workspaces, all in strict TypeScript.
+The three code folders are npm workspaces, all in strict TypeScript. Inside `shared/src`, the folders follow
+the pipeline: `input` (masking, WhatsApp import) → `rules` (highlights, project type, rule-based points) →
+`verify` (quote and grounding checks) → `gap` (Expectation Gap Simulator) → `derive` (missing decisions,
+questions, readiness) → `brief` (the brief, exports, edit guard, reply check).
 
 ## Running locally
 
-**Prerequisites:** Node.js 24 (see `.nvmrc`) and npm.
+**Prerequisites:** Node.js 24 and npm.
 
 ```bash
 npm install
 npm run dev        # API on http://localhost:8787 and the web app on http://localhost:5173
 ```
 
-No API key is needed: by default the API runs in mock mode. To change settings, copy
-`backend/.env.example` to `backend/.env` (and optionally `frontend/.env.example` to `frontend/.env.local`).
+No API key is needed to run it: without keys every analysis uses quick mode (the built-in rules), and
+`LLM_PROVIDER=mock` gives a stand-in AI for development. For the real AI, copy `backend/.env.example` to
+`backend/.env` and add a Google Gemini key (primary) and, optionally, a Groq key (fallback). Keys live on
+the server only.
 
 | Command             | What it does                                           |
 | ------------------- | ------------------------------------------------------ |
@@ -51,33 +58,71 @@ No API key is needed: by default the API runs in mock mode. To change settings, 
 | `npm run typecheck` | TypeScript checks in every workspace                   |
 | `npm run lint`      | ESLint (including accessibility rules for the web app) |
 | `npm test`          | Unit and integration tests (Vitest), with coverage     |
+| `npm run eval`      | Quality eval over every sample and edge case (real AI) |
 
 ### Try the engine from the command line
 
-The rules engine (the part that always works, even without the AI) can be run directly:
-
 ```bash
-npm run analyze:rules -- --text "Build a modern website quickly"
-npm run analyze:rules -- --sample bakery-hinglish --brief   # a sample from data/samples.json, plus the brief
-npm run analyze:rules -- --all                               # every sample
+npm run analyze -- --sample modern-website          # full engine with the AI (keys in backend/.env)
+npm run analyze -- --text "…" --mock                # full engine with the stand-in AI, no key needed
+npm run analyze:rules -- --sample bakery-hinglish --brief   # rules only, plus the composed brief
+npm run analyze:rules -- --all                               # every sample in data/samples.json
 ```
 
-It prints the three piles (Confirmed, Unclear, Missing) with their quotes, the ranked questions, the review
-aids and the readiness score.
+Each run prints the three piles (Confirmed, Unclear, Missing) with their quotes, the readers' readings, the
+ranked questions, the review aids and the readiness score.
+
+## How an analysis works
+
+1. **In the browser:** contact details (emails, phone numbers, UPI ids, names) are masked before anything is
+   sent; WhatsApp chat exports are parsed; vague words are highlighted instantly.
+2. **AI extraction** (Google Gemini, with Groq as the fallback) proposes points, each with a quote, as
+   schema-checked JSON. The client's text is passed as data between markers, never as instructions.
+3. **Code verification:** every quote must be found in the client's own words (exactly, or by a close match
+   replaced with the real text), and every number and name in a statement must appear in its quote.
+4. **Expectation Gap Simulator:** four independent AI readers interpret each vague phrase; their answers are
+   embedded and clustered by meaning (threshold calibrated on labelled pairs: 20 of 20 correct). Two or more
+   meanings make the phrase Unclear.
+5. **Derivation (pure code):** contradictions, missing decisions per project type, at most 7 ranked questions,
+   review aids, readiness score, checklist and the brief.
+
+Results stream to the browser stage by stage. If the AI is slow, rate-limited or down, the same pipeline runs
+on built-in rules instead, so a brief always comes out.
 
 ## How the engine stays honest
 
 - **Every Confirmed point carries the client's exact words.** In the rules engine, quotes come straight from
   matches in the text; AI-proposed quotes are checked by code against the original before they are shown.
 - **No invented numbers or names.** A statement may only contain numbers, names and platforms that appear in
-  its quote; edits that add one become a clearly labelled Assumption.
+  its quote; otherwise the client's own words are shown. Edits that add one become a labelled Assumption.
+- **The AI agreeing with itself is not the client confirming.** A deadline with no date, a budget with no
+  amount, a "like Zomato" reference or a known loaded word ("modern", "simple") stays Unclear even when the
+  AI readers all assume the same meaning.
 - **Gaps become questions, never guesses.** Missing decisions come from a decision map per project type, and
   at most 7 ranked questions are shown.
+
+### Eval results (2026-12-06, real AI, 12 samples + 19 edge cases)
+
+| Metric                                        | Result      | Target      |
+| --------------------------------------------- | ----------- | ----------- |
+| Displayed quotes verified against the text    | 100% (118)  | 100%        |
+| Confirmed statements with ungrounded numbers  | 0           | 0           |
+| Analyses showing at most 7 questions          | 100%        | 100%        |
+| Expected unclear phrases found                | 95%         | ≥ 80%       |
+| Expected missing decisions found              | 100%        | ≥ 90%       |
+| "Is this a project request?" on edge cases    | 100%        | 100%        |
+| Readiness band matches                        | 85%         | ≥ 80%       |
+| Full analysis time (median / 95th percentile) | 2.6 / 6.5 s | ≤ 10 / 20 s |
+
+Run with `npm run eval`; full results in `scripts/eval-results.json`.
 
 ## Tech stack
 
 - **Web:** React, Vite, TypeScript, Tailwind CSS, React Router, i18next
-- **API:** Node.js, Express, Zod, pino, helmet
+- **API:** Node.js, Express, Zod, pino, helmet, express-rate-limit, lru-cache, p-limit
+- **AI:** Google Gemini API through `@google/genai` (`gemini-3.6-flash` for extraction,
+  `gemini-3.5-flash-lite` for the readers, `gemini-embedding-001` for meaning), with Groq
+  (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`) as the fallback; model ids are set in the environment
 - **Shared:** Zod schemas as the single source of truth for every type and API contract, and the pure
   TypeScript analysis engine (runs in the browser and in Node)
 - **Quality:** Vitest, supertest, ESLint, Prettier, GitHub Actions

@@ -3,10 +3,10 @@
  * comes from a regex match in the client's own text, so quotes are exact by construction.
  */
 import { decisionMaps as defaultMaps, type DecisionMaps } from '../data';
-import { scoreProjectTypes } from '../classify/projectType';
-import type { CompiledLexicon } from '../lexicon/compiled';
-import { findDates, findMoney, isIdiomatic } from '../scan/instantScan';
-import { findLikeRefs } from '../scan/likeRefs';
+import { scoreProjectTypes } from './projectType';
+import type { CompiledLexicon } from '../data/lexicon';
+import { findDates, findMoney, isIdiomatic } from './scan';
+import { findLikeRefs } from './likeRefs';
 import { clauses, enclosing, sentences } from '../text/clauses';
 import { capitalize, contains, findAll, overlaps, trimSpan } from '../text/terms';
 import type { Point, ProjectTypeId, SourceMessage, Span } from '../types';

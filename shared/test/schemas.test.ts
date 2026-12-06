@@ -10,7 +10,7 @@ import {
   SpanSchema,
   type Analysis,
   type Point,
-} from '../src/index';
+} from '../src';
 
 const text = 'Build a modern website quickly';
 const now = '2026-12-05T10:00:00.000Z';

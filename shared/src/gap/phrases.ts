@@ -4,12 +4,12 @@
  */
 import { ENGINE } from '../config';
 import { decisionMaps as defaultMaps, type DecisionMaps } from '../data';
-import type { CompiledLexicon } from '../lexicon/compiled';
+import type { CompiledLexicon } from '../data/lexicon';
 import { kindForSlot, makeQuote, makeRulePoint } from '../rules/points';
 import { urgencyStatement, vagueStatement } from '../rules/extractors';
-import { findLikeRefs } from '../scan/likeRefs';
+import { findLikeRefs } from '../rules/likeRefs';
 import { enclosing, sentences } from '../text/clauses';
-import { overlaps } from '../text/terms';
+import { findAll, overlaps } from '../text/terms';
 import type { Ambiguity, Highlight, Point, SourceMessage, Span } from '../types';
 import { lexiconAmbiguity } from './cluster';
 
@@ -98,7 +98,18 @@ export function selectGapPhrases(args: {
   );
   const kept: Candidate[] = [];
   for (const candidate of byLength) {
-    if (!kept.some((other) => overlaps(other.span, candidate.span))) kept.push(candidate);
+    const longer = kept.find((other) => overlaps(other.span, candidate.span));
+    if (!longer) {
+      kept.push(candidate);
+      continue;
+    }
+    // "more followers and engagement" keeps what "more followers" knows (lexicon word, like-reference).
+    if (candidate.termId && !longer.termId) {
+      longer.termId = candidate.termId;
+      longer.score = Math.max(longer.score, candidate.score);
+    }
+    if (candidate.likeReference && !longer.likeReference)
+      longer.likeReference = candidate.likeReference;
   }
   return kept
     .sort((a, b) => b.score - a.score || a.span.start - b.span.start)
@@ -113,6 +124,49 @@ export function lexiconAmbiguityFor(phrase: GapPhrase, lex: CompiledLexicon): Am
     return lexiconAmbiguity(phrase.phrase, lex.lexicon.likeAspects.slice(0, 4));
   const word = phrase.termId ? lex.loadedById.get(phrase.termId) : undefined;
   return lexiconAmbiguity(phrase.phrase, word?.commonReadings ?? []);
+}
+
+/** A deadline or budget phrase with no actual date or amount in it ("before Diwali", "not too expensive"). */
+function lacksValue(phrase: GapPhrase, lex: CompiledLexicon): boolean {
+  const has = (regex: RegExp) => findAll(regex, phrase.phrase).length > 0;
+  if (phrase.slotId === 'deadline' || phrase.slotId === 'start_date') {
+    return (
+      !has(lex.patterns.dateExplicit) &&
+      !has(lex.patterns.relativeDate) &&
+      !has(lex.patterns.duration)
+    );
+  }
+  if (phrase.slotId === 'budget') return !has(lex.patterns.money);
+  return false;
+}
+
+/**
+ * AI readers agreeing is not the client confirming. Agreement may settle a phrase the AI flagged, but not:
+ * - deadline or budget wording with no date or amount ("quickly", "before Diwali", "not too expensive"):
+ *   the date or amount is still missing, whatever the readers assume;
+ * - a word from the lexicon's loaded-word list ("modern", "simple", "premium"): people are known to mean
+ *   different things by these, and models tend to share one default reading.
+ * For those, the readers' consensus is kept and the other common readings are added (without counts), so the
+ * phrase stays Unclear and its question offers every reading.
+ */
+export function guardAgreement(
+  phrase: GapPhrase,
+  ambiguity: Ambiguity,
+  lex: CompiledLexicon,
+): Ambiguity {
+  if (ambiguity.severity !== 'none') return ambiguity;
+  if (lacksValue(phrase, lex)) return { ...ambiguity, severity: 'medium' };
+  const word = phrase.termId ? lex.loadedById.get(phrase.termId) : undefined;
+  // Which part of "like Zomato" is meant is open by nature; the aspects are the other readings.
+  const alternatives = phrase.likeReference ? lex.lexicon.likeAspects : word?.commonReadings;
+  if (!alternatives) return ambiguity;
+  const seen = new Set(ambiguity.readings.map((reading) => reading.text.toLowerCase()));
+  const extra = alternatives
+    .filter((reading) => !seen.has(reading.toLowerCase()))
+    .slice(0, Math.max(0, 4 - ambiguity.readings.length))
+    .map((text) => ({ text, count: 0 }));
+  const readings = [...ambiguity.readings, ...extra];
+  return { ...ambiguity, readings, clusters: readings.length, severity: 'medium' };
 }
 
 /**
@@ -131,7 +185,8 @@ export function applyAmbiguities(args: {
 }): { points: Point[]; agreedPhrases: { phrase: string; reading: string }[] } {
   const points = args.points.map((point) => ({ ...point }));
   const agreedPhrases: { phrase: string; reading: string }[] = [];
-  for (const { phrase, ambiguity } of args.results) {
+  for (const { phrase, ambiguity: measured } of args.results) {
+    const ambiguity = guardAgreement(phrase, measured, args.lex);
     // A point is "about" this phrase if it is vague, overlaps it, and either shares its slot or is mostly
     // the phrase itself (so "best" never attaches to a deadline clause that merely contains it).
     const covering = points.filter(
