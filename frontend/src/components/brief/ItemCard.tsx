@@ -1,0 +1,155 @@
+import { MoreHorizontal, Pencil } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { cx } from '../../lib/cx';
+import { IconButton } from '../ui/IconButton';
+import type { MenuAction } from '../ui/Overlays';
+import { DropdownMenu } from '../ui/Overlays';
+import { useAutoGrow } from '../ui/Field';
+import type { BadgeStatus } from './StatusBadge';
+import { StatusBadge } from './StatusBadge';
+
+interface ItemCardProps {
+  status: BadgeStatus;
+  clientMode?: boolean;
+  /** The point in BriefReady's words. Editable when `onCommit` is given. */
+  statement?: string;
+  /** Called with the new text when an edit is confirmed (blur or Enter). The edit guard runs on this. */
+  onCommit?: (text: string) => void;
+  /** Quotes, readings, "why" lines: the body of the card. */
+  children?: ReactNode;
+  /** Small facts under the body: who decides, impact. */
+  meta?: ReactNode;
+  /** A callout or buttons at the bottom (edit-guard message, "Add answer"). */
+  footer?: ReactNode;
+  actions?: readonly MenuAction[];
+  /** Briefly pulses the card, e.g. after tapping its highlight in the original request. */
+  pulse?: boolean;
+  id?: string;
+  className?: string;
+}
+
+/** One point in a pile: badge, statement, the client's words, and its actions. */
+export function ItemCard({
+  status,
+  clientMode,
+  statement,
+  onCommit,
+  children,
+  meta,
+  footer,
+  actions,
+  pulse,
+  id,
+  className,
+}: ItemCardProps) {
+  const { t } = useTranslation();
+  const reduced = useReducedMotion();
+  return (
+    <motion.article
+      id={id}
+      tabIndex={-1}
+      layout={!reduced}
+      initial={reduced ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      className={cx(
+        'grid content-start gap-3 rounded-lg bg-bg p-5 shadow-card focus-visible:outline-2',
+        pulse && 'animate-[pulse-ring_0.6s_ease-out_2]',
+        className,
+      )}
+    >
+      <div className="-my-1 -mr-2 flex items-center justify-between gap-3">
+        <StatusBadge status={status} clientMode={clientMode} />
+        {actions && actions.length > 0 && (
+          <DropdownMenu
+            actions={actions}
+            trigger={<IconButton label={t('brief.moreActions')} icon={<MoreHorizontal />} />}
+          />
+        )}
+      </div>
+      {statement !== undefined &&
+        (onCommit ? (
+          <EditableStatement text={statement} onCommit={onCommit} />
+        ) : (
+          <p className="text-statement leading-snug font-medium">{statement}</p>
+        ))}
+      {children}
+      {meta && (
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-meta text-text-muted">
+          {meta}
+        </div>
+      )}
+      {footer}
+    </motion.article>
+  );
+}
+
+/** Statement text that turns into a field on click (or Enter): Enter or blur saves, Esc cancels. */
+function EditableStatement({ text, onCommit }: { text: string; onCommit: (text: string) => void }) {
+  const { t } = useTranslation();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(text);
+  const field = useRef<HTMLTextAreaElement | null>(null);
+  const grow = useAutoGrow(field, 1, 6);
+
+  useLayoutEffect(() => {
+    if (!editing) return;
+    grow();
+    field.current?.focus();
+    field.current?.select();
+  }, [editing, grow]);
+
+  const finish = (save: boolean) => {
+    setEditing(false);
+    const next = draft.trim();
+    if (save && next && next !== text) onCommit(next);
+  };
+
+  if (!editing) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          // Start from the current text each time, so a cancelled edit never comes back.
+          setDraft(text);
+          setEditing(true);
+        }}
+        aria-label={t('brief.editStatement', { text })}
+        className="group -mx-2 flex items-start gap-2 rounded-sm px-2 py-0.5 text-left text-statement leading-snug font-medium hover:bg-surface"
+      >
+        <span className="flex-1">{text}</span>
+        <Pencil
+          aria-hidden="true"
+          className="mt-1 size-4 shrink-0 text-text-subtle opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+        />
+      </button>
+    );
+  }
+  return (
+    <textarea
+      ref={field}
+      value={draft}
+      rows={1}
+      aria-label={t('brief.statementLabel')}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        grow();
+      }}
+      onBlur={() => finish(true)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          finish(true);
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          finish(false);
+        }
+      }}
+      className="-mx-2 w-[calc(100%+16px)] resize-none rounded-sm bg-surface px-2 py-0.5 text-statement leading-snug font-medium shadow-focus focus:outline-none"
+    />
+  );
+}

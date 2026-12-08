@@ -1,10 +1,12 @@
 @import 'tailwindcss';
 @import './tokens.css';
+@import './fonts.css';
 
 @layer base {
   html {
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -12,12 +14,36 @@
     color: var(--color-text);
     font-family: var(--font-ui);
     font-size: var(--text-md);
-    line-height: 1.5;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-text);
   }
 
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
+  /* Native form controls pick up the interface font. */
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -29,5 +55,85 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* The light-glass bar (docs/05): white and see-through, blurring whatever scrolls beneath it. */
+@utility glass {
+  background-color: rgb(255 255 255 / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Display type: Newsreader with its tight tracking. */
+@utility font-display-tight {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: var(--tracking-display);
+}
+
+/* Hides scrollbars on horizontally scrolling rows while keeping them scrollable. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Safe area padding for bars pinned to the bottom of phones. */
+@utility pb-safe {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+/* Keyframes used through animate-[name_...] in components. All are skipped with reduced motion (base layer). */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px)) scale(0.98);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.99);
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+/* "Located": the card or highlight pulses twice (docs/04 §6). */
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(36 70 199 / 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgb(36 70 199 / 0);
+  }
+}
+/* The quill's idle bob between stages. */
+@keyframes quill-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
   }
 }

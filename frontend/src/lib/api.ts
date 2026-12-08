@@ -1,11 +1,8 @@
 import { HealthResponseSchema, type HealthResponse } from '@briefready/shared';
 
-const API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
+import { apiUrl } from './api-url';
 
-/** Builds an API URL. With no VITE_API_URL (development) requests stay same-origin via the Vite proxy. */
-export function apiUrl(path: string): string {
-  return `${API_BASE}${path}`;
-}
+export { apiUrl };
 
 const HEALTH_TIMEOUT_MS = 8_000;
 

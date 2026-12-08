@@ -57,8 +57,14 @@ the server only.
 | `npm run build`     | Production builds of the API and the web app           |
 | `npm run typecheck` | TypeScript checks in every workspace                   |
 | `npm run lint`      | ESLint (including accessibility rules for the web app) |
-| `npm test`          | Unit and integration tests (Vitest), with coverage     |
+| `npm test`          | Unit, integration and component tests (Vitest)         |
 | `npm run eval`      | Quality eval over every sample and edge case (real AI) |
+
+### See the design system
+
+With `npm run dev` running, open http://localhost:5173/dev/components: every interface component in its
+states, fed with the rules engine's real output for a sample request. The gallery exists only in development
+builds.
 
 ### Try the engine from the command line
 
@@ -118,14 +124,16 @@ Run with `npm run eval`; full results in `scripts/eval-results.json`.
 
 ## Tech stack
 
-- **Web:** React, Vite, TypeScript, Tailwind CSS, React Router, i18next
+- **Web:** React, Vite, TypeScript, Tailwind CSS, React Router, i18next, Radix UI primitives (accessible
+  dialogs, menus, tabs), Motion (animation), sonner (toasts), lucide (icons); fonts self-hosted: Newsreader,
+  Hanken Grotesk, Kalam and Noto Devanagari (SIL Open Font License)
 - **API:** Node.js, Express, Zod, pino, helmet, express-rate-limit, lru-cache, p-limit
 - **AI:** Google Gemini API through `@google/genai` (`gemini-3.6-flash` for extraction,
   `gemini-3.5-flash-lite` for the readers, `gemini-embedding-001` for meaning), with Groq
   (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`) as the fallback; model ids are set in the environment
 - **Shared:** Zod schemas as the single source of truth for every type and API contract, and the pure
   TypeScript analysis engine (runs in the browser and in Node)
-- **Quality:** Vitest, supertest, ESLint, Prettier, GitHub Actions
+- **Quality:** Vitest, Testing Library (happy-dom), supertest, ESLint, Prettier, GitHub Actions
 
 ## Disclosure
 

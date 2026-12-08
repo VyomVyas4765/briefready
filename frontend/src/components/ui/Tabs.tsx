@@ -1,0 +1,95 @@
+import { motion } from 'motion/react';
+import { Tabs as RadixTabs } from 'radix-ui';
+import type { ReactNode } from 'react';
+import { useId } from 'react';
+import { cx } from '../../lib/cx';
+
+export interface TabItem<V extends string> {
+  value: V;
+  label: ReactNode;
+  /** Shown after the label in a quieter tone, e.g. a pile count. */
+  count?: number;
+}
+
+interface TabsProps<V extends string> {
+  label: string;
+  value: V;
+  onChange: (value: V) => void;
+  tabs: readonly TabItem<V>[];
+  children?: ReactNode;
+  className?: string;
+  listClassName?: string;
+  fill?: boolean;
+}
+
+/** Pill tabs (Raycast's category tabs): arrow keys move between them, panels follow. */
+export function Tabs<V extends string>({
+  label,
+  value,
+  onChange,
+  tabs,
+  children,
+  className,
+  listClassName,
+  fill = false,
+}: TabsProps<V>) {
+  const layoutId = useId();
+  return (
+    <RadixTabs.Root value={value} onValueChange={(v) => onChange(v as V)} className={className}>
+      <RadixTabs.List
+        aria-label={label}
+        className={cx(
+          'inline-flex h-fit w-fit max-w-full gap-0.5 overflow-x-auto scrollbar-none rounded-full bg-surface-2 p-1',
+          fill && 'flex w-full',
+          listClassName,
+        )}
+      >
+        {tabs.map((tab) => {
+          const selected = tab.value === value;
+          return (
+            <RadixTabs.Trigger
+              key={tab.value}
+              value={tab.value}
+              className={cx(
+                'relative inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150',
+                fill && 'flex-1',
+                selected ? 'text-text' : 'text-text-muted hover:text-text',
+              )}
+            >
+              {selected && (
+                <motion.span
+                  layoutId={layoutId}
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full bg-bg shadow-pop"
+                  transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                />
+              )}
+              <span className="relative">{tab.label}</span>
+              {tab.count !== undefined && (
+                <span className="relative text-text-subtle tabular-nums">{tab.count}</span>
+              )}
+            </RadixTabs.Trigger>
+          );
+        })}
+      </RadixTabs.List>
+      {children}
+    </RadixTabs.Root>
+  );
+}
+
+/** A panel for one tab value. */
+export function TabPanel({
+  value,
+  children,
+  className,
+}: {
+  value: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <RadixTabs.Content value={value} className={cx('focus-visible:outline-none', className)}>
+      {children}
+    </RadixTabs.Content>
+  );
+}

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { PageTitle } from '../components/PageTitle';
+import { EmptyState } from '../components/ui/States';
 
 export type PlaceholderKey =
   | 'review'
@@ -22,14 +23,20 @@ export function PlaceholderPage({ pageKey }: { pageKey: PlaceholderKey }) {
   const title = t(`pages.${pageKey}.title`);
 
   return (
-    <section className="max-w-doc space-y-3">
+    <div>
       <PageTitle title={title} />
-      <h1 className="font-display text-xl font-semibold">{title}</h1>
-      <p className="text-text-muted">{t(`pages.${pageKey}.body`)}</p>
-      {reference ? (
-        <p className="text-sm text-text-subtle">{t('placeholder.reference', { id: reference })}</p>
-      ) : null}
-      <p className="text-sm text-text-subtle">{t('placeholder.inProgress')}</p>
-    </section>
+      <EmptyState
+        level={1}
+        title={title}
+        art={<span className="font-hand text-hand">{t('placeholder.inProgress')}</span>}
+      >
+        <p>{t(`pages.${pageKey}.body`)}</p>
+        {reference && (
+          <p className="mt-2 text-sm text-text-subtle">
+            {t('placeholder.reference', { id: reference })}
+          </p>
+        )}
+      </EmptyState>
+    </div>
   );
 }

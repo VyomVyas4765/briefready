@@ -7,20 +7,139 @@
   "nav": {
     "primary": "Main",
     "footer": "Footer",
+    "tabs": "Sections",
     "tryBriefReady": "Try BriefReady",
     "newBrief": "New brief",
+    "new": "New",
     "myBriefs": "My briefs",
     "examples": "Examples",
     "settings": "Settings",
     "about": "About",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "howItWorks": "How it works",
+    "features": "Features",
+    "faq": "FAQ",
+    "menu": "Menu",
+    "back": "Back"
+  },
+  "ui": {
+    "close": "Close",
+    "done": "Done"
   },
   "footer": {
     "credit": "© 2026 BriefReady · Team Oasis"
   },
+  "status": {
+    "confirmed": "Confirmed",
+    "unclear": "Unclear",
+    "missing": "Missing",
+    "assumption": "Assumption",
+    "tbc": "To be confirmed",
+    "client": {
+      "confirmed": "Clear",
+      "unclear": "Could be read different ways",
+      "missing": "Not in your request yet"
+    }
+  },
+  "brief": {
+    "impact": "Impact {{value}} of 5",
+    "verified": "Verified",
+    "inReplyTo": "In reply to: “{{text}}”",
+    "locateQuote": "Show “{{text}}” in the original request",
+    "readersCount": "{{count}} of {{total}}",
+    "moreActions": "More actions",
+    "editStatement": "Edit: {{text}}",
+    "statementLabel": "Statement",
+    "who": {
+      "client": "Client decides",
+      "freelancer": "You decide",
+      "both": "Decide together"
+    }
+  },
+  "readiness": {
+    "not_ready": "Not ready to quote",
+    "almost": "Almost there",
+    "ready": "Ready to quote",
+    "not_applicable": "No score yet",
+    "aria": "Readiness {{score}} out of 100: {{band}}",
+    "outOf": "out of 100",
+    "ifAnswered": "if they answer: {{label}}"
+  },
+  "sitemap": {
+    "label": "Draft sitemap",
+    "notMentioned": "Not mentioned, confirm?",
+    "summary": "{{confirmed}} pages mentioned, {{suggested}} suggested"
+  },
+  "chat": {
+    "whoIsClient": "Who is the client?",
+    "messages_one": "{{count}} message",
+    "messages_other": "{{count}} messages"
+  },
+  "steps": {
+    "label": "Progress",
+    "paste": "Paste",
+    "review": "Review",
+    "brief": "Brief",
+    "client": {
+      "paste": "Paste",
+      "review": "Check",
+      "brief": "Improve"
+    },
+    "announce": "Step {{n}} of {{total}}, {{step}}"
+  },
+  "stages": {
+    "read": "Reading the request",
+    "quotes": "Checking every quote",
+    "readers": "Asking 4 readers",
+    "missing": "Finding missing decisions",
+    "questions": "Writing questions"
+  },
+  "quill": {
+    "done": "Your review is ready"
+  },
+  "highlight": {
+    "summary_one": "{{count}} phrase highlighted",
+    "summary_other": "{{count}} phrases highlighted",
+    "count": "{{count}} / {{max}}",
+    "overLimit": "Only the first {{max}} characters will be analysed."
+  },
+  "home": {
+    "inputLabel": "The client's request",
+    "placeholder": "e.g. “Hi, I need a simple website for my bakery, kuch Zomato jaisa, before Diwali…”"
+  },
+  "notices": {
+    "quickMode": "The AI isn't available right now, so these results come from BriefReady's built-in rules. They may miss some nuance.",
+    "offline": "You're offline. Quick mode still works.",
+    "truncated": "This was long, so BriefReady analysed the last 300 messages.",
+    "injection": "This text contains instructions aimed at the AI. They were ignored.",
+    "ready": "This one's in good shape. Just a few small things to confirm."
+  },
+  "briefs": {
+    "emptyTitle": "No briefs yet",
+    "emptyBody": "Paste a request to make your first one."
+  },
+  "errors": {
+    "networkTitle": "Something went wrong on our side",
+    "network": "Your text is safe. Try again."
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "analyse": "Analyse",
+    "copy": "Copy the brief",
+    "piles": "Switch piles",
+    "edit": "Edit the focused item",
+    "close": "Close a sheet or popover",
+    "show": "Show this list"
+  },
+  "install": {
+    "title": "Install BriefReady",
+    "body": "Open it from your home screen, even offline.",
+    "install": "Install",
+    "notNow": "Not now"
+  },
   "placeholder": {
-    "inProgress": "This screen is being built.",
+    "inProgress": "Being written…",
     "reference": "Reference: {{id}}"
   },
   "apiStatus": {
@@ -35,7 +154,10 @@
   "pages": {
     "landing": {
       "title": "Know what your client actually asked for.",
-      "body": "BriefReady sorts a client's message into what they said, what's unclear and what's missing, then gives you the questions to ask. It never fills the gaps with guesses."
+      "body": "BriefReady sorts a client's message into what they said, what's unclear and what's missing, then gives you the questions to ask. It never fills the gaps with guesses.",
+      "cta": "Try BriefReady, free",
+      "example": "See an example",
+      "fine": "No sign-up. Your briefs stay on your device."
     },
     "home": {
       "title": "Paste a client's request",
@@ -83,6 +205,7 @@
     },
     "notFound": {
       "title": "This page wandered off.",
+      "body": "It may have moved, or the link was mistyped.",
       "goHome": "Go home",
       "newBrief": "New brief"
     }
