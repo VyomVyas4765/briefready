@@ -13,7 +13,9 @@
   },
   "dependencies": {
     "@briefready/shared": "*",
+    "dexie": "^4.4.7",
     "i18next": "^27.2.11",
+    "jszip": "^3.10.2",
     "lucide-react": "^1.89.0",
     "motion": "^15.0.2",
     "radix-ui": "^1.8.4",
@@ -22,7 +24,8 @@
     "react-i18next": "^18.0.3",
     "react-router": "^8.5.3",
     "sonner": "^2.0.8",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

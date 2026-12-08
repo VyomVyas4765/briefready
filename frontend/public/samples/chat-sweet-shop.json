@@ -1,0 +1,971 @@
+{
+  "id": "sample-chat-sweet-shop",
+  "createdAt": "2026-12-08T15:30:08.903Z",
+  "updatedAt": "2026-12-08T15:30:08.903Z",
+  "engineVersion": "0.2.0",
+  "engineMode": "full",
+  "mode": "freelancer",
+  "title": "Website brief",
+  "input": {
+    "kind": "chat",
+    "masked": "[m1] Client: Hello [NAME_1], Sharma ji ne aapka number diya\n[m2] Client: Humein apni sweet shop ke liye website banwani hai\n[m3] Client: 5 pages chahiye - home, about, menu, gallery, contact\n[m4] Freelancer: Sure! Do you want people to order online too?\n[m5] Client: Haan\n[m6] Client: Aur look ekdum premium hona chahiye, Haldiram jaisa\n[m8] Client: Ye dekho, aisa kuch\n[m9] Freelancer: Got it. What's your budget?\n[m10] Client: 15k tak\n[m11] Client: Diwali se pehle live hona chahiye\n[m14] Client: [NAME_1] ji, socha abhi sirf ek page hi bana dete hain\nbaaki baad mein dekhenge\n[m15] Client: Aur budget 10k ke andar rakhna please\n[m16] Client: Photos hum bhej denge\n[m17] Freelancer: Okay, noted 👍",
+    "raw": "[m1] Client: Hello Riya, Sharma ji ne aapka number diya\n[m2] Client: Humein apni sweet shop ke liye website banwani hai\n[m3] Client: 5 pages chahiye - home, about, menu, gallery, contact\n[m4] Freelancer: Sure! Do you want people to order online too?\n[m5] Client: Haan\n[m6] Client: Aur look ekdum premium hona chahiye, Haldiram jaisa\n[m8] Client: Ye dekho, aisa kuch\n[m9] Freelancer: Got it. What's your budget?\n[m10] Client: 15k tak\n[m11] Client: Diwali se pehle live hona chahiye\n[m14] Client: Riya ji, socha abhi sirf ek page hi bana dete hain\nbaaki baad mein dekhenge\n[m15] Client: Aur budget 10k ke andar rakhna please\n[m16] Client: Photos hum bhej denge\n[m17] Freelancer: Okay, noted 👍",
+    "maskMap": { "[NAME_1]": "Riya", "[NAME_2]": "Kapoor Sweets" },
+    "messages": [
+      {
+        "id": "m1",
+        "sender": "Client",
+        "role": "client",
+        "text": "Hello [NAME_1], Sharma ji ne aapka number diya",
+        "span": { "start": 13, "end": 59 }
+      },
+      {
+        "id": "m2",
+        "sender": "Client",
+        "role": "client",
+        "text": "Humein apni sweet shop ke liye website banwani hai",
+        "span": { "start": 73, "end": 123 }
+      },
+      {
+        "id": "m3",
+        "sender": "Client",
+        "role": "client",
+        "text": "5 pages chahiye - home, about, menu, gallery, contact",
+        "span": { "start": 137, "end": 190 }
+      },
+      {
+        "id": "m4",
+        "sender": "Freelancer",
+        "role": "freelancer",
+        "text": "Sure! Do you want people to order online too?",
+        "span": { "start": 208, "end": 253 }
+      },
+      {
+        "id": "m5",
+        "sender": "Client",
+        "role": "client",
+        "text": "Haan",
+        "span": { "start": 267, "end": 271 }
+      },
+      {
+        "id": "m6",
+        "sender": "Client",
+        "role": "client",
+        "text": "Aur look ekdum premium hona chahiye, Haldiram jaisa",
+        "span": { "start": 285, "end": 336 }
+      },
+      {
+        "id": "m8",
+        "sender": "Client",
+        "role": "client",
+        "text": "Ye dekho, aisa kuch",
+        "span": { "start": 350, "end": 369 }
+      },
+      {
+        "id": "m9",
+        "sender": "Freelancer",
+        "role": "freelancer",
+        "text": "Got it. What's your budget?",
+        "span": { "start": 387, "end": 414 }
+      },
+      {
+        "id": "m10",
+        "sender": "Client",
+        "role": "client",
+        "text": "15k tak",
+        "span": { "start": 429, "end": 436 }
+      },
+      {
+        "id": "m11",
+        "sender": "Client",
+        "role": "client",
+        "text": "Diwali se pehle live hona chahiye",
+        "span": { "start": 451, "end": 484 }
+      },
+      {
+        "id": "m14",
+        "sender": "Client",
+        "role": "client",
+        "text": "[NAME_1] ji, socha abhi sirf ek page hi bana dete hain\nbaaki baad mein dekhenge",
+        "span": { "start": 499, "end": 578 }
+      },
+      {
+        "id": "m15",
+        "sender": "Client",
+        "role": "client",
+        "text": "Aur budget 10k ke andar rakhna please",
+        "span": { "start": 593, "end": 630 }
+      },
+      {
+        "id": "m16",
+        "sender": "Client",
+        "role": "client",
+        "text": "Photos hum bhej denge",
+        "span": { "start": 645, "end": 666 }
+      },
+      {
+        "id": "m17",
+        "sender": "Freelancer",
+        "role": "freelancer",
+        "text": "Okay, noted 👍",
+        "span": { "start": 685, "end": 699 }
+      }
+    ],
+    "mediaSkipped": { "audio": 0, "image": 0, "video": 0, "document": 0, "other": 2 }
+  },
+  "projectTypes": [{ "id": "website", "confidence": 0.8, "source": "ai" }],
+  "isProjectRequest": true,
+  "injectionDetected": false,
+  "highlights": [
+    { "span": { "start": 300, "end": 307 }, "kind": "loaded", "termId": "premium" },
+    { "span": { "start": 322, "end": 336 }, "kind": "like_ref" },
+    { "span": { "start": 365, "end": 369 }, "kind": "quantity" },
+    { "span": { "start": 429, "end": 432 }, "kind": "money" },
+    { "span": { "start": 451, "end": 457 }, "kind": "date" },
+    { "span": { "start": 554, "end": 569 }, "kind": "open_scope" },
+    { "span": { "start": 604, "end": 607 }, "kind": "money" }
+  ],
+  "points": [
+    {
+      "id": "ai-deliverable-deliverable-73-123",
+      "statement": "Client wants a website for their sweet shop",
+      "status": "confirmed",
+      "kind": "deliverable",
+      "slotId": "deliverable",
+      "quotes": [
+        {
+          "text": "Humein apni sweet shop ke liye website banwani hai",
+          "span": { "start": 73, "end": 123 },
+          "messageId": "m2",
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-features-other-267-271",
+      "statement": "Client agrees to online ordering feature",
+      "status": "confirmed",
+      "kind": "other",
+      "slotId": "features",
+      "quotes": [
+        {
+          "text": "Haan",
+          "span": { "start": 267, "end": 271 },
+          "messageId": "m5",
+          "contextMessageId": "m4",
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 5,
+      "flags": ["weak_support"]
+    },
+    {
+      "id": "ai-visual_style-other-285-336",
+      "statement": "Client wants a premium look like Haldiram",
+      "status": "unclear",
+      "kind": "other",
+      "slotId": "visual_style",
+      "quotes": [
+        {
+          "text": "Aur look ekdum premium hona chahiye, Haldiram jaisa",
+          "span": { "start": 285, "end": 336 },
+          "messageId": "m6",
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "ekdum premium",
+        "readers": 4,
+        "readings": [
+          { "text": "Design must feel luxurious, top-tier quality", "count": 4 },
+          { "text": "Elegant, minimal styling", "count": 0 },
+          { "text": "Rich visuals and animations", "count": 0 },
+          { "text": "Expensive-looking photos", "count": 0 }
+        ],
+        "clusters": 4,
+        "entropy": 0,
+        "normalizedEntropy": 0,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-budget-budget-429-436",
+      "statement": "Client budget up to 15k",
+      "status": "unclear",
+      "kind": "budget",
+      "slotId": "budget",
+      "quotes": [
+        {
+          "text": "15k tak",
+          "span": { "start": 429, "end": 436 },
+          "messageId": "m10",
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 5,
+      "flags": ["contradiction"]
+    },
+    {
+      "id": "ai-deadline-deadline-451-484",
+      "statement": "Site must be live before Diwali",
+      "status": "unclear",
+      "kind": "deadline",
+      "slotId": "deadline",
+      "quotes": [
+        {
+          "text": "Diwali se pehle live hona chahiye",
+          "span": { "start": 451, "end": 484 },
+          "messageId": "m11",
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "Diwali se pehle",
+        "readers": 4,
+        "readings": [{ "text": "Launch before Diwali", "count": 4 }],
+        "clusters": 1,
+        "entropy": 0,
+        "normalizedEntropy": 0,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "both",
+      "impact": 5,
+      "flags": []
+    },
+    {
+      "id": "ai-budget-budget-593-630",
+      "statement": "Client wants budget within 10k",
+      "status": "unclear",
+      "kind": "budget",
+      "slotId": "budget",
+      "quotes": [
+        {
+          "text": "Aur budget 10k ke andar rakhna please",
+          "span": { "start": 593, "end": 630 },
+          "messageId": "m15",
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 5,
+      "flags": ["contradiction"]
+    },
+    {
+      "id": "ai-other-inclusion-645-666",
+      "statement": "Client will provide photos",
+      "status": "confirmed",
+      "kind": "inclusion",
+      "slotId": "images",
+      "quotes": [
+        {
+          "text": "Photos hum bhej denge",
+          "span": { "start": 645, "end": 666 },
+          "messageId": "m16",
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "r-pages-page-137-144",
+      "statement": "5 pages",
+      "status": "unclear",
+      "kind": "page",
+      "slotId": "pages",
+      "quotes": [
+        {
+          "text": "5 pages",
+          "span": { "start": 137, "end": 144 },
+          "messageId": "m3",
+          "match": "exact"
+        }
+      ],
+      "origin": "rules",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 5,
+      "flags": ["contradiction"]
+    },
+    {
+      "id": "r-pages-page-528-535",
+      "statement": "Ek page",
+      "status": "unclear",
+      "kind": "page",
+      "slotId": "pages",
+      "quotes": [
+        {
+          "text": "ek page",
+          "span": { "start": 528, "end": 535 },
+          "messageId": "m14",
+          "match": "exact"
+        }
+      ],
+      "origin": "rules",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 5,
+      "flags": ["contradiction"]
+    },
+    {
+      "id": "r-reference_sites-reference-322-336",
+      "statement": "Wants it like Haldiram (which part isn't said)",
+      "status": "unclear",
+      "kind": "reference",
+      "slotId": "reference_sites",
+      "quotes": [
+        {
+          "text": "Haldiram jaisa",
+          "span": { "start": 322, "end": 336 },
+          "messageId": "m6",
+          "match": "exact"
+        }
+      ],
+      "origin": "rules",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "Haldiram jaisa",
+        "readers": 4,
+        "readings": [
+          { "text": "The style should resemble Haldiram's website", "count": 4 },
+          { "text": "The look and feel", "count": 0 },
+          { "text": "The features", "count": 0 },
+          { "text": "How it works, step by step", "count": 0 }
+        ],
+        "clusters": 4,
+        "entropy": 0,
+        "normalizedEntropy": 0,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "client",
+      "impact": 2,
+      "flags": []
+    }
+  ],
+  "missing": [
+    {
+      "id": "miss-content",
+      "slotId": "content",
+      "label": "Text content",
+      "why": "Who writes the words on each page.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-sign_off",
+      "slotId": "sign_off",
+      "label": "Approval",
+      "why": "Who approves the work and what counts as done.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-goal",
+      "slotId": "goal",
+      "label": "Purpose",
+      "why": "What the project should achieve for the business.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-branding",
+      "slotId": "branding",
+      "label": "Logo and brand colours",
+      "why": "Whether a logo, colours and fonts already exist.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-platform",
+      "slotId": "platform",
+      "label": "Platform",
+      "why": "How it's built: WordPress, Shopify, custom code and so on.",
+      "whoDecides": "freelancer",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-domain_hosting",
+      "slotId": "domain_hosting",
+      "label": "Domain and hosting",
+      "why": "The web address and where the site is hosted.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-revisions",
+      "slotId": "revisions",
+      "label": "Revisions",
+      "why": "How many rounds of changes are included.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-maintenance",
+      "slotId": "maintenance",
+      "label": "After launch",
+      "why": "Updates and support after it goes live.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-integrations",
+      "slotId": "integrations",
+      "label": "Connections to other tools",
+      "why": "Payments, WhatsApp, maps, email and similar connections.",
+      "whoDecides": "both",
+      "impact": 4,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-audience",
+      "slotId": "audience",
+      "label": "Audience",
+      "why": "Who it's for: customers, users or followers.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-devices",
+      "slotId": "devices",
+      "label": "Devices",
+      "why": "Whether people mostly use phones, computers or both.",
+      "whoDecides": "both",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-languages",
+      "slotId": "languages",
+      "label": "Languages",
+      "why": "Which languages the content is in.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-seo_marketing",
+      "slotId": "seo_marketing",
+      "label": "Getting found online",
+      "why": "Google visibility, basic SEO and launch marketing.",
+      "whoDecides": "both",
+      "impact": 2,
+      "tier": "extra"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-contradiction-pages",
+      "text": "Earlier you mentioned \"5 pages\", later \"Ek page\". Which one should we go with?",
+      "options": ["5 pages", "Ek page"],
+      "allowOther": true,
+      "source": {
+        "type": "contradiction",
+        "refId": "c-pages-r-pages-page-137-144-r-pages-page-528-535"
+      },
+      "slotId": "pages",
+      "impact": 8,
+      "rank": 1,
+      "visible": true
+    },
+    {
+      "id": "q-contradiction-budget",
+      "text": "Earlier you mentioned \"Client budget up to 15k\", later \"Client wants budget within 10k\". Which one should we go with?",
+      "options": ["Client budget up to 15k", "Client wants budget within 10k"],
+      "allowOther": true,
+      "source": {
+        "type": "contradiction",
+        "refId": "c-budget-ai-budget-budget-429-436-ai-budget-budget-593-630"
+      },
+      "slotId": "budget",
+      "impact": 8,
+      "rank": 2,
+      "visible": true
+    },
+    {
+      "id": "q-unclear-deadline",
+      "text": "By what date do you need it live?",
+      "options": ["Within 2 weeks", "Within a month", "1–3 months", "No fixed date"],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "ai-deadline-deadline-451-484" },
+      "slotId": "deadline",
+      "impact": 6,
+      "rank": 3,
+      "visible": true
+    },
+    {
+      "id": "q-missing-content",
+      "text": "Will you provide the text for each page, or should it be written for you?",
+      "options": ["I'll provide it", "Please write it", "A mix of both"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-content" },
+      "slotId": "content",
+      "impact": 4,
+      "rank": 4,
+      "visible": true
+    },
+    {
+      "id": "q-missing-sign_off",
+      "text": "Who will approve the final work, and what would make it 'done' for you?",
+      "options": ["Just me", "Me and a partner", "A team"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-sign_off" },
+      "slotId": "sign_off",
+      "impact": 4,
+      "rank": 5,
+      "visible": true
+    },
+    {
+      "id": "q-unclear-visual_style",
+      "text": "When you say \"ekdum premium\", what do you mean?",
+      "options": [
+        "Design must feel luxurious, top-tier quality",
+        "Elegant, minimal styling",
+        "Rich visuals and animations",
+        "Expensive-looking photos"
+      ],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "ai-visual_style-other-285-336" },
+      "slotId": "visual_style",
+      "impact": 3.6,
+      "rank": 6,
+      "visible": true
+    },
+    {
+      "id": "q-like-reference_sites",
+      "text": "What do you like about Haldiram?",
+      "options": [
+        "The look and feel",
+        "The features",
+        "How it works, step by step",
+        "The scale (number of users or items)",
+        "The business model"
+      ],
+      "allowOther": true,
+      "source": { "type": "like", "refId": "r-reference_sites-reference-322-336" },
+      "slotId": "reference_sites",
+      "impact": 3,
+      "rank": 7,
+      "visible": true
+    },
+    {
+      "id": "q-missing-goal",
+      "text": "What's the main thing this should do for your business?",
+      "options": [
+        "Get more enquiries",
+        "Sell online",
+        "Show my work or menu",
+        "Take bookings",
+        "Build awareness"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-goal" },
+      "slotId": "goal",
+      "impact": 3,
+      "rank": 8,
+      "visible": false
+    },
+    {
+      "id": "q-missing-branding",
+      "text": "Do you already have a logo and brand colours?",
+      "options": ["Yes, I'll share them", "No, I need them made", "Logo yes, colours not fixed"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-branding" },
+      "slotId": "branding",
+      "impact": 3,
+      "rank": 9,
+      "visible": false
+    },
+    {
+      "id": "q-missing-platform",
+      "text": "Do you have a preference for how it's built, or should I recommend something?",
+      "options": ["Recommend something", "WordPress", "Shopify", "Custom-built"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-platform" },
+      "slotId": "platform",
+      "impact": 3,
+      "rank": 10,
+      "visible": false
+    },
+    {
+      "id": "q-missing-domain_hosting",
+      "text": "Do you already have a domain name (web address) and hosting?",
+      "options": ["I have both", "I have a domain only", "I need both", "Not sure"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-domain_hosting" },
+      "slotId": "domain_hosting",
+      "impact": 3,
+      "rank": 11,
+      "visible": false
+    },
+    {
+      "id": "q-missing-revisions",
+      "text": "How many rounds of changes should be included?",
+      "options": ["1 round", "2 rounds", "3 rounds", "Let's discuss"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-revisions" },
+      "slotId": "revisions",
+      "impact": 3,
+      "rank": 12,
+      "visible": false
+    },
+    {
+      "id": "q-missing-maintenance",
+      "text": "Will you need help with updates after it goes live?",
+      "options": ["No", "For the first month", "Ongoing monthly support"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-maintenance" },
+      "slotId": "maintenance",
+      "impact": 3,
+      "rank": 13,
+      "visible": false
+    },
+    {
+      "id": "q-missing-integrations",
+      "text": "Does it need to connect to anything, such as payments, WhatsApp, Google Maps or email?",
+      "options": ["Payments", "WhatsApp", "Google Maps", "Email or newsletter", "None"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-integrations" },
+      "slotId": "integrations",
+      "impact": 2,
+      "rank": 14,
+      "visible": false
+    },
+    {
+      "id": "q-missing-audience",
+      "text": "Who are your main customers or users?",
+      "options": ["Local customers", "Young people and students", "Businesses", "Everyone"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-audience" },
+      "slotId": "audience",
+      "impact": 1,
+      "rank": 15,
+      "visible": false
+    },
+    {
+      "id": "q-missing-devices",
+      "text": "Will most people use it on their phones?",
+      "options": ["Mostly phones", "Mostly computers", "Both equally"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-devices" },
+      "slotId": "devices",
+      "impact": 1,
+      "rank": 16,
+      "visible": false
+    },
+    {
+      "id": "q-missing-languages",
+      "text": "Which languages should it be in?",
+      "options": ["English", "Hindi", "English and Hindi", "Another language"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-languages" },
+      "slotId": "languages",
+      "impact": 1,
+      "rank": 17,
+      "visible": false
+    },
+    {
+      "id": "q-missing-seo_marketing",
+      "text": "Do you want help getting found on Google?",
+      "options": ["Yes, basic SEO", "No", "Later"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-seo_marketing" },
+      "slotId": "seo_marketing",
+      "impact": 1,
+      "rank": 18,
+      "visible": false
+    }
+  ],
+  "aids": {
+    "loadedWords": [
+      {
+        "id": "lw-premium-300",
+        "term": "premium",
+        "span": { "start": 300, "end": 307 },
+        "why": "Premium looks different to different people, and it can change the cost.",
+        "ask": "Which brands or websites feel premium to you?",
+        "slotId": "visual_style"
+      }
+    ],
+    "inclusions": [
+      { "itemId": "content_writing", "label": "Writing the text", "state": "not_mentioned" },
+      {
+        "itemId": "photos",
+        "label": "Photos",
+        "state": "excluded",
+        "quote": {
+          "text": "Photos hum bhej",
+          "span": { "start": 645, "end": 660 },
+          "messageId": "m16",
+          "match": "exact"
+        }
+      },
+      { "itemId": "logo_design", "label": "Logo design", "state": "not_mentioned" },
+      { "itemId": "domain", "label": "Domain name", "state": "not_mentioned" },
+      { "itemId": "hosting", "label": "Hosting", "state": "not_mentioned" },
+      { "itemId": "maintenance", "label": "Maintenance after launch", "state": "not_mentioned" },
+      { "itemId": "seo", "label": "SEO", "state": "not_mentioned" },
+      { "itemId": "revisions", "label": "Rounds of changes", "state": "not_mentioned" },
+      { "itemId": "training", "label": "Training or handover", "state": "not_mentioned" }
+    ],
+    "likeRefs": [
+      {
+        "id": "like-haldiram",
+        "reference": "Haldiram",
+        "quote": {
+          "text": "Haldiram jaisa",
+          "span": { "start": 322, "end": 336 },
+          "messageId": "m6",
+          "match": "exact"
+        },
+        "aspects": [
+          "The look and feel",
+          "The features",
+          "How it works, step by step",
+          "The scale (number of users or items)",
+          "The business model"
+        ],
+        "questionId": "q-like-reference_sites"
+      }
+    ],
+    "contradictions": [
+      {
+        "id": "c-budget-ai-budget-budget-429-436-ai-budget-budget-593-630",
+        "a": {
+          "text": "15k tak",
+          "span": { "start": 429, "end": 436 },
+          "messageId": "m10",
+          "match": "exact"
+        },
+        "b": {
+          "text": "Aur budget 10k ke andar rakhna please",
+          "span": { "start": 593, "end": 630 },
+          "messageId": "m15",
+          "match": "exact"
+        },
+        "note": "Two different budget values: \"Client budget up to 15k\", then \"Client wants budget within 10k\" in a later message.",
+        "slotId": "budget",
+        "source": "rules"
+      },
+      {
+        "id": "c-pages-r-pages-page-137-144-r-pages-page-528-535",
+        "a": {
+          "text": "5 pages",
+          "span": { "start": 137, "end": 144 },
+          "messageId": "m3",
+          "match": "exact"
+        },
+        "b": {
+          "text": "ek page",
+          "span": { "start": 528, "end": 535 },
+          "messageId": "m14",
+          "match": "exact"
+        },
+        "note": "Two different pages values: \"5 pages\", then \"Ek page\" in a later message.",
+        "slotId": "pages",
+        "source": "rules"
+      }
+    ],
+    "risks": [
+      {
+        "id": "risk-contradiction-1",
+        "kind": "contradiction",
+        "severity": "high",
+        "message": "Two different budget values: \"Client budget up to 15k\", then \"Client wants budget within 10k\" in a later message.",
+        "why": "The request says both, so it isn't clear which one applies.",
+        "quote": {
+          "text": "Aur budget 10k ke andar rakhna please",
+          "span": { "start": 593, "end": 630 },
+          "messageId": "m15",
+          "match": "exact"
+        }
+      },
+      {
+        "id": "risk-contradiction-2",
+        "kind": "contradiction",
+        "severity": "high",
+        "message": "Two different pages values: \"5 pages\", then \"Ek page\" in a later message.",
+        "why": "The request says both, so it isn't clear which one applies.",
+        "quote": {
+          "text": "ek page",
+          "span": { "start": 528, "end": 535 },
+          "messageId": "m14",
+          "match": "exact"
+        }
+      },
+      {
+        "id": "risk-open_scope-3",
+        "kind": "open_scope",
+        "severity": "medium",
+        "message": "The scope is open-ended (\"baaki baad mein\").",
+        "why": "Open-ended wording lets the scope keep growing after a price is agreed.",
+        "quote": {
+          "text": "baaki baad mein",
+          "span": { "start": 554, "end": 569 },
+          "messageId": "m14",
+          "match": "exact"
+        }
+      }
+    ],
+    "agreedPhrases": [{ "phrase": "10k ke andar", "reading": "Keep total cost under ₹10,000" }]
+  },
+  "materials": [
+    {
+      "id": "mat-content-0",
+      "label": "Text for each page (about, services, prices)",
+      "slotId": "content",
+      "state": "needed"
+    },
+    {
+      "id": "mat-images-0",
+      "label": "Photos (products, shop, team)",
+      "slotId": "images",
+      "state": "freelancer_provides"
+    },
+    {
+      "id": "mat-branding-0",
+      "label": "Logo files (PNG or SVG)",
+      "slotId": "branding",
+      "state": "needed"
+    },
+    { "id": "mat-branding-1", "label": "Brand colours", "slotId": "branding", "state": "needed" },
+    {
+      "id": "mat-domain_hosting-0",
+      "label": "Domain and hosting login details",
+      "slotId": "domain_hosting",
+      "state": "needed"
+    }
+  ],
+  "readiness": {
+    "score": 17,
+    "band": "not_ready",
+    "drivers": [
+      {
+        "label": "Will you provide the text for each page, or should it be written for you?",
+        "gain": 7,
+        "questionId": "q-missing-content",
+        "slotId": "content"
+      },
+      {
+        "label": "Who will approve the final work, and what would make it 'done' for you?",
+        "gain": 7,
+        "questionId": "q-missing-sign_off",
+        "slotId": "sign_off"
+      },
+      { "label": "Purpose", "gain": 5, "slotId": "goal" }
+    ]
+  },
+  "sitemap": {
+    "id": "page-home",
+    "label": "Home",
+    "status": "suggested",
+    "children": [
+      { "id": "page-about", "label": "About", "status": "suggested", "children": [] },
+      { "id": "page-services", "label": "Services", "status": "suggested", "children": [] },
+      { "id": "page-gallery", "label": "Gallery", "status": "suggested", "children": [] },
+      { "id": "page-contact", "label": "Contact", "status": "suggested", "children": [] }
+    ]
+  },
+  "checklist": [
+    {
+      "id": "chk-ai-deliverable-deliverable-73-123",
+      "label": "Client wants a website for their sweet shop",
+      "status": "confirmed",
+      "done": false,
+      "refId": "ai-deliverable-deliverable-73-123",
+      "origin": "ai"
+    },
+    {
+      "id": "chk-tbc-website-0",
+      "label": "Design preview for approval",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-1",
+      "label": "Mobile-friendly website",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-2",
+      "label": "Contact form or call button",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-3",
+      "label": "Launch on your domain",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-4",
+      "label": "Short handover guide",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    }
+  ],
+  "notices": [
+    {
+      "id": "notice-sample",
+      "kind": "sample",
+      "message": "This is a sample request, analysed ahead of time so it opens instantly."
+    },
+    { "id": "media_skipped", "kind": "media_skipped", "message": "2 attachments weren't analysed." }
+  ],
+  "isSample": true,
+  "timings": {
+    "rules": 26,
+    "extract": 3463,
+    "droppedQuotes": 0,
+    "groundingFixes": 0,
+    "verify": 3,
+    "readers": 4334,
+    "readersAnswered": 4,
+    "derive": 2,
+    "total": 7828
+  }
+}

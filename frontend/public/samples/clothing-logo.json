@@ -1,0 +1,507 @@
+{
+  "id": "sample-clothing-logo",
+  "createdAt": "2026-12-08T15:29:39.913Z",
+  "updatedAt": "2026-12-08T15:29:39.913Z",
+  "engineVersion": "0.2.0",
+  "engineMode": "full",
+  "mode": "freelancer",
+  "title": "Logo and branding brief",
+  "input": {
+    "kind": "text",
+    "masked": "Need a logo for my clothing brand, something minimal but premium. Maybe 2-3 options to start with. Colours you decide. Brand name is Kaarigar Threads.",
+    "raw": "Need a logo for my clothing brand, something minimal but premium. Maybe 2-3 options to start with. Colours you decide. Brand name is Kaarigar Threads.",
+    "maskMap": {}
+  },
+  "projectTypes": [{ "id": "branding", "confidence": 0.9, "source": "ai" }],
+  "isProjectRequest": true,
+  "injectionDetected": false,
+  "highlights": [
+    { "span": { "start": 45, "end": 52 }, "kind": "loaded", "termId": "minimal" },
+    { "span": { "start": 57, "end": 64 }, "kind": "loaded", "termId": "premium" }
+  ],
+  "points": [
+    {
+      "id": "ai-deliverable-deliverable-0-33",
+      "statement": "The client needs a logo for a clothing brand.",
+      "status": "confirmed",
+      "kind": "deliverable",
+      "slotId": "deliverable",
+      "quotes": [
+        {
+          "text": "Need a logo for my clothing brand",
+          "span": { "start": 0, "end": 33 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-visual_style-style-35-64",
+      "statement": "The style should be minimal but premium.",
+      "status": "unclear",
+      "kind": "style",
+      "slotId": "visual_style",
+      "quotes": [
+        {
+          "text": "something minimal but premium",
+          "span": { "start": 35, "end": 64 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "premium",
+        "readers": 4,
+        "readings": [
+          { "text": "Make the design look high-end and luxurious", "count": 4 },
+          { "text": "Elegant, minimal styling", "count": 0 },
+          { "text": "Rich visuals and animations", "count": 0 },
+          { "text": "Expensive-looking photos", "count": 0 }
+        ],
+        "clusters": 4,
+        "entropy": 0,
+        "normalizedEntropy": 0,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-concepts_count-deliverable-66-97",
+      "statement": "The client wants 2-3 initial options.",
+      "status": "confirmed",
+      "kind": "deliverable",
+      "slotId": "concepts_count",
+      "quotes": [
+        {
+          "text": "Maybe 2-3 options to start with",
+          "span": { "start": 66, "end": 97 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 4,
+      "flags": []
+    },
+    {
+      "id": "ai-colour_preferences-constraint-99-117",
+      "statement": "The freelancer can decide the colours.",
+      "status": "confirmed",
+      "kind": "constraint",
+      "slotId": "colour_preferences",
+      "quotes": [
+        { "text": "Colours you decide", "span": { "start": 99, "end": 117 }, "match": "exact" }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 2,
+      "flags": []
+    },
+    {
+      "id": "ai-brand_name-content-119-149",
+      "statement": "The brand name is Kaarigar Threads.",
+      "status": "confirmed",
+      "kind": "content",
+      "slotId": "brand_name",
+      "quotes": [
+        {
+          "text": "Brand name is Kaarigar Threads",
+          "span": { "start": 119, "end": 149 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 4,
+      "flags": []
+    }
+  ],
+  "missing": [
+    {
+      "id": "miss-branding_scope",
+      "slotId": "branding_scope",
+      "label": "What's included",
+      "why": "A logo only, or a full brand kit with colours, fonts and guidelines.",
+      "whoDecides": "both",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-deadline",
+      "slotId": "deadline",
+      "label": "Deadline",
+      "why": "When it must be ready.",
+      "whoDecides": "both",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-budget",
+      "slotId": "budget",
+      "label": "Budget",
+      "why": "The budget range.",
+      "whoDecides": "client",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-logo_usage",
+      "slotId": "logo_usage",
+      "label": "Where it will be used",
+      "why": "Where the logo will mostly appear.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-file_formats",
+      "slotId": "file_formats",
+      "label": "Final files",
+      "why": "Which final file formats are delivered.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-revisions",
+      "slotId": "revisions",
+      "label": "Revisions",
+      "why": "How many rounds of changes are included.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-ownership",
+      "slotId": "ownership",
+      "label": "Source files and rights",
+      "why": "Whether editable source files and full rights are handed over.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-sign_off",
+      "slotId": "sign_off",
+      "label": "Approval",
+      "why": "Who approves the work and what counts as done.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-competitors",
+      "slotId": "competitors",
+      "label": "Competitors",
+      "why": "Brands to stand apart from.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-audience",
+      "slotId": "audience",
+      "label": "Audience",
+      "why": "Who it's for: customers, users or followers.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-reference_sites",
+      "slotId": "reference_sites",
+      "label": "Reference examples",
+      "why": "Websites or apps the client likes, and what they like about them.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-missing-branding_scope",
+      "text": "Do you need only a logo, or a full brand kit with colours and fonts?",
+      "options": ["Logo only", "Logo plus colours and fonts", "Full brand kit"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-branding_scope" },
+      "slotId": "branding_scope",
+      "impact": 5,
+      "rank": 1,
+      "visible": true
+    },
+    {
+      "id": "q-missing-deadline",
+      "text": "By what date do you need it live?",
+      "options": ["Within 2 weeks", "Within a month", "1–3 months", "No fixed date"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-deadline" },
+      "slotId": "deadline",
+      "impact": 5,
+      "rank": 2,
+      "visible": true
+    },
+    {
+      "id": "q-missing-budget",
+      "text": "What budget range do you have in mind?",
+      "options": [
+        "Under ₹10,000",
+        "₹10,000–25,000",
+        "₹25,000–50,000",
+        "Above ₹50,000",
+        "Not sure yet"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-budget" },
+      "slotId": "budget",
+      "impact": 5,
+      "rank": 3,
+      "visible": true
+    },
+    {
+      "id": "q-unclear-visual_style",
+      "text": "Which brands or websites feel premium to you?",
+      "options": [
+        "Make the design look high-end and luxurious",
+        "Elegant, minimal styling",
+        "Rich visuals and animations",
+        "Expensive-looking photos"
+      ],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "ai-visual_style-style-35-64" },
+      "slotId": "visual_style",
+      "impact": 3.6,
+      "rank": 4,
+      "visible": true
+    },
+    {
+      "id": "q-missing-logo_usage",
+      "text": "Where will the logo mostly be used?",
+      "options": [
+        "Social media",
+        "Packaging and labels",
+        "Shop signage",
+        "Website or app",
+        "Everywhere"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-logo_usage" },
+      "slotId": "logo_usage",
+      "impact": 3,
+      "rank": 5,
+      "visible": true
+    },
+    {
+      "id": "q-missing-file_formats",
+      "text": "Which final files do you need?",
+      "options": [
+        "PNG and JPG",
+        "Vector files (SVG, PDF) too",
+        "Not sure, include the standard set"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-file_formats" },
+      "slotId": "file_formats",
+      "impact": 3,
+      "rank": 6,
+      "visible": true
+    },
+    {
+      "id": "q-missing-revisions",
+      "text": "How many rounds of changes should be included?",
+      "options": ["1 round", "2 rounds", "3 rounds", "Let's discuss"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-revisions" },
+      "slotId": "revisions",
+      "impact": 3,
+      "rank": 7,
+      "visible": true
+    },
+    {
+      "id": "q-missing-ownership",
+      "text": "Should you receive the editable source files and full rights to the design?",
+      "options": ["Yes", "Final files only is fine"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-ownership" },
+      "slotId": "ownership",
+      "impact": 3,
+      "rank": 8,
+      "visible": false
+    },
+    {
+      "id": "q-missing-sign_off",
+      "text": "Who will approve the final work, and what would make it 'done' for you?",
+      "options": ["Just me", "Me and a partner", "A team"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-sign_off" },
+      "slotId": "sign_off",
+      "impact": 2,
+      "rank": 9,
+      "visible": false
+    },
+    {
+      "id": "q-missing-competitors",
+      "text": "Who are your main competitors, so the brand stands apart?",
+      "options": [],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-competitors" },
+      "slotId": "competitors",
+      "impact": 1,
+      "rank": 10,
+      "visible": false
+    },
+    {
+      "id": "q-missing-audience",
+      "text": "Who are your main customers or users?",
+      "options": ["Local customers", "Young people and students", "Businesses", "Everyone"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-audience" },
+      "slotId": "audience",
+      "impact": 1,
+      "rank": 11,
+      "visible": false
+    },
+    {
+      "id": "q-missing-reference_sites",
+      "text": "Can you share 2–3 websites or apps you like, and what you like about each?",
+      "options": [],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-reference_sites" },
+      "slotId": "reference_sites",
+      "impact": 1,
+      "rank": 12,
+      "visible": false
+    }
+  ],
+  "aids": {
+    "loadedWords": [
+      {
+        "id": "lw-minimal-45",
+        "term": "minimal",
+        "span": { "start": 45, "end": 52 },
+        "why": "Minimal can mean lots of white space, few colours, or fewer features.",
+        "ask": "Does minimal mean fewer colours and more space, or fewer sections and features?",
+        "slotId": "visual_style"
+      },
+      {
+        "id": "lw-premium-57",
+        "term": "premium",
+        "span": { "start": 57, "end": 64 },
+        "why": "Premium looks different to different people, and it can change the cost.",
+        "ask": "Which brands or websites feel premium to you?",
+        "slotId": "visual_style"
+      }
+    ],
+    "inclusions": [
+      { "itemId": "revisions", "label": "Rounds of changes", "state": "not_mentioned" },
+      { "itemId": "source_files", "label": "Editable source files", "state": "not_mentioned" },
+      { "itemId": "brand_guidelines", "label": "Brand guidelines", "state": "not_mentioned" },
+      { "itemId": "printing", "label": "Printing", "state": "not_mentioned" }
+    ],
+    "likeRefs": [],
+    "contradictions": [],
+    "risks": [],
+    "agreedPhrases": []
+  },
+  "materials": [],
+  "readiness": {
+    "score": 34,
+    "band": "not_ready",
+    "drivers": [
+      {
+        "label": "Do you need only a logo, or a full brand kit with colours and fonts?",
+        "gain": 11,
+        "questionId": "q-missing-branding_scope",
+        "slotId": "branding_scope"
+      },
+      {
+        "label": "By what date do you need it live?",
+        "gain": 11,
+        "questionId": "q-missing-deadline",
+        "slotId": "deadline"
+      },
+      {
+        "label": "What budget range do you have in mind?",
+        "gain": 11,
+        "questionId": "q-missing-budget",
+        "slotId": "budget"
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "id": "chk-ai-deliverable-deliverable-0-33",
+      "label": "The client needs a logo for a clothing brand.",
+      "status": "confirmed",
+      "done": false,
+      "refId": "ai-deliverable-deliverable-0-33",
+      "origin": "ai"
+    },
+    {
+      "id": "chk-ai-concepts_count-deliverable-66-97",
+      "label": "The client wants 2-3 initial options.",
+      "status": "confirmed",
+      "done": false,
+      "refId": "ai-concepts_count-deliverable-66-97",
+      "origin": "ai"
+    },
+    {
+      "id": "chk-tbc-branding-0",
+      "label": "First logo concepts",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-branding-1",
+      "label": "Final logo in agreed formats",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-branding-2",
+      "label": "Colour and font guide",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-branding-3",
+      "label": "Source files",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    }
+  ],
+  "notices": [
+    {
+      "id": "notice-sample",
+      "kind": "sample",
+      "message": "This is a sample request, analysed ahead of time so it opens instantly."
+    }
+  ],
+  "isSample": true,
+  "timings": {
+    "rules": 4,
+    "extract": 3670,
+    "droppedQuotes": 0,
+    "groundingFixes": 0,
+    "verify": 1,
+    "readers": 8907,
+    "readersAnswered": 4,
+    "derive": 1,
+    "total": 12583
+  }
+}

@@ -304,6 +304,8 @@ export const ChecklistItemSchema = z.object({
   done: z.boolean(),
   refId: z.string().optional(),
   origin: OriginSchema,
+  /** The user changed the label of a generated item; the new label survives re-derivation. */
+  edited: z.boolean().optional(),
 });
 
 export const NoticeSchema = z.object({
@@ -358,6 +360,10 @@ export const AnalysisSchema = z.object({
   summaryOverride: z.string().optional(),
   /** Slots the user marked "Not needed": hidden from Missing, questions and readiness. */
   dismissedSlots: z.array(z.string()).optional(),
+  /** Generated questions the user deleted, so re-derivation doesn't bring them back. */
+  removedQuestions: z.array(z.string()).optional(),
+  /** Generated checklist items the user deleted. */
+  removedChecklist: z.array(z.string()).optional(),
   notices: z.array(NoticeSchema),
   isSample: z.boolean().optional(),
   /** Milliseconds per stage. */

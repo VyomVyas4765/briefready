@@ -1,0 +1,692 @@
+{
+  "id": "sample-modern-website",
+  "createdAt": "2026-12-08T15:28:48.120Z",
+  "updatedAt": "2026-12-08T15:28:48.120Z",
+  "engineVersion": "0.2.0",
+  "engineMode": "full",
+  "mode": "freelancer",
+  "title": "Website brief",
+  "input": {
+    "kind": "text",
+    "masked": "Build a modern website quickly",
+    "raw": "Build a modern website quickly",
+    "maskMap": {}
+  },
+  "projectTypes": [{ "id": "website", "confidence": 0.9, "source": "ai" }],
+  "isProjectRequest": true,
+  "injectionDetected": false,
+  "highlights": [
+    { "span": { "start": 8, "end": 14 }, "kind": "loaded", "termId": "modern" },
+    { "span": { "start": 23, "end": 30 }, "kind": "urgency", "termId": "quickly" }
+  ],
+  "points": [
+    {
+      "id": "ai-visual_style-style-0-30",
+      "statement": "The website should be modern.",
+      "status": "unclear",
+      "kind": "style",
+      "slotId": "visual_style",
+      "quotes": [
+        {
+          "text": "Build a modern website quickly",
+          "span": { "start": 0, "end": 30 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "modern",
+        "readers": 4,
+        "readings": [
+          { "text": "Clean aesthetic using current design trends and technology", "count": 4 },
+          { "text": "A clean, minimal look", "count": 0 },
+          { "text": "Built with the latest technology", "count": 0 },
+          { "text": "Works well on phones", "count": 0 }
+        ],
+        "clusters": 4,
+        "entropy": 0,
+        "normalizedEntropy": 0,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-deadline-deadline-0-30",
+      "statement": "The project needs to be completed quickly.",
+      "status": "unclear",
+      "kind": "deadline",
+      "slotId": "deadline",
+      "quotes": [
+        {
+          "text": "Build a modern website quickly",
+          "span": { "start": 0, "end": 30 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "quickly",
+        "readers": 4,
+        "readings": [{ "text": "Deliver within a short timeframe", "count": 4 }],
+        "clusters": 1,
+        "entropy": 0,
+        "normalizedEntropy": 0,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "both",
+      "impact": 5,
+      "flags": []
+    },
+    {
+      "id": "r-deliverable-deliverable-0-30",
+      "statement": "A website",
+      "status": "confirmed",
+      "kind": "deliverable",
+      "slotId": "deliverable",
+      "quotes": [
+        {
+          "text": "Build a modern website quickly",
+          "span": { "start": 0, "end": 30 },
+          "match": "exact"
+        }
+      ],
+      "origin": "rules",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    }
+  ],
+  "missing": [
+    {
+      "id": "miss-pages",
+      "slotId": "pages",
+      "label": "Pages",
+      "why": "Which pages or sections are needed.",
+      "whoDecides": "both",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-features",
+      "slotId": "features",
+      "label": "Features",
+      "why": "What people should be able to do: forms, booking, ordering, login and so on.",
+      "whoDecides": "client",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-budget",
+      "slotId": "budget",
+      "label": "Budget",
+      "why": "The budget range.",
+      "whoDecides": "client",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-content",
+      "slotId": "content",
+      "label": "Text content",
+      "why": "Who writes the words on each page.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-sign_off",
+      "slotId": "sign_off",
+      "label": "Approval",
+      "why": "Who approves the work and what counts as done.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-goal",
+      "slotId": "goal",
+      "label": "Purpose",
+      "why": "What the project should achieve for the business.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-images",
+      "slotId": "images",
+      "label": "Photos and images",
+      "why": "Who provides photos and graphics.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-branding",
+      "slotId": "branding",
+      "label": "Logo and brand colours",
+      "why": "Whether a logo, colours and fonts already exist.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-platform",
+      "slotId": "platform",
+      "label": "Platform",
+      "why": "How it's built: WordPress, Shopify, custom code and so on.",
+      "whoDecides": "freelancer",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-domain_hosting",
+      "slotId": "domain_hosting",
+      "label": "Domain and hosting",
+      "why": "The web address and where the site is hosted.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-revisions",
+      "slotId": "revisions",
+      "label": "Revisions",
+      "why": "How many rounds of changes are included.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-maintenance",
+      "slotId": "maintenance",
+      "label": "After launch",
+      "why": "Updates and support after it goes live.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-integrations",
+      "slotId": "integrations",
+      "label": "Connections to other tools",
+      "why": "Payments, WhatsApp, maps, email and similar connections.",
+      "whoDecides": "both",
+      "impact": 4,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-audience",
+      "slotId": "audience",
+      "label": "Audience",
+      "why": "Who it's for: customers, users or followers.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-reference_sites",
+      "slotId": "reference_sites",
+      "label": "Reference examples",
+      "why": "Websites or apps the client likes, and what they like about them.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-devices",
+      "slotId": "devices",
+      "label": "Devices",
+      "why": "Whether people mostly use phones, computers or both.",
+      "whoDecides": "both",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-languages",
+      "slotId": "languages",
+      "label": "Languages",
+      "why": "Which languages the content is in.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-seo_marketing",
+      "slotId": "seo_marketing",
+      "label": "Getting found online",
+      "why": "Google visibility, basic SEO and launch marketing.",
+      "whoDecides": "both",
+      "impact": 2,
+      "tier": "extra"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-unclear-deadline",
+      "text": "By what date do you need it live?",
+      "options": ["Within 2 weeks", "Within a month", "1–3 months", "No fixed date"],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "ai-deadline-deadline-0-30" },
+      "slotId": "deadline",
+      "impact": 6,
+      "rank": 1,
+      "visible": true
+    },
+    {
+      "id": "q-missing-pages",
+      "text": "Which pages do you need?",
+      "options": [
+        "Just one page",
+        "3–5 pages (Home, About, Services, Contact)",
+        "6–10 pages",
+        "Not sure, suggest some"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-pages" },
+      "slotId": "pages",
+      "impact": 5,
+      "rank": 2,
+      "visible": true
+    },
+    {
+      "id": "q-missing-features",
+      "text": "Besides showing information, what should people be able to do on it?",
+      "options": [
+        "Contact form or call button",
+        "Book appointments",
+        "Order or pay online",
+        "Log in to an account",
+        "Nothing extra"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-features" },
+      "slotId": "features",
+      "impact": 5,
+      "rank": 3,
+      "visible": true
+    },
+    {
+      "id": "q-missing-budget",
+      "text": "What budget range do you have in mind?",
+      "options": [
+        "Under ₹10,000",
+        "₹10,000–25,000",
+        "₹25,000–50,000",
+        "Above ₹50,000",
+        "Not sure yet"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-budget" },
+      "slotId": "budget",
+      "impact": 5,
+      "rank": 4,
+      "visible": true
+    },
+    {
+      "id": "q-missing-content",
+      "text": "Will you provide the text for each page, or should it be written for you?",
+      "options": ["I'll provide it", "Please write it", "A mix of both"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-content" },
+      "slotId": "content",
+      "impact": 4,
+      "rank": 5,
+      "visible": true
+    },
+    {
+      "id": "q-missing-sign_off",
+      "text": "Who will approve the final work, and what would make it 'done' for you?",
+      "options": ["Just me", "Me and a partner", "A team"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-sign_off" },
+      "slotId": "sign_off",
+      "impact": 4,
+      "rank": 6,
+      "visible": true
+    },
+    {
+      "id": "q-unclear-visual_style",
+      "text": "When you say modern, what matters most: the look, the technology, or how it works on phones?",
+      "options": [
+        "Clean aesthetic using current design trends and technology",
+        "A clean, minimal look",
+        "Built with the latest technology",
+        "Works well on phones"
+      ],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "ai-visual_style-style-0-30" },
+      "slotId": "visual_style",
+      "impact": 3.6,
+      "rank": 7,
+      "visible": true
+    },
+    {
+      "id": "q-missing-goal",
+      "text": "What's the main thing this should do for your business?",
+      "options": [
+        "Get more enquiries",
+        "Sell online",
+        "Show my work or menu",
+        "Take bookings",
+        "Build awareness"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-goal" },
+      "slotId": "goal",
+      "impact": 3,
+      "rank": 8,
+      "visible": false
+    },
+    {
+      "id": "q-missing-images",
+      "text": "Do you have photos to use, or do they need to be arranged?",
+      "options": ["I have photos", "Use stock photos", "Need a photoshoot", "Not sure"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-images" },
+      "slotId": "images",
+      "impact": 3,
+      "rank": 9,
+      "visible": false
+    },
+    {
+      "id": "q-missing-branding",
+      "text": "Do you already have a logo and brand colours?",
+      "options": ["Yes, I'll share them", "No, I need them made", "Logo yes, colours not fixed"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-branding" },
+      "slotId": "branding",
+      "impact": 3,
+      "rank": 10,
+      "visible": false
+    },
+    {
+      "id": "q-missing-platform",
+      "text": "Do you have a preference for how it's built, or should I recommend something?",
+      "options": ["Recommend something", "WordPress", "Shopify", "Custom-built"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-platform" },
+      "slotId": "platform",
+      "impact": 3,
+      "rank": 11,
+      "visible": false
+    },
+    {
+      "id": "q-missing-domain_hosting",
+      "text": "Do you already have a domain name (web address) and hosting?",
+      "options": ["I have both", "I have a domain only", "I need both", "Not sure"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-domain_hosting" },
+      "slotId": "domain_hosting",
+      "impact": 3,
+      "rank": 12,
+      "visible": false
+    },
+    {
+      "id": "q-missing-revisions",
+      "text": "How many rounds of changes should be included?",
+      "options": ["1 round", "2 rounds", "3 rounds", "Let's discuss"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-revisions" },
+      "slotId": "revisions",
+      "impact": 3,
+      "rank": 13,
+      "visible": false
+    },
+    {
+      "id": "q-missing-maintenance",
+      "text": "Will you need help with updates after it goes live?",
+      "options": ["No", "For the first month", "Ongoing monthly support"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-maintenance" },
+      "slotId": "maintenance",
+      "impact": 3,
+      "rank": 14,
+      "visible": false
+    },
+    {
+      "id": "q-missing-integrations",
+      "text": "Does it need to connect to anything, such as payments, WhatsApp, Google Maps or email?",
+      "options": ["Payments", "WhatsApp", "Google Maps", "Email or newsletter", "None"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-integrations" },
+      "slotId": "integrations",
+      "impact": 2,
+      "rank": 15,
+      "visible": false
+    },
+    {
+      "id": "q-missing-audience",
+      "text": "Who are your main customers or users?",
+      "options": ["Local customers", "Young people and students", "Businesses", "Everyone"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-audience" },
+      "slotId": "audience",
+      "impact": 1,
+      "rank": 16,
+      "visible": false
+    },
+    {
+      "id": "q-missing-reference_sites",
+      "text": "Can you share 2–3 websites or apps you like, and what you like about each?",
+      "options": [],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-reference_sites" },
+      "slotId": "reference_sites",
+      "impact": 1,
+      "rank": 17,
+      "visible": false
+    },
+    {
+      "id": "q-missing-devices",
+      "text": "Will most people use it on their phones?",
+      "options": ["Mostly phones", "Mostly computers", "Both equally"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-devices" },
+      "slotId": "devices",
+      "impact": 1,
+      "rank": 18,
+      "visible": false
+    },
+    {
+      "id": "q-missing-languages",
+      "text": "Which languages should it be in?",
+      "options": ["English", "Hindi", "English and Hindi", "Another language"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-languages" },
+      "slotId": "languages",
+      "impact": 1,
+      "rank": 19,
+      "visible": false
+    },
+    {
+      "id": "q-missing-seo_marketing",
+      "text": "Do you want help getting found on Google?",
+      "options": ["Yes, basic SEO", "No", "Later"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-seo_marketing" },
+      "slotId": "seo_marketing",
+      "impact": 1,
+      "rank": 20,
+      "visible": false
+    }
+  ],
+  "aids": {
+    "loadedWords": [
+      {
+        "id": "lw-modern-8",
+        "term": "modern",
+        "span": { "start": 8, "end": 14 },
+        "why": "Could mean the look, the technology, or how well it works on phones.",
+        "ask": "When you say modern, what matters most: the look, the technology, or how it works on phones?",
+        "slotId": "visual_style"
+      },
+      {
+        "id": "lw-quickly-23",
+        "term": "quickly",
+        "span": { "start": 23, "end": 30 },
+        "why": "No date or duration is given.",
+        "ask": "By what date do you need it live?",
+        "slotId": "deadline"
+      }
+    ],
+    "inclusions": [
+      { "itemId": "content_writing", "label": "Writing the text", "state": "not_mentioned" },
+      { "itemId": "photos", "label": "Photos", "state": "not_mentioned" },
+      { "itemId": "logo_design", "label": "Logo design", "state": "not_mentioned" },
+      { "itemId": "domain", "label": "Domain name", "state": "not_mentioned" },
+      { "itemId": "hosting", "label": "Hosting", "state": "not_mentioned" },
+      { "itemId": "maintenance", "label": "Maintenance after launch", "state": "not_mentioned" },
+      { "itemId": "seo", "label": "SEO", "state": "not_mentioned" },
+      { "itemId": "revisions", "label": "Rounds of changes", "state": "not_mentioned" },
+      { "itemId": "training", "label": "Training or handover", "state": "not_mentioned" }
+    ],
+    "likeRefs": [],
+    "contradictions": [],
+    "risks": [
+      {
+        "id": "risk-urgency_no_date-1",
+        "kind": "urgency_no_date",
+        "severity": "medium",
+        "message": "It's wanted soon (\"quickly\"), but there's no date.",
+        "why": "Without a date, \"soon\" can mean very different things to each side.",
+        "quote": { "text": "quickly", "span": { "start": 23, "end": 30 }, "match": "exact" }
+      }
+    ],
+    "agreedPhrases": []
+  },
+  "materials": [
+    {
+      "id": "mat-content-0",
+      "label": "Text for each page (about, services, prices)",
+      "slotId": "content",
+      "state": "needed"
+    },
+    {
+      "id": "mat-images-0",
+      "label": "Photos (products, shop, team)",
+      "slotId": "images",
+      "state": "needed"
+    },
+    {
+      "id": "mat-branding-0",
+      "label": "Logo files (PNG or SVG)",
+      "slotId": "branding",
+      "state": "needed"
+    },
+    { "id": "mat-branding-1", "label": "Brand colours", "slotId": "branding", "state": "needed" },
+    {
+      "id": "mat-domain_hosting-0",
+      "label": "Domain and hosting login details",
+      "slotId": "domain_hosting",
+      "state": "needed"
+    }
+  ],
+  "readiness": {
+    "score": 13,
+    "band": "not_ready",
+    "drivers": [
+      {
+        "label": "Which pages do you need?",
+        "gain": 9,
+        "questionId": "q-missing-pages",
+        "slotId": "pages"
+      },
+      {
+        "label": "Besides showing information, what should people be able to do on it?",
+        "gain": 9,
+        "questionId": "q-missing-features",
+        "slotId": "features"
+      },
+      {
+        "label": "What budget range do you have in mind?",
+        "gain": 9,
+        "questionId": "q-missing-budget",
+        "slotId": "budget"
+      }
+    ]
+  },
+  "sitemap": {
+    "id": "page-home",
+    "label": "Home",
+    "status": "suggested",
+    "children": [
+      { "id": "page-about", "label": "About", "status": "suggested", "children": [] },
+      { "id": "page-services", "label": "Services", "status": "suggested", "children": [] },
+      { "id": "page-gallery", "label": "Gallery", "status": "suggested", "children": [] },
+      { "id": "page-contact", "label": "Contact", "status": "suggested", "children": [] }
+    ]
+  },
+  "checklist": [
+    {
+      "id": "chk-r-deliverable-deliverable-0-30",
+      "label": "Website",
+      "status": "confirmed",
+      "done": false,
+      "refId": "r-deliverable-deliverable-0-30",
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-0",
+      "label": "Design preview for approval",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-1",
+      "label": "Mobile-friendly website",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-2",
+      "label": "Contact form or call button",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-3",
+      "label": "Launch on your domain",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-4",
+      "label": "Short handover guide",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    }
+  ],
+  "notices": [
+    {
+      "id": "notice-sample",
+      "kind": "sample",
+      "message": "This is a sample request, analysed ahead of time so it opens instantly."
+    }
+  ],
+  "isSample": true,
+  "timings": {
+    "rules": 63,
+    "extract": 3129,
+    "droppedQuotes": 0,
+    "groundingFixes": 0,
+    "verify": 4,
+    "readers": 21676,
+    "readersAnswered": 4,
+    "derive": 15,
+    "total": 24888
+  }
+}

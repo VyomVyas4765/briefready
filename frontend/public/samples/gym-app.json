@@ -1,0 +1,723 @@
+{
+  "id": "sample-gym-app",
+  "createdAt": "2026-12-08T15:29:23.275Z",
+  "updatedAt": "2026-12-08T15:29:23.275Z",
+  "engineVersion": "0.2.0",
+  "engineMode": "full",
+  "mode": "freelancer",
+  "title": "Mobile app brief",
+  "input": {
+    "kind": "text",
+    "masked": "We want an app for our gym, something like Cult.fit, where members can book classes and track their workouts. It should be user friendly and modern. We need it in 2 months. We have around 400 members right now.",
+    "raw": "We want an app for our gym, something like Cult.fit, where members can book classes and track their workouts. It should be user friendly and modern. We need it in 2 months. We have around 400 members right now.",
+    "maskMap": {}
+  },
+  "projectTypes": [{ "id": "mobile_app", "confidence": 0.9, "source": "ai" }],
+  "isProjectRequest": true,
+  "injectionDetected": false,
+  "highlights": [
+    { "span": { "start": 28, "end": 51 }, "kind": "like_ref" },
+    { "span": { "start": 123, "end": 136 }, "kind": "loaded", "termId": "user_friendly" },
+    { "span": { "start": 141, "end": 147 }, "kind": "loaded", "termId": "modern" },
+    { "span": { "start": 160, "end": 171 }, "kind": "date" }
+  ],
+  "points": [
+    {
+      "id": "ai-deliverable-deliverable-0-26",
+      "statement": "The client wants a gym app.",
+      "status": "confirmed",
+      "kind": "deliverable",
+      "slotId": "deliverable",
+      "quotes": [
+        {
+          "text": "We want an app for our gym",
+          "span": { "start": 0, "end": 26 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-reference_sites-reference-28-51",
+      "statement": "The app should be like Cult.fit.",
+      "status": "unclear",
+      "kind": "reference",
+      "slotId": "reference_sites",
+      "quotes": [
+        { "text": "something like Cult.fit", "span": { "start": 28, "end": 51 }, "match": "exact" }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "something like Cult.fit",
+        "readers": 4,
+        "readings": [
+          { "text": "Copy the core features and design style of Cult.fit", "count": 2 },
+          { "text": "They want a fitness app featuring class booking and tracking", "count": 2 }
+        ],
+        "clusters": 2,
+        "entropy": 0.693,
+        "normalizedEntropy": 0.5,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "client",
+      "impact": 2,
+      "flags": []
+    },
+    {
+      "id": "ai-features-feature-59-83",
+      "statement": "Members should be able to book classes.",
+      "status": "confirmed",
+      "kind": "feature",
+      "slotId": "features",
+      "quotes": [
+        { "text": "members can book classes", "span": { "start": 59, "end": 83 }, "match": "exact" }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 5,
+      "flags": []
+    },
+    {
+      "id": "ai-features-feature-88-108",
+      "statement": "Members should be able to track workouts.",
+      "status": "confirmed",
+      "kind": "feature",
+      "slotId": "features",
+      "quotes": [
+        { "text": "track their workouts", "span": { "start": 88, "end": 108 }, "match": "exact" }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 5,
+      "flags": []
+    },
+    {
+      "id": "ai-visual_style-style-110-136",
+      "statement": "The app should be user friendly.",
+      "status": "unclear",
+      "kind": "style",
+      "slotId": "visual_style",
+      "quotes": [
+        {
+          "text": "It should be user friendly",
+          "span": { "start": 110, "end": 136 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "user friendly",
+        "readers": 4,
+        "readings": [
+          { "text": "The interface must be simple and easy to navigate", "count": 4 },
+          { "text": "Simple navigation", "count": 0 },
+          { "text": "Few steps to finish a task", "count": 0 },
+          { "text": "Large, clear buttons", "count": 0 }
+        ],
+        "clusters": 4,
+        "entropy": 0,
+        "normalizedEntropy": 0,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-visual_style-style-141-147",
+      "statement": "The app should be modern.",
+      "status": "unclear",
+      "kind": "style",
+      "slotId": "visual_style",
+      "quotes": [{ "text": "modern", "span": { "start": 141, "end": 147 }, "match": "exact" }],
+      "origin": "ai",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "modern",
+        "readers": 4,
+        "readings": [
+          { "text": "The visual design must look current and trendy", "count": 4 },
+          { "text": "A clean, minimal look", "count": 0 },
+          { "text": "Built with the latest technology", "count": 0 },
+          { "text": "Works well on phones", "count": 0 }
+        ],
+        "clusters": 4,
+        "entropy": 0,
+        "normalizedEntropy": 0,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-deadline-deadline-149-172",
+      "statement": "The project deadline is 2 months.",
+      "status": "confirmed",
+      "kind": "deadline",
+      "slotId": "deadline",
+      "quotes": [
+        {
+          "text": "We need it in 2 months.",
+          "span": { "start": 149, "end": 172 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 5,
+      "flags": []
+    },
+    {
+      "id": "ai-audience-audience-173-210",
+      "statement": "The gym currently has around 400 members.",
+      "status": "confirmed",
+      "kind": "audience",
+      "slotId": "audience",
+      "quotes": [
+        {
+          "text": "We have around 400 members right now.",
+          "span": { "start": 173, "end": 210 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 2,
+      "flags": []
+    }
+  ],
+  "missing": [
+    {
+      "id": "miss-app_platforms",
+      "slotId": "app_platforms",
+      "label": "Android or iPhone",
+      "why": "Which phones the app must run on.",
+      "whoDecides": "both",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-core_flows",
+      "slotId": "core_flows",
+      "label": "Main tasks",
+      "why": "The two or three things users must be able to do.",
+      "whoDecides": "client",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-budget",
+      "slotId": "budget",
+      "label": "Budget",
+      "why": "The budget range.",
+      "whoDecides": "client",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-accounts_login",
+      "slotId": "accounts_login",
+      "label": "Accounts and login",
+      "why": "Whether users sign in, and how.",
+      "whoDecides": "both",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-integrations",
+      "slotId": "integrations",
+      "label": "Connections to other tools",
+      "why": "Payments, WhatsApp, maps, email and similar connections.",
+      "whoDecides": "both",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-sign_off",
+      "slotId": "sign_off",
+      "label": "Approval",
+      "why": "Who approves the work and what counts as done.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-goal",
+      "slotId": "goal",
+      "label": "Purpose",
+      "why": "What the project should achieve for the business.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-app_store",
+      "slotId": "app_store",
+      "label": "Publishing the app",
+      "why": "Developer accounts and publishing on the app stores.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-maintenance",
+      "slotId": "maintenance",
+      "label": "After launch",
+      "why": "Updates and support after it goes live.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-users_roles",
+      "slotId": "users_roles",
+      "label": "Who uses it",
+      "why": "The types of users and what each can do.",
+      "whoDecides": "client",
+      "impact": 5,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-branding",
+      "slotId": "branding",
+      "label": "Logo and brand colours",
+      "why": "Whether a logo, colours and fonts already exist.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-notifications",
+      "slotId": "notifications",
+      "label": "Reminders and alerts",
+      "why": "Reminders and alerts by WhatsApp, SMS, email or push.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-admin_panel",
+      "slotId": "admin_panel",
+      "label": "Owner controls and reports",
+      "why": "What the owner needs to manage and see.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-revisions",
+      "slotId": "revisions",
+      "label": "Revisions",
+      "why": "How many rounds of changes are included.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-languages",
+      "slotId": "languages",
+      "label": "Languages",
+      "why": "Which languages the content is in.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-missing-app_platforms",
+      "text": "Does it need to work on Android, iPhone, or both?",
+      "options": ["Android only", "iPhone only", "Both"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-app_platforms" },
+      "slotId": "app_platforms",
+      "impact": 5,
+      "rank": 1,
+      "visible": true
+    },
+    {
+      "id": "q-missing-core_flows",
+      "text": "What are the 2–3 most important things people must be able to do?",
+      "options": [],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-core_flows" },
+      "slotId": "core_flows",
+      "impact": 5,
+      "rank": 2,
+      "visible": true
+    },
+    {
+      "id": "q-missing-budget",
+      "text": "What budget range do you have in mind?",
+      "options": [
+        "Under ₹10,000",
+        "₹10,000–25,000",
+        "₹25,000–50,000",
+        "Above ₹50,000",
+        "Not sure yet"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-budget" },
+      "slotId": "budget",
+      "impact": 5,
+      "rank": 3,
+      "visible": true
+    },
+    {
+      "id": "q-missing-accounts_login",
+      "text": "Do users need to log in? If so, how?",
+      "options": ["No login", "Phone OTP", "Email and password", "Google sign-in"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-accounts_login" },
+      "slotId": "accounts_login",
+      "impact": 4,
+      "rank": 4,
+      "visible": true
+    },
+    {
+      "id": "q-missing-integrations",
+      "text": "Does it need to connect to anything, such as payments, WhatsApp, Google Maps or email?",
+      "options": ["Payments", "WhatsApp", "Google Maps", "Email or newsletter", "None"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-integrations" },
+      "slotId": "integrations",
+      "impact": 4,
+      "rank": 5,
+      "visible": true
+    },
+    {
+      "id": "q-missing-sign_off",
+      "text": "Who will approve the final work, and what would make it 'done' for you?",
+      "options": ["Just me", "Me and a partner", "A team"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-sign_off" },
+      "slotId": "sign_off",
+      "impact": 4,
+      "rank": 6,
+      "visible": true
+    },
+    {
+      "id": "q-unclear-visual_style",
+      "text": "Who will use it most, and what should they be able to do in a few taps?",
+      "options": [
+        "The interface must be simple and easy to navigate",
+        "Simple navigation",
+        "Few steps to finish a task",
+        "Large, clear buttons"
+      ],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "ai-visual_style-style-110-136" },
+      "slotId": "visual_style",
+      "impact": 3.6,
+      "rank": 7,
+      "visible": true
+    },
+    {
+      "id": "q-missing-goal",
+      "text": "What's the main thing this should do for your business?",
+      "options": [
+        "Get more enquiries",
+        "Sell online",
+        "Show my work or menu",
+        "Take bookings",
+        "Build awareness"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-goal" },
+      "slotId": "goal",
+      "impact": 3,
+      "rank": 8,
+      "visible": false
+    },
+    {
+      "id": "q-missing-app_store",
+      "text": "Should the app be published on the Play Store or App Store, and under whose account?",
+      "options": ["Yes, under my account", "Under your account", "Not needed (internal use)"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-app_store" },
+      "slotId": "app_store",
+      "impact": 3,
+      "rank": 9,
+      "visible": false
+    },
+    {
+      "id": "q-missing-maintenance",
+      "text": "Will you need help with updates after it goes live?",
+      "options": ["No", "For the first month", "Ongoing monthly support"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-maintenance" },
+      "slotId": "maintenance",
+      "impact": 3,
+      "rank": 10,
+      "visible": false
+    },
+    {
+      "id": "q-missing-users_roles",
+      "text": "Who will use the system: just customers, or staff and admins too?",
+      "options": ["Customers only", "Customers and staff", "Customers, staff and an admin"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-users_roles" },
+      "slotId": "users_roles",
+      "impact": 2.5,
+      "rank": 11,
+      "visible": false
+    },
+    {
+      "id": "q-unclear-reference_sites",
+      "text": "When you say \"something like Cult.fit\", what do you mean?",
+      "options": [
+        "Copy the core features and design style of Cult.fit",
+        "They want a fitness app featuring class booking and tracking"
+      ],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "ai-reference_sites-reference-28-51" },
+      "slotId": "reference_sites",
+      "impact": 2.4,
+      "rank": 12,
+      "visible": false
+    },
+    {
+      "id": "q-missing-branding",
+      "text": "Do you already have a logo and brand colours?",
+      "options": ["Yes, I'll share them", "No, I need them made", "Logo yes, colours not fixed"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-branding" },
+      "slotId": "branding",
+      "impact": 1.5,
+      "rank": 13,
+      "visible": false
+    },
+    {
+      "id": "q-missing-notifications",
+      "text": "Should it send reminders or alerts? Through which channel?",
+      "options": ["WhatsApp", "SMS", "Email", "App notifications", "No notifications"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-notifications" },
+      "slotId": "notifications",
+      "impact": 1.5,
+      "rank": 14,
+      "visible": false
+    },
+    {
+      "id": "q-missing-admin_panel",
+      "text": "What do you need to manage or see as the owner: bookings, reports, staff?",
+      "options": ["Manage bookings", "See reports", "Manage staff", "Nothing special"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-admin_panel" },
+      "slotId": "admin_panel",
+      "impact": 1.5,
+      "rank": 15,
+      "visible": false
+    },
+    {
+      "id": "q-missing-revisions",
+      "text": "How many rounds of changes should be included?",
+      "options": ["1 round", "2 rounds", "3 rounds", "Let's discuss"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-revisions" },
+      "slotId": "revisions",
+      "impact": 1.5,
+      "rank": 16,
+      "visible": false
+    },
+    {
+      "id": "q-missing-languages",
+      "text": "Which languages should it be in?",
+      "options": ["English", "Hindi", "English and Hindi", "Another language"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-languages" },
+      "slotId": "languages",
+      "impact": 1,
+      "rank": 17,
+      "visible": false
+    }
+  ],
+  "aids": {
+    "loadedWords": [
+      {
+        "id": "lw-user_friendly-123",
+        "term": "user friendly",
+        "span": { "start": 123, "end": 136 },
+        "why": "Everyone wants easy to use, but it doesn't say who the users are or what they need to do.",
+        "ask": "Who will use it most, and what should they be able to do in a few taps?",
+        "slotId": "features"
+      },
+      {
+        "id": "lw-modern-141",
+        "term": "modern",
+        "span": { "start": 141, "end": 147 },
+        "why": "Could mean the look, the technology, or how well it works on phones.",
+        "ask": "When you say modern, what matters most: the look, the technology, or how it works on phones?",
+        "slotId": "visual_style"
+      }
+    ],
+    "inclusions": [
+      { "itemId": "maintenance", "label": "Maintenance after launch", "state": "not_mentioned" },
+      { "itemId": "revisions", "label": "Rounds of changes", "state": "not_mentioned" },
+      { "itemId": "source_code", "label": "Source code handover", "state": "not_mentioned" },
+      {
+        "itemId": "store_publishing",
+        "label": "Publishing on app stores",
+        "state": "not_mentioned"
+      },
+      {
+        "itemId": "backend_hosting",
+        "label": "Server and database hosting",
+        "state": "not_mentioned"
+      }
+    ],
+    "likeRefs": [
+      {
+        "id": "like-cult-fit",
+        "reference": "Cult.fit",
+        "quote": {
+          "text": "something like Cult.fit",
+          "span": { "start": 28, "end": 51 },
+          "match": "exact"
+        },
+        "aspects": [
+          "The look and feel",
+          "The features",
+          "How it works, step by step",
+          "The scale (number of users or items)",
+          "The business model"
+        ]
+      }
+    ],
+    "contradictions": [],
+    "risks": [],
+    "agreedPhrases": []
+  },
+  "materials": [
+    {
+      "id": "mat-app_store-0",
+      "label": "Play Store or App Store developer account",
+      "slotId": "app_store",
+      "state": "needed"
+    }
+  ],
+  "readiness": {
+    "score": 31,
+    "band": "not_ready",
+    "drivers": [
+      {
+        "label": "Does it need to work on Android, iPhone, or both?",
+        "gain": 9,
+        "questionId": "q-missing-app_platforms",
+        "slotId": "app_platforms"
+      },
+      {
+        "label": "What are the 2–3 most important things people must be able to do?",
+        "gain": 9,
+        "questionId": "q-missing-core_flows",
+        "slotId": "core_flows"
+      },
+      {
+        "label": "What budget range do you have in mind?",
+        "gain": 9,
+        "questionId": "q-missing-budget",
+        "slotId": "budget"
+      }
+    ]
+  },
+  "sitemap": {
+    "id": "page-home",
+    "label": "Home",
+    "status": "suggested",
+    "children": [
+      { "id": "page-login", "label": "Login", "status": "suggested", "children": [] },
+      { "id": "page-profile", "label": "Profile", "status": "suggested", "children": [] },
+      { "id": "page-settings", "label": "Settings", "status": "suggested", "children": [] }
+    ]
+  },
+  "checklist": [
+    {
+      "id": "chk-ai-deliverable-deliverable-0-26",
+      "label": "The client wants a gym app.",
+      "status": "confirmed",
+      "done": false,
+      "refId": "ai-deliverable-deliverable-0-26",
+      "origin": "ai"
+    },
+    {
+      "id": "chk-ai-features-feature-59-83",
+      "label": "Members should be able to book classes.",
+      "status": "confirmed",
+      "done": false,
+      "refId": "ai-features-feature-59-83",
+      "origin": "ai"
+    },
+    {
+      "id": "chk-ai-features-feature-88-108",
+      "label": "Members should be able to track workouts.",
+      "status": "confirmed",
+      "done": false,
+      "refId": "ai-features-feature-88-108",
+      "origin": "ai"
+    },
+    {
+      "id": "chk-tbc-mobile_app-0",
+      "label": "Screen designs for approval",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-mobile_app-1",
+      "label": "Android or iPhone app (as agreed)",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-mobile_app-2",
+      "label": "Store listing",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-mobile_app-3",
+      "label": "Handover and source code",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    }
+  ],
+  "notices": [
+    {
+      "id": "notice-sample",
+      "kind": "sample",
+      "message": "This is a sample request, analysed ahead of time so it opens instantly."
+    }
+  ],
+  "isSample": true,
+  "timings": {
+    "rules": 9,
+    "extract": 4935,
+    "droppedQuotes": 0,
+    "groundingFixes": 0,
+    "verify": 1,
+    "readers": 11686,
+    "readersAnswered": 4,
+    "derive": 3,
+    "total": 16635
+  }
+}

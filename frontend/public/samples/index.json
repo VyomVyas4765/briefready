@@ -1,0 +1,125 @@
+{
+  "engineVersion": "0.2.0",
+  "samples": [
+    {
+      "id": "modern-website",
+      "title": "Modern website, quickly",
+      "chipLabel": "Modern website",
+      "featured": true,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": ["Problem statement example", "Very short"],
+      "excerpt": "Build a modern website quickly"
+    },
+    {
+      "id": "bakery-hinglish",
+      "title": "Bakery website (Hinglish)",
+      "chipLabel": "Bakery in Hinglish",
+      "featured": true,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": ["Hinglish", "Like X"],
+      "excerpt": "Hi bhaiya, mujhe apni bakery ke liye ek simple website chahiye. Kuch Zomato jaisa jisme menu dikhe aur log online order kar sakein. Photos main bhej dunga. Diwa"
+    },
+    {
+      "id": "gym-app",
+      "title": "Gym app like Cult.fit",
+      "chipLabel": "Gym app",
+      "featured": true,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": ["Mobile app", "Like X"],
+      "excerpt": "We want an app for our gym, something like Cult.fit, where members can book classes and track their workouts. It should be user friendly and modern. We need it "
+    },
+    {
+      "id": "clothing-logo",
+      "title": "Logo for a clothing brand",
+      "chipLabel": "Logo for a clothing brand",
+      "featured": false,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": ["Branding"],
+      "excerpt": "Need a logo for my clothing brand, something minimal but premium. Maybe 2-3 options to start with. Colours you decide. Brand name is Kaarigar Threads."
+    },
+    {
+      "id": "restaurant-instagram",
+      "title": "Restaurant Instagram",
+      "chipLabel": "Restaurant Instagram",
+      "featured": false,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": ["Social media"],
+      "excerpt": "Can you handle our restaurant's Instagram? We want more followers and engagement. Posts daily, reels also. Starting next week. Photos we will send, but reels yo"
+    },
+    {
+      "id": "candle-store",
+      "title": "Handmade candle store",
+      "chipLabel": "Handmade candle store",
+      "featured": false,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": ["Online store", "Like X"],
+      "excerpt": "I sell handmade candles and want an online store with payments. Around 30 products for now. It should look aesthetic, like those Pinterest shops. Can you also d"
+    },
+    {
+      "id": "salon-booking",
+      "title": "Salon booking system",
+      "chipLabel": "Salon booking system",
+      "featured": false,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": ["Web app"],
+      "excerpt": "Need a booking system for my salon. Customers should book slots online, staff should see their appointments, and WhatsApp reminders would be great. Basic versio"
+    },
+    {
+      "id": "chat-sweet-shop",
+      "title": "WhatsApp chat: sweet shop (changes mind)",
+      "chipLabel": "Chat with mixed messages",
+      "featured": true,
+      "mode": "freelancer",
+      "kind": "chat",
+      "tags": ["Chat export", "Contradictions", "Hinglish"],
+      "excerpt": ""
+    },
+    {
+      "id": "chat-gym",
+      "title": "WhatsApp chat: gym app (iPhone export)",
+      "chipLabel": "WhatsApp chat: gym app (iPhone export)",
+      "featured": false,
+      "mode": "freelancer",
+      "kind": "chat",
+      "tags": ["Chat export", "Mobile app"],
+      "excerpt": ""
+    },
+    {
+      "id": "make-app",
+      "title": "Two words: \"make app\"",
+      "chipLabel": "Two words: \"make app\"",
+      "featured": false,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": ["Very short"],
+      "excerpt": "make app"
+    },
+    {
+      "id": "detailed-ready",
+      "title": "Detailed request (ready to quote)",
+      "chipLabel": "Detailed request (ready to quote)",
+      "featured": false,
+      "mode": "freelancer",
+      "kind": "text",
+      "tags": ["Detailed"],
+      "excerpt": "We're Sharma Dental Clinic in Indore. We need a 5-page website: Home, About the doctors, Treatments, Patient reviews and Contact. Patients should be able to boo"
+    },
+    {
+      "id": "client-yoga",
+      "title": "Client mode: yoga classes",
+      "chipLabel": "Client mode: yoga classes",
+      "featured": false,
+      "mode": "client",
+      "kind": "text",
+      "tags": ["Client mode"],
+      "excerpt": "I want a website for my yoga classes. It should look peaceful and show the class timings. Need it soon."
+    }
+  ]
+}

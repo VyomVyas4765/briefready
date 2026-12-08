@@ -25,7 +25,8 @@
     "analyze": "tsx scripts/analyze.ts",
     "analyze:rules": "tsx scripts/analyze.ts --rules",
     "eval": "tsx scripts/eval.ts",
-    "calibrate": "tsx scripts/calibrate.ts"
+    "calibrate": "tsx scripts/calibrate.ts",
+    "precompute": "tsx scripts/precompute.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

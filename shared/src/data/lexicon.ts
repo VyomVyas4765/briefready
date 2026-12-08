@@ -2,12 +2,7 @@
  * Every lexicon regex, compiled once per lexicon object (never inside a loop). The engine reads lexicon data
  * through this module.
  */
-import {
-  lexicon as defaultLexicon,
-  type InclusionItem,
-  type Lexicon,
-  type LoadedWord,
-} from '.';
+import { lexicon as defaultLexicon, type InclusionItem, type Lexicon, type LoadedWord } from '.';
 import { patternRegex, termsRegex } from '../text/terms';
 
 export interface CompiledInclusion {

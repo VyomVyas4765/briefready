@@ -36,6 +36,8 @@ export function deriveQuestions(args: {
   missing: readonly MissingItem[];
   contradictions: readonly Contradiction[];
   previous?: readonly Question[];
+  /** Ids of questions the user deleted: never generated again. */
+  removed?: ReadonlySet<string>;
   ctx: DeriveContext;
   /** No project type and no deliverable: "what needs to be made" must be asked first. */
   askDeliverableFirst?: boolean;
@@ -160,15 +162,16 @@ export function deriveQuestions(args: {
   const preserved = previous
     .filter((question) => question.edited || question.source.type === 'user')
     .sort((a, b) => a.rank - b.rank);
+  const removed = args.removed ?? new Set<string>();
   const preservedIds = new Set(preserved.map((question) => question.id));
   const answers = new Map(previous.filter((q) => q.answer).map((q) => [q.id, q.answer!]));
   const list: Omit<Question, 'rank' | 'visible'>[] = generated
-    .filter((candidate) => !preservedIds.has(candidate.id))
+    .filter((candidate) => !preservedIds.has(candidate.id) && !removed.has(candidate.id))
     .map(({ order: _order, ...question }) => {
       const answer = answers.get(question.id);
       return answer ? { ...question, answer } : question;
     });
-  for (const question of preserved) {
+  for (const question of preserved.filter((q) => !removed.has(q.id))) {
     const { rank, visible: _visible, ...rest } = question;
     list.splice(Math.min(Math.max(rank - 1, 0), list.length), 0, rest);
   }

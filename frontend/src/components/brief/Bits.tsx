@@ -95,28 +95,38 @@ export function ReadingChips({
   className?: string;
 }) {
   const { t } = useTranslation();
+  // Readings from the word list (quick mode, or a known loaded word) have no reader counts: list them plainly.
+  const counted = readings.some((r) => r.count > 0);
   return (
     <ul className={cx('grid gap-1.5', className)}>
+      {!counted && <li className="text-meta text-text-muted">{t('brief.commonReadings')}</li>}
       {readings.map((reading) => (
         <li
           key={reading.text}
-          className="grid grid-cols-[1fr_auto_auto] items-center gap-3 rounded-md bg-surface px-3.5 py-2.5 text-sm"
+          className={cx(
+            'items-center gap-3 rounded-md bg-surface px-3.5 py-2.5 text-sm',
+            counted ? 'grid grid-cols-[1fr_auto_auto]' : 'flex',
+          )}
         >
           <span>{reading.text}</span>
-          <span className="text-xs whitespace-nowrap text-text-muted tabular-nums">
-            {t('brief.readersCount', { count: reading.count, total: readers })}
-          </span>
-          <span aria-hidden="true" className="inline-flex gap-[3px]">
-            {Array.from({ length: readers }, (_, i) => (
-              <i
-                key={i}
-                className={cx(
-                  'size-2 rounded-full',
-                  i < reading.count ? 'bg-unclear' : 'bg-surface-2 shadow-dot',
-                )}
-              />
-            ))}
-          </span>
+          {counted && (
+            <>
+              <span className="text-xs whitespace-nowrap text-text-muted tabular-nums">
+                {t('brief.readersCount', { count: reading.count, total: readers })}
+              </span>
+              <span aria-hidden="true" className="inline-flex gap-[3px]">
+                {Array.from({ length: readers }, (_, i) => (
+                  <i
+                    key={i}
+                    className={cx(
+                      'size-2 rounded-full',
+                      i < reading.count ? 'bg-unclear' : 'bg-surface-2 shadow-dot',
+                    )}
+                  />
+                ))}
+              </span>
+            </>
+          )}
         </li>
       ))}
     </ul>

@@ -1,0 +1,737 @@
+{
+  "id": "sample-candle-store",
+  "createdAt": "2026-12-08T15:29:57.119Z",
+  "updatedAt": "2026-12-08T15:29:57.119Z",
+  "engineVersion": "0.2.0",
+  "engineMode": "full",
+  "mode": "freelancer",
+  "title": "Online store brief",
+  "input": {
+    "kind": "text",
+    "masked": "I sell handmade candles and want an online store with payments. Around 30 products for now. It should look aesthetic, like those Pinterest shops. Can you also do the product photos? Budget around 25k.",
+    "raw": "I sell handmade candles and want an online store with payments. Around 30 products for now. It should look aesthetic, like those Pinterest shops. Can you also do the product photos? Budget around 25k.",
+    "maskMap": {}
+  },
+  "projectTypes": [{ "id": "ecommerce", "confidence": 0.9, "source": "ai" }],
+  "isProjectRequest": true,
+  "injectionDetected": false,
+  "highlights": [
+    { "span": { "start": 83, "end": 90 }, "kind": "loaded", "termId": "basic_version" },
+    { "span": { "start": 107, "end": 116 }, "kind": "loaded", "termId": "attractive" },
+    { "span": { "start": 118, "end": 138 }, "kind": "like_ref" },
+    { "span": { "start": 196, "end": 199 }, "kind": "money" }
+  ],
+  "points": [
+    {
+      "id": "ai-deliverable-deliverable-0-63",
+      "statement": "Client wants an online store with payment capability.",
+      "status": "confirmed",
+      "kind": "deliverable",
+      "slotId": "deliverable",
+      "quotes": [
+        {
+          "text": "I sell handmade candles and want an online store with payments.",
+          "span": { "start": 0, "end": 63 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-visual_style-other-92-145",
+      "statement": "Store should have an aesthetic look similar to Pinterest shops.",
+      "status": "unclear",
+      "kind": "other",
+      "slotId": "visual_style",
+      "quotes": [
+        {
+          "text": "It should look aesthetic, like those Pinterest shops.",
+          "span": { "start": 92, "end": 145 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "It should look aesthetic, like those Pinterest shops.",
+        "readers": 4,
+        "readings": [
+          { "text": "Design should be visually appealing Pinterest‑style", "count": 3 },
+          { "text": "Modern, visually pleasing design", "count": 1 }
+        ],
+        "clusters": 2,
+        "entropy": 0.562,
+        "normalizedEntropy": 0.406,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-product_content-other-146-181",
+      "statement": "Freelancer should create product photos.",
+      "status": "confirmed",
+      "kind": "other",
+      "slotId": "product_content",
+      "quotes": [
+        {
+          "text": "Can you also do the product photos?",
+          "span": { "start": 146, "end": 181 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 4,
+      "flags": []
+    },
+    {
+      "id": "ai-payments-other-0-63",
+      "statement": "Store must include payment functionality.",
+      "status": "confirmed",
+      "kind": "other",
+      "slotId": "payments",
+      "quotes": [
+        {
+          "text": "I sell handmade candles and want an online store with payments.",
+          "span": { "start": 0, "end": 63 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 5,
+      "flags": []
+    },
+    {
+      "id": "r-product_count-constraint-71-82",
+      "statement": "30 products",
+      "status": "confirmed",
+      "kind": "constraint",
+      "slotId": "product_count",
+      "quotes": [{ "text": "30 products", "span": { "start": 71, "end": 82 }, "match": "exact" }],
+      "origin": "rules",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 4,
+      "flags": []
+    },
+    {
+      "id": "r-budget-budget-182-199",
+      "statement": "Budget: 25k",
+      "status": "confirmed",
+      "kind": "budget",
+      "slotId": "budget",
+      "quotes": [
+        { "text": "Budget around 25k", "span": { "start": 182, "end": 199 }, "match": "exact" }
+      ],
+      "origin": "rules",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 5,
+      "flags": []
+    },
+    {
+      "id": "r-product_count-other-64-91",
+      "statement": "Uses the word \"Around 30 products for now.\" (what it means isn't said)",
+      "status": "unclear",
+      "kind": "other",
+      "slotId": "product_count",
+      "quotes": [
+        {
+          "text": "Around 30 products for now.",
+          "span": { "start": 64, "end": 91 },
+          "match": "exact"
+        }
+      ],
+      "origin": "rules",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "Around 30 products for now.",
+        "readers": 4,
+        "readings": [
+          { "text": "Need to list about thirty products in the store", "count": 3 },
+          { "text": "30 products, no more than that", "count": 1 }
+        ],
+        "clusters": 2,
+        "entropy": 0.562,
+        "normalizedEntropy": 0.406,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "client",
+      "impact": 4,
+      "flags": []
+    },
+    {
+      "id": "r-budget-budget-182-200",
+      "statement": "Uses the word \"Budget around 25k.\" (what it means isn't said)",
+      "status": "unclear",
+      "kind": "budget",
+      "slotId": "budget",
+      "quotes": [
+        { "text": "Budget around 25k.", "span": { "start": 182, "end": 200 }, "match": "exact" }
+      ],
+      "origin": "rules",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "Budget around 25k.",
+        "readers": 4,
+        "readings": [
+          { "text": "Total budget 25,000 units", "count": 3 },
+          {
+            "text": "Total project cost should not exceed twenty‑five thousand dollars",
+            "count": 1
+          }
+        ],
+        "clusters": 2,
+        "entropy": 0.562,
+        "normalizedEntropy": 0.406,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "client",
+      "impact": 5,
+      "flags": []
+    }
+  ],
+  "missing": [
+    {
+      "id": "miss-pages",
+      "slotId": "pages",
+      "label": "Pages",
+      "why": "Which pages or sections are needed.",
+      "whoDecides": "both",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-deadline",
+      "slotId": "deadline",
+      "label": "Deadline",
+      "why": "When it must be ready.",
+      "whoDecides": "both",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-shipping",
+      "slotId": "shipping",
+      "label": "Shipping and delivery",
+      "why": "How orders reach customers, and where.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-store_platform",
+      "slotId": "store_platform",
+      "label": "Store platform",
+      "why": "A ready platform such as Shopify or WooCommerce, or a custom store.",
+      "whoDecides": "freelancer",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-sign_off",
+      "slotId": "sign_off",
+      "label": "Approval",
+      "why": "Who approves the work and what counts as done.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-domain_hosting",
+      "slotId": "domain_hosting",
+      "label": "Domain and hosting",
+      "why": "The web address and where the site is hosted.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-maintenance",
+      "slotId": "maintenance",
+      "label": "After launch",
+      "why": "Updates and support after it goes live.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-integrations",
+      "slotId": "integrations",
+      "label": "Connections to other tools",
+      "why": "Payments, WhatsApp, maps, email and similar connections.",
+      "whoDecides": "both",
+      "impact": 4,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-branding",
+      "slotId": "branding",
+      "label": "Logo and brand colours",
+      "why": "Whether a logo, colours and fonts already exist.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-revisions",
+      "slotId": "revisions",
+      "label": "Revisions",
+      "why": "How many rounds of changes are included.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-policies",
+      "slotId": "policies",
+      "label": "Store policies",
+      "why": "Return, refund and shipping policies.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-seo_marketing",
+      "slotId": "seo_marketing",
+      "label": "Getting found online",
+      "why": "Google visibility, basic SEO and launch marketing.",
+      "whoDecides": "both",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-languages",
+      "slotId": "languages",
+      "label": "Languages",
+      "why": "Which languages the content is in.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-reference_sites",
+      "slotId": "reference_sites",
+      "label": "Reference examples",
+      "why": "Websites or apps the client likes, and what they like about them.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-unclear-budget",
+      "text": "When you say \"Budget around 25k.\", what do you mean?",
+      "options": [
+        "Total budget 25,000 units",
+        "Total project cost should not exceed twenty‑five thousand dollars"
+      ],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "r-budget-budget-182-200" },
+      "slotId": "budget",
+      "impact": 6,
+      "rank": 1,
+      "visible": true
+    },
+    {
+      "id": "q-missing-pages",
+      "text": "Which pages do you need?",
+      "options": [
+        "Just one page",
+        "3–5 pages (Home, About, Services, Contact)",
+        "6–10 pages",
+        "Not sure, suggest some"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-pages" },
+      "slotId": "pages",
+      "impact": 5,
+      "rank": 2,
+      "visible": true
+    },
+    {
+      "id": "q-missing-deadline",
+      "text": "By what date do you need it live?",
+      "options": ["Within 2 weeks", "Within a month", "1–3 months", "No fixed date"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-deadline" },
+      "slotId": "deadline",
+      "impact": 5,
+      "rank": 3,
+      "visible": true
+    },
+    {
+      "id": "q-unclear-product_count",
+      "text": "When you say \"Around 30 products for now.\", what do you mean?",
+      "options": [
+        "Need to list about thirty products in the store",
+        "30 products, no more than that"
+      ],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "r-product_count-other-64-91" },
+      "slotId": "product_count",
+      "impact": 4.8,
+      "rank": 4,
+      "visible": true
+    },
+    {
+      "id": "q-missing-shipping",
+      "text": "How will orders be delivered, and where do you ship?",
+      "options": ["Local delivery only", "Across India", "International", "Pickup only"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-shipping" },
+      "slotId": "shipping",
+      "impact": 4,
+      "rank": 5,
+      "visible": true
+    },
+    {
+      "id": "q-missing-store_platform",
+      "text": "Do you prefer a ready platform like Shopify, or a custom-built store?",
+      "options": ["Recommend something", "Shopify", "WooCommerce", "Custom-built"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-store_platform" },
+      "slotId": "store_platform",
+      "impact": 4,
+      "rank": 6,
+      "visible": true
+    },
+    {
+      "id": "q-missing-sign_off",
+      "text": "Who will approve the final work, and what would make it 'done' for you?",
+      "options": ["Just me", "Me and a partner", "A team"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-sign_off" },
+      "slotId": "sign_off",
+      "impact": 4,
+      "rank": 7,
+      "visible": true
+    },
+    {
+      "id": "q-unclear-visual_style",
+      "text": "When you say \"It should look aesthetic, like those Pinterest shops.\", what do you mean?",
+      "options": [
+        "Design should be visually appealing Pinterest‑style",
+        "Modern, visually pleasing design"
+      ],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "ai-visual_style-other-92-145" },
+      "slotId": "visual_style",
+      "impact": 3.6,
+      "rank": 8,
+      "visible": false
+    },
+    {
+      "id": "q-missing-domain_hosting",
+      "text": "Do you already have a domain name (web address) and hosting?",
+      "options": ["I have both", "I have a domain only", "I need both", "Not sure"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-domain_hosting" },
+      "slotId": "domain_hosting",
+      "impact": 3,
+      "rank": 9,
+      "visible": false
+    },
+    {
+      "id": "q-missing-maintenance",
+      "text": "Will you need help with updates after it goes live?",
+      "options": ["No", "For the first month", "Ongoing monthly support"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-maintenance" },
+      "slotId": "maintenance",
+      "impact": 3,
+      "rank": 10,
+      "visible": false
+    },
+    {
+      "id": "q-missing-integrations",
+      "text": "Does it need to connect to anything, such as payments, WhatsApp, Google Maps or email?",
+      "options": ["Payments", "WhatsApp", "Google Maps", "Email or newsletter", "None"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-integrations" },
+      "slotId": "integrations",
+      "impact": 2,
+      "rank": 11,
+      "visible": false
+    },
+    {
+      "id": "q-missing-branding",
+      "text": "Do you already have a logo and brand colours?",
+      "options": ["Yes, I'll share them", "No, I need them made", "Logo yes, colours not fixed"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-branding" },
+      "slotId": "branding",
+      "impact": 1.5,
+      "rank": 12,
+      "visible": false
+    },
+    {
+      "id": "q-missing-revisions",
+      "text": "How many rounds of changes should be included?",
+      "options": ["1 round", "2 rounds", "3 rounds", "Let's discuss"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-revisions" },
+      "slotId": "revisions",
+      "impact": 1.5,
+      "rank": 13,
+      "visible": false
+    },
+    {
+      "id": "q-missing-policies",
+      "text": "Do you have return, refund and shipping policies written?",
+      "options": ["Yes", "No, I need help", "Not sure"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-policies" },
+      "slotId": "policies",
+      "impact": 1,
+      "rank": 14,
+      "visible": false
+    },
+    {
+      "id": "q-missing-seo_marketing",
+      "text": "Do you want help getting found on Google?",
+      "options": ["Yes, basic SEO", "No", "Later"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-seo_marketing" },
+      "slotId": "seo_marketing",
+      "impact": 1,
+      "rank": 15,
+      "visible": false
+    },
+    {
+      "id": "q-missing-languages",
+      "text": "Which languages should it be in?",
+      "options": ["English", "Hindi", "English and Hindi", "Another language"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-languages" },
+      "slotId": "languages",
+      "impact": 1,
+      "rank": 16,
+      "visible": false
+    },
+    {
+      "id": "q-missing-reference_sites",
+      "text": "Can you share 2–3 websites or apps you like, and what you like about each?",
+      "options": [],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-reference_sites" },
+      "slotId": "reference_sites",
+      "impact": 1,
+      "rank": 17,
+      "visible": false
+    }
+  ],
+  "aids": {
+    "loadedWords": [
+      {
+        "id": "lw-basic_version-83",
+        "term": "for now",
+        "span": { "start": 83, "end": 90 },
+        "why": "What's in the first version isn't defined.",
+        "ask": "Which features must be in the first version, and which can wait?",
+        "slotId": "features"
+      },
+      {
+        "id": "lw-attractive-107",
+        "term": "aesthetic",
+        "span": { "start": 107, "end": 116 },
+        "why": "Taste differs a lot between people.",
+        "ask": "Can you share 2–3 examples you find attractive?",
+        "slotId": "visual_style"
+      }
+    ],
+    "inclusions": [
+      { "itemId": "content_writing", "label": "Writing the text", "state": "not_mentioned" },
+      {
+        "itemId": "photos",
+        "label": "Photos",
+        "state": "included",
+        "quote": {
+          "text": "you also do the product photos",
+          "span": { "start": 150, "end": 180 },
+          "match": "exact"
+        }
+      },
+      { "itemId": "domain", "label": "Domain name", "state": "not_mentioned" },
+      { "itemId": "hosting", "label": "Hosting", "state": "not_mentioned" },
+      { "itemId": "maintenance", "label": "Maintenance after launch", "state": "not_mentioned" },
+      { "itemId": "revisions", "label": "Rounds of changes", "state": "not_mentioned" },
+      { "itemId": "training", "label": "Training or handover", "state": "not_mentioned" },
+      {
+        "itemId": "product_upload",
+        "label": "Adding products to the store",
+        "state": "not_mentioned"
+      },
+      { "itemId": "payment_setup", "label": "Payment gateway set-up", "state": "not_mentioned" }
+    ],
+    "likeRefs": [
+      {
+        "id": "like-pinterest",
+        "reference": "Pinterest",
+        "quote": {
+          "text": "like those Pinterest",
+          "span": { "start": 118, "end": 138 },
+          "match": "exact"
+        },
+        "aspects": [
+          "The look and feel",
+          "The features",
+          "How it works, step by step",
+          "The scale (number of users or items)",
+          "The business model"
+        ]
+      }
+    ],
+    "contradictions": [],
+    "risks": [
+      {
+        "id": "risk-third_party-1",
+        "kind": "third_party",
+        "severity": "medium",
+        "message": "Needs a connection to another service (\"payments\").",
+        "why": "Third-party services can add set-up work, accounts and running costs.",
+        "quote": { "text": "payments", "span": { "start": 54, "end": 62 }, "match": "exact" }
+      }
+    ],
+    "agreedPhrases": []
+  },
+  "materials": [
+    {
+      "id": "mat-payments-0",
+      "label": "Payment gateway account",
+      "slotId": "payments",
+      "state": "needed"
+    },
+    {
+      "id": "mat-product_content-0",
+      "label": "Product photos",
+      "slotId": "product_content",
+      "state": "needed"
+    },
+    {
+      "id": "mat-product_content-1",
+      "label": "Product names, descriptions and prices",
+      "slotId": "product_content",
+      "state": "needed"
+    },
+    {
+      "id": "mat-domain_hosting-0",
+      "label": "Domain and hosting login details",
+      "slotId": "domain_hosting",
+      "state": "needed"
+    }
+  ],
+  "readiness": {
+    "score": 43,
+    "band": "not_ready",
+    "drivers": [
+      {
+        "label": "Which pages do you need?",
+        "gain": 10,
+        "questionId": "q-missing-pages",
+        "slotId": "pages"
+      },
+      {
+        "label": "By what date do you need it live?",
+        "gain": 10,
+        "questionId": "q-missing-deadline",
+        "slotId": "deadline"
+      },
+      {
+        "label": "How will orders be delivered, and where do you ship?",
+        "gain": 8,
+        "questionId": "q-missing-shipping",
+        "slotId": "shipping"
+      }
+    ]
+  },
+  "sitemap": {
+    "id": "page-home",
+    "label": "Home",
+    "status": "suggested",
+    "children": [
+      { "id": "page-shop", "label": "Shop", "status": "suggested", "children": [] },
+      { "id": "page-product-page", "label": "Product page", "status": "suggested", "children": [] },
+      {
+        "id": "page-cart-and-checkout",
+        "label": "Cart and checkout",
+        "status": "suggested",
+        "children": []
+      },
+      { "id": "page-about", "label": "About", "status": "suggested", "children": [] }
+    ]
+  },
+  "checklist": [
+    {
+      "id": "chk-ai-deliverable-deliverable-0-63",
+      "label": "Client wants an online store with payment capability.",
+      "status": "confirmed",
+      "done": false,
+      "refId": "ai-deliverable-deliverable-0-63",
+      "origin": "ai"
+    },
+    {
+      "id": "chk-tbc-ecommerce-0",
+      "label": "Store design preview",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-ecommerce-1",
+      "label": "Product catalogue set up",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-ecommerce-3",
+      "label": "Launch on your domain",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-ecommerce-4",
+      "label": "Handover: managing products and orders",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    }
+  ],
+  "notices": [
+    {
+      "id": "notice-sample",
+      "kind": "sample",
+      "message": "This is a sample request, analysed ahead of time so it opens instantly."
+    }
+  ],
+  "isSample": true,
+  "timings": {
+    "rules": 4,
+    "extract": 2129,
+    "droppedQuotes": 0,
+    "groundingFixes": 0,
+    "verify": 0,
+    "readers": 4449,
+    "readersAnswered": 4,
+    "derive": 0,
+    "total": 6583
+  }
+}

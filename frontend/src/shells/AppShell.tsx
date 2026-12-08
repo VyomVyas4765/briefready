@@ -2,7 +2,15 @@ import { ChevronLeft, Files, LayoutGrid, Plus, Settings } from 'lucide-react';
 import { MotionConfig, motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavLink, Outlet, useLocation, useMatches, useNavigate, useParams } from 'react-router';
+import {
+  NavLink,
+  Outlet,
+  ScrollRestoration,
+  useLocation,
+  useMatches,
+  useNavigate,
+  useParams,
+} from 'react-router';
 import { Brand } from '../components/Brand';
 import type { FlowStep } from '../components/progress/StepIndicator';
 import { StepIndicator } from '../components/progress/StepIndicator';
@@ -48,6 +56,7 @@ export function AppShell() {
     // "user": every Motion animation in the app follows the device's reduced-motion setting.
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-dvh flex-col bg-bg">
+        <ScrollRestoration />
         <SkipLink />
         <NavBar
           label={t('nav.primary')}

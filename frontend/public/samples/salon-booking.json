@@ -1,0 +1,720 @@
+{
+  "id": "sample-salon-booking",
+  "createdAt": "2026-12-08T15:30:03.702Z",
+  "updatedAt": "2026-12-08T15:30:03.702Z",
+  "engineVersion": "0.2.0",
+  "engineMode": "full",
+  "mode": "freelancer",
+  "title": "Web app or booking system brief",
+  "input": {
+    "kind": "text",
+    "masked": "Need a booking system for my salon. Customers should book slots online, staff should see their appointments, and WhatsApp reminders would be great. Basic version first, we can add more later. We have 3 branches in Pune.",
+    "raw": "Need a booking system for my salon. Customers should book slots online, staff should see their appointments, and WhatsApp reminders would be great. Basic version first, we can add more later. We have 3 branches in Pune.",
+    "maskMap": {}
+  },
+  "projectTypes": [{ "id": "web_app", "confidence": 0.9, "source": "ai" }],
+  "isProjectRequest": true,
+  "injectionDetected": false,
+  "highlights": [
+    { "span": { "start": 148, "end": 161 }, "kind": "loaded", "termId": "basic_version" },
+    { "span": { "start": 176, "end": 190 }, "kind": "open_scope" }
+  ],
+  "points": [
+    {
+      "id": "ai-deliverable-deliverable-0-35",
+      "statement": "The client needs a booking system for their salon.",
+      "status": "confirmed",
+      "kind": "deliverable",
+      "slotId": "deliverable",
+      "quotes": [
+        {
+          "text": "Need a booking system for my salon.",
+          "span": { "start": 0, "end": 35 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-features-feature-36-70",
+      "statement": "Customers must be able to book slots online.",
+      "status": "confirmed",
+      "kind": "feature",
+      "slotId": "features",
+      "quotes": [
+        {
+          "text": "Customers should book slots online",
+          "span": { "start": 36, "end": 70 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 5,
+      "flags": []
+    },
+    {
+      "id": "ai-features-feature-72-107",
+      "statement": "Staff should be able to view their appointments.",
+      "status": "confirmed",
+      "kind": "feature",
+      "slotId": "features",
+      "quotes": [
+        {
+          "text": "staff should see their appointments",
+          "span": { "start": 72, "end": 107 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 5,
+      "flags": []
+    },
+    {
+      "id": "ai-integrations-other-113-146",
+      "statement": "WhatsApp reminders should be integrated.",
+      "status": "confirmed",
+      "kind": "other",
+      "slotId": "integrations",
+      "quotes": [
+        {
+          "text": "WhatsApp reminders would be great",
+          "span": { "start": 113, "end": 146 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 4,
+      "flags": []
+    },
+    {
+      "id": "ai-other-constraint-148-167",
+      "statement": "The client wants a basic version initially.",
+      "status": "unclear",
+      "kind": "constraint",
+      "slotId": "other",
+      "quotes": [
+        { "text": "Basic version first", "span": { "start": 148, "end": 167 }, "match": "exact" }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "Basic version first",
+        "readers": 4,
+        "readings": [
+          { "text": "Start with minimal features, expand later", "count": 4 },
+          { "text": "Only the core feature", "count": 0 },
+          { "text": "Core plus a few extras", "count": 0 },
+          { "text": "Most features", "count": 0 }
+        ],
+        "clusters": 4,
+        "entropy": 0,
+        "normalizedEntropy": 0,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "both",
+      "impact": 2,
+      "flags": []
+    },
+    {
+      "id": "ai-other-constraint-192-219",
+      "statement": "The system must support three Pune branches.",
+      "status": "confirmed",
+      "kind": "constraint",
+      "slotId": "other",
+      "quotes": [
+        {
+          "text": "We have 3 branches in Pune.",
+          "span": { "start": 192, "end": 219 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 2,
+      "flags": []
+    },
+    {
+      "id": "r-audience-constraint-200-210",
+      "statement": "3 branches",
+      "status": "confirmed",
+      "kind": "constraint",
+      "slotId": "audience",
+      "quotes": [{ "text": "3 branches", "span": { "start": 200, "end": 210 }, "match": "exact" }],
+      "origin": "rules",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 2,
+      "flags": []
+    }
+  ],
+  "missing": [
+    {
+      "id": "miss-users_roles",
+      "slotId": "users_roles",
+      "label": "Who uses it",
+      "why": "The types of users and what each can do.",
+      "whoDecides": "client",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-core_flows",
+      "slotId": "core_flows",
+      "label": "Main tasks",
+      "why": "The two or three things users must be able to do.",
+      "whoDecides": "client",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-deadline",
+      "slotId": "deadline",
+      "label": "Deadline",
+      "why": "When it must be ready.",
+      "whoDecides": "both",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-budget",
+      "slotId": "budget",
+      "label": "Budget",
+      "why": "The budget range.",
+      "whoDecides": "client",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-accounts_login",
+      "slotId": "accounts_login",
+      "label": "Accounts and login",
+      "why": "Whether users sign in, and how.",
+      "whoDecides": "both",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-sign_off",
+      "slotId": "sign_off",
+      "label": "Approval",
+      "why": "Who approves the work and what counts as done.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-goal",
+      "slotId": "goal",
+      "label": "Purpose",
+      "why": "What the project should achieve for the business.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-notifications",
+      "slotId": "notifications",
+      "label": "Reminders and alerts",
+      "why": "Reminders and alerts by WhatsApp, SMS, email or push.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-admin_panel",
+      "slotId": "admin_panel",
+      "label": "Owner controls and reports",
+      "why": "What the owner needs to manage and see.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-platform",
+      "slotId": "platform",
+      "label": "Platform",
+      "why": "How it's built: WordPress, Shopify, custom code and so on.",
+      "whoDecides": "freelancer",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-revisions",
+      "slotId": "revisions",
+      "label": "Revisions",
+      "why": "How many rounds of changes are included.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-maintenance",
+      "slotId": "maintenance",
+      "label": "After launch",
+      "why": "Updates and support after it goes live.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-content",
+      "slotId": "content",
+      "label": "Text content",
+      "why": "Who writes the words on each page.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-visual_style",
+      "slotId": "visual_style",
+      "label": "Look and feel",
+      "why": "The style the client has in mind.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-branding",
+      "slotId": "branding",
+      "label": "Logo and brand colours",
+      "why": "Whether a logo, colours and fonts already exist.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-domain_hosting",
+      "slotId": "domain_hosting",
+      "label": "Domain and hosting",
+      "why": "The web address and where the site is hosted.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-devices",
+      "slotId": "devices",
+      "label": "Devices",
+      "why": "Whether people mostly use phones, computers or both.",
+      "whoDecides": "both",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-languages",
+      "slotId": "languages",
+      "label": "Languages",
+      "why": "Which languages the content is in.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-missing-users_roles",
+      "text": "Who will use the system: just customers, or staff and admins too?",
+      "options": ["Customers only", "Customers and staff", "Customers, staff and an admin"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-users_roles" },
+      "slotId": "users_roles",
+      "impact": 5,
+      "rank": 1,
+      "visible": true
+    },
+    {
+      "id": "q-missing-core_flows",
+      "text": "What are the 2–3 most important things people must be able to do?",
+      "options": [],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-core_flows" },
+      "slotId": "core_flows",
+      "impact": 5,
+      "rank": 2,
+      "visible": true
+    },
+    {
+      "id": "q-missing-deadline",
+      "text": "By what date do you need it live?",
+      "options": ["Within 2 weeks", "Within a month", "1–3 months", "No fixed date"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-deadline" },
+      "slotId": "deadline",
+      "impact": 5,
+      "rank": 3,
+      "visible": true
+    },
+    {
+      "id": "q-missing-budget",
+      "text": "What budget range do you have in mind?",
+      "options": [
+        "Under ₹10,000",
+        "₹10,000–25,000",
+        "₹25,000–50,000",
+        "Above ₹50,000",
+        "Not sure yet"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-budget" },
+      "slotId": "budget",
+      "impact": 5,
+      "rank": 4,
+      "visible": true
+    },
+    {
+      "id": "q-missing-accounts_login",
+      "text": "Do users need to log in? If so, how?",
+      "options": ["No login", "Phone OTP", "Email and password", "Google sign-in"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-accounts_login" },
+      "slotId": "accounts_login",
+      "impact": 4,
+      "rank": 5,
+      "visible": true
+    },
+    {
+      "id": "q-missing-sign_off",
+      "text": "Who will approve the final work, and what would make it 'done' for you?",
+      "options": ["Just me", "Me and a partner", "A team"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-sign_off" },
+      "slotId": "sign_off",
+      "impact": 4,
+      "rank": 6,
+      "visible": true
+    },
+    {
+      "id": "q-missing-goal",
+      "text": "What's the main thing this should do for your business?",
+      "options": [
+        "Get more enquiries",
+        "Sell online",
+        "Show my work or menu",
+        "Take bookings",
+        "Build awareness"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-goal" },
+      "slotId": "goal",
+      "impact": 3,
+      "rank": 7,
+      "visible": true
+    },
+    {
+      "id": "q-missing-notifications",
+      "text": "Should it send reminders or alerts? Through which channel?",
+      "options": ["WhatsApp", "SMS", "Email", "App notifications", "No notifications"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-notifications" },
+      "slotId": "notifications",
+      "impact": 3,
+      "rank": 8,
+      "visible": false
+    },
+    {
+      "id": "q-missing-admin_panel",
+      "text": "What do you need to manage or see as the owner: bookings, reports, staff?",
+      "options": ["Manage bookings", "See reports", "Manage staff", "Nothing special"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-admin_panel" },
+      "slotId": "admin_panel",
+      "impact": 3,
+      "rank": 9,
+      "visible": false
+    },
+    {
+      "id": "q-missing-platform",
+      "text": "Do you have a preference for how it's built, or should I recommend something?",
+      "options": ["Recommend something", "WordPress", "Shopify", "Custom-built"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-platform" },
+      "slotId": "platform",
+      "impact": 3,
+      "rank": 10,
+      "visible": false
+    },
+    {
+      "id": "q-missing-revisions",
+      "text": "How many rounds of changes should be included?",
+      "options": ["1 round", "2 rounds", "3 rounds", "Let's discuss"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-revisions" },
+      "slotId": "revisions",
+      "impact": 3,
+      "rank": 11,
+      "visible": false
+    },
+    {
+      "id": "q-missing-maintenance",
+      "text": "Will you need help with updates after it goes live?",
+      "options": ["No", "For the first month", "Ongoing monthly support"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-maintenance" },
+      "slotId": "maintenance",
+      "impact": 3,
+      "rank": 12,
+      "visible": false
+    },
+    {
+      "id": "q-unclear-other",
+      "text": "When you say \"Basic version first\", what do you mean?",
+      "options": [
+        "Start with minimal features, expand later",
+        "Only the core feature",
+        "Core plus a few extras",
+        "Most features"
+      ],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "ai-other-constraint-148-167" },
+      "slotId": "other",
+      "impact": 2.4,
+      "rank": 13,
+      "visible": false
+    },
+    {
+      "id": "q-missing-content",
+      "text": "Will you provide the text for each page, or should it be written for you?",
+      "options": ["I'll provide it", "Please write it", "A mix of both"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-content" },
+      "slotId": "content",
+      "impact": 2,
+      "rank": 14,
+      "visible": false
+    },
+    {
+      "id": "q-missing-visual_style",
+      "text": "What should it feel like?",
+      "options": [
+        "Clean and minimal",
+        "Bold and colourful",
+        "Premium and elegant",
+        "Fun and playful"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-visual_style" },
+      "slotId": "visual_style",
+      "impact": 1.5,
+      "rank": 15,
+      "visible": false
+    },
+    {
+      "id": "q-missing-branding",
+      "text": "Do you already have a logo and brand colours?",
+      "options": ["Yes, I'll share them", "No, I need them made", "Logo yes, colours not fixed"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-branding" },
+      "slotId": "branding",
+      "impact": 1.5,
+      "rank": 16,
+      "visible": false
+    },
+    {
+      "id": "q-missing-domain_hosting",
+      "text": "Do you already have a domain name (web address) and hosting?",
+      "options": ["I have both", "I have a domain only", "I need both", "Not sure"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-domain_hosting" },
+      "slotId": "domain_hosting",
+      "impact": 1.5,
+      "rank": 17,
+      "visible": false
+    },
+    {
+      "id": "q-missing-devices",
+      "text": "Will most people use it on their phones?",
+      "options": ["Mostly phones", "Mostly computers", "Both equally"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-devices" },
+      "slotId": "devices",
+      "impact": 1,
+      "rank": 18,
+      "visible": false
+    },
+    {
+      "id": "q-missing-languages",
+      "text": "Which languages should it be in?",
+      "options": ["English", "Hindi", "English and Hindi", "Another language"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-languages" },
+      "slotId": "languages",
+      "impact": 1,
+      "rank": 19,
+      "visible": false
+    }
+  ],
+  "aids": {
+    "loadedWords": [
+      {
+        "id": "lw-basic_version-148",
+        "term": "Basic version",
+        "span": { "start": 148, "end": 161 },
+        "why": "What's in the first version isn't defined.",
+        "ask": "Which features must be in the first version, and which can wait?",
+        "slotId": "features"
+      }
+    ],
+    "inclusions": [
+      { "itemId": "domain", "label": "Domain name", "state": "not_mentioned" },
+      { "itemId": "hosting", "label": "Hosting", "state": "not_mentioned" },
+      { "itemId": "maintenance", "label": "Maintenance after launch", "state": "not_mentioned" },
+      { "itemId": "revisions", "label": "Rounds of changes", "state": "not_mentioned" },
+      { "itemId": "training", "label": "Training or handover", "state": "not_mentioned" },
+      { "itemId": "source_code", "label": "Source code handover", "state": "not_mentioned" }
+    ],
+    "likeRefs": [],
+    "contradictions": [],
+    "risks": [
+      {
+        "id": "risk-open_scope-1",
+        "kind": "open_scope",
+        "severity": "medium",
+        "message": "The scope is open-ended (\"add more later\").",
+        "why": "Open-ended wording lets the scope keep growing after a price is agreed.",
+        "quote": {
+          "text": "add more later",
+          "span": { "start": 176, "end": 190 },
+          "match": "exact"
+        }
+      },
+      {
+        "id": "risk-third_party-2",
+        "kind": "third_party",
+        "severity": "low",
+        "message": "Needs a connection to another service (\"WhatsApp reminders\").",
+        "why": "Third-party services can add set-up work, accounts and running costs.",
+        "quote": {
+          "text": "WhatsApp reminders",
+          "span": { "start": 113, "end": 131 },
+          "match": "exact"
+        }
+      }
+    ],
+    "agreedPhrases": [
+      { "phrase": "we can add more later", "reading": "Plan to add additional features in future" }
+    ]
+  },
+  "materials": [],
+  "readiness": {
+    "score": 23,
+    "band": "not_ready",
+    "drivers": [
+      {
+        "label": "Who will use the system: just customers, or staff and admins too?",
+        "gain": 9,
+        "questionId": "q-missing-users_roles",
+        "slotId": "users_roles"
+      },
+      {
+        "label": "What are the 2–3 most important things people must be able to do?",
+        "gain": 9,
+        "questionId": "q-missing-core_flows",
+        "slotId": "core_flows"
+      },
+      {
+        "label": "By what date do you need it live?",
+        "gain": 9,
+        "questionId": "q-missing-deadline",
+        "slotId": "deadline"
+      }
+    ]
+  },
+  "sitemap": {
+    "id": "page-home",
+    "label": "Home",
+    "status": "suggested",
+    "children": [
+      { "id": "page-login", "label": "Login", "status": "suggested", "children": [] },
+      { "id": "page-booking", "label": "Booking", "status": "suggested", "children": [] },
+      { "id": "page-dashboard", "label": "Dashboard", "status": "suggested", "children": [] },
+      { "id": "page-admin", "label": "Admin", "status": "suggested", "children": [] }
+    ]
+  },
+  "checklist": [
+    {
+      "id": "chk-ai-deliverable-deliverable-0-35",
+      "label": "The client needs a booking system for their salon.",
+      "status": "confirmed",
+      "done": false,
+      "refId": "ai-deliverable-deliverable-0-35",
+      "origin": "ai"
+    },
+    {
+      "id": "chk-ai-features-feature-36-70",
+      "label": "Customers must be able to book slots online.",
+      "status": "confirmed",
+      "done": false,
+      "refId": "ai-features-feature-36-70",
+      "origin": "ai"
+    },
+    {
+      "id": "chk-ai-features-feature-72-107",
+      "label": "Staff should be able to view their appointments.",
+      "status": "confirmed",
+      "done": false,
+      "refId": "ai-features-feature-72-107",
+      "origin": "ai"
+    },
+    {
+      "id": "chk-tbc-web_app-0",
+      "label": "Screen designs for approval",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-web_app-1",
+      "label": "Working web app",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-web_app-2",
+      "label": "Admin access",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-web_app-3",
+      "label": "Deployment and handover",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    }
+  ],
+  "notices": [
+    {
+      "id": "notice-sample",
+      "kind": "sample",
+      "message": "This is a sample request, analysed ahead of time so it opens instantly."
+    }
+  ],
+  "isSample": true,
+  "timings": {
+    "rules": 2,
+    "extract": 2472,
+    "droppedQuotes": 0,
+    "groundingFixes": 0,
+    "verify": 1,
+    "readers": 2690,
+    "readersAnswered": 4,
+    "derive": 0,
+    "total": 5165
+  }
+}

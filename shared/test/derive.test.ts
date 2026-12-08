@@ -125,6 +125,47 @@ describe('deriveAll after edits', () => {
     expect(again.missing.map((m) => m.slotId)).not.toContain('pages');
     expect(again.questions.map((q) => q.slotId)).not.toContain('pages');
   });
+  it('never brings back a question or checklist item the user deleted', () => {
+    const analysis = sample('modern-website');
+    const question = analysis.questions[0]!;
+    const item = analysis.checklist.find((c) => c.status === 'to_be_confirmed')!;
+    const next = deriveAll({
+      ...analysis,
+      questions: analysis.questions.filter((q) => q.id !== question.id),
+      checklist: analysis.checklist.filter((c) => c.id !== item.id),
+      removedQuestions: [question.id],
+      removedChecklist: [item.id],
+    });
+    expect(next.questions.some((q) => q.id === question.id)).toBe(false);
+    expect(next.questions.filter((q) => q.visible).length).toBeLessThanOrEqual(7);
+    expect(next.checklist.some((c) => c.id === item.id)).toBe(false);
+  });
+
+  it('keeps the checklist order, rewritten labels and ticks the user set', () => {
+    const analysis = sample('modern-website');
+    const [first, second, ...rest] = analysis.checklist;
+    const edited = { ...second!, label: 'Mobile-first website', edited: true, done: true };
+    const userItem = {
+      id: 'chk-user-1',
+      label: 'Weekly progress call',
+      status: 'to_be_confirmed' as const,
+      done: false,
+      origin: 'user' as const,
+    };
+    const reordered = [edited, userItem, first!, ...rest];
+    const next = deriveAll({ ...analysis, checklist: reordered });
+    expect(next.checklist.map((c) => c.id)).toEqual(reordered.map((c) => c.id));
+    expect(next.checklist[0]).toMatchObject({
+      label: 'Mobile-first website',
+      edited: true,
+      done: true,
+    });
+    // A fresh derivation with no history still gives the generated order.
+    expect(deriveAll({ ...analysis, checklist: [] }).checklist.map((c) => c.id)).toEqual(
+      analysis.checklist.map((c) => c.id),
+    );
+  });
+
   it('restores a point once its contradiction is resolved', () => {
     const analysis = run('We need a 5 page website. Actually, a single page for now.');
     const single = analysis.points.find((p) => /single page/i.test(p.statement))!;

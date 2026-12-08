@@ -48,12 +48,12 @@ const routes: RouteObject[] = [
       {
         path: 'review/:id',
         handle: { step: 'review', actionBar: true } satisfies AppRouteHandle,
-        lazy: placeholder('review'),
+        lazy: async () => ({ Component: (await import('./pages/ReviewPage')).ReviewPage }),
       },
       {
         path: 'brief/:id',
         handle: { step: 'brief', actionBar: true } satisfies AppRouteHandle,
-        lazy: placeholder('brief'),
+        lazy: async () => ({ Component: (await import('./pages/BriefPage')).BriefPage }),
       },
       { path: 'briefs', lazy: placeholder('briefs') },
       { path: 'examples', lazy: placeholder('examples') },

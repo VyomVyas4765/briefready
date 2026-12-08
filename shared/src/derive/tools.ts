@@ -152,29 +152,39 @@ export function deriveChecklist(
   points: readonly Point[],
   ctx: DeriveContext,
   previous: readonly ChecklistItem[] = [],
+  removed: ReadonlySet<string> = new Set(),
 ): ChecklistItem[] {
-  const done = new Map(previous.map((item) => [item.id, item.done]));
-  const items: ChecklistItem[] = [];
+  const before = new Map(previous.map((item) => [item.id, item]));
+  const generated: ChecklistItem[] = [];
+  const add = (item: ChecklistItem) => {
+    if (removed.has(item.id)) return;
+    const old = before.get(item.id);
+    // Ticks survive, and so does a label the user rewrote.
+    generated.push({
+      ...item,
+      done: old?.done ?? false,
+      ...(old?.edited ? { label: old.label, edited: true } : {}),
+    });
+  };
   for (const point of points) {
     if (point.status !== 'confirmed') continue;
     if (point.kind !== 'deliverable' && point.kind !== 'page' && point.kind !== 'feature') continue;
     if (point.kind === 'page' && !point.statement.startsWith('Pages:') && point.origin === 'rules')
       continue;
-    const id = `chk-${point.id}`;
     // "A website" reads better as a checklist line without the article.
     const label = point.statement.replace(/^An?\s+(\p{L})/u, (_, first: string) =>
       first.toUpperCase(),
     );
-    items.push({
-      id,
+    add({
+      id: `chk-${point.id}`,
       label,
       status: 'confirmed',
-      done: done.get(id) ?? false,
+      done: false,
       refId: point.id,
       origin: point.origin,
     });
   }
-  const covered = items.map((item) => new Set(contentWords(item.label, ctx.lex.stopwords)));
+  const covered = generated.map((item) => new Set(contentWords(item.label, ctx.lex.stopwords)));
   for (const typeId of ctx.types) {
     const type = ctx.maps.projectTypes.find((candidate) => candidate.id === typeId);
     type?.deliverables.forEach((label, index) => {
@@ -184,19 +194,26 @@ export function deriveChecklist(
           words.length > 0 && words.filter((word) => set.has(word)).length / words.length >= 0.5,
       );
       if (alreadyThere) return;
-      const id = `chk-tbc-${typeId}-${index}`;
-      items.push({
-        id,
+      add({
+        id: `chk-tbc-${typeId}-${index}`,
         label,
         status: 'to_be_confirmed',
-        done: done.get(id) ?? false,
+        done: false,
         origin: 'rules',
       });
     });
   }
-  // User items keep their position.
-  previous.forEach((item, index) => {
-    if (item.origin === 'user') items.splice(Math.min(index, items.length), 0, item);
+  if (!previous.length) return generated;
+
+  // Keep the order the list already had (so the user's reordering sticks), including their own items;
+  // anything new appears at the position it would have been generated in.
+  const current = new Map<string, ChecklistItem>(generated.map((item) => [item.id, item]));
+  for (const item of previous) if (item.origin === 'user') current.set(item.id, item);
+  const items = previous
+    .filter((item) => current.has(item.id))
+    .map((item) => current.get(item.id)!);
+  generated.forEach((item, index) => {
+    if (!before.has(item.id)) items.splice(Math.min(index, items.length), 0, item);
   });
   return items;
 }

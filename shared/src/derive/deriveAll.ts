@@ -128,6 +128,7 @@ export function deriveAll(draft: AnalysisDraft, options: DeriveOptions = {}): An
     ctx,
     askDeliverableFirst: nothingToMake(points, ctx),
     ...(draft.questions ? { previous: draft.questions } : {}),
+    removed: new Set(draft.removedQuestions ?? []),
   });
   const aids = deriveAids({
     ctx,
@@ -157,7 +158,7 @@ export function deriveAll(draft: AnalysisDraft, options: DeriveOptions = {}): An
     aids,
     materials: deriveMaterials(points, ctx, draft.materials),
     readiness,
-    checklist: deriveChecklist(points, ctx, draft.checklist),
+    checklist: deriveChecklist(points, ctx, draft.checklist, new Set(draft.removedChecklist ?? [])),
     notices: deriveNotices({
       input: draft.input,
       ctx,

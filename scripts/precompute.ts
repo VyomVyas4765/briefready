@@ -1,0 +1,147 @@
+/**
+ * Precomputes the sample analyses with the full engine (AI + verification + derivation, exactly as the API
+ * runs it) and writes them as static JSON the web app loads instantly: frontend/public/samples/<id>.json plus
+ * an index.json. Run it again whenever ENGINE_VERSION changes.
+ *
+ *   npm run precompute              all samples (needs the AI keys in backend/.env)
+ *   npm run precompute -- --mock    stand-in AI, for development without keys
+ *
+ * A sample whose run fell back to quick mode is not written (the old file is kept), so a bad network day
+ * can't replace a full sample with a weaker one.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import {
+  AnalysisSchema,
+  ENGINE_VERSION,
+  parseWhatsApp,
+  prepareChatInput,
+  prepareTextInput,
+  type Analysis,
+  type AnalysisInput,
+  type Mode,
+} from '../shared/src/index';
+import { createCaches } from '../backend/src/cache';
+import { runAnalysis } from '../backend/src/engine/orchestrator';
+import { parseEnv } from '../backend/src/env';
+import { createLlmFromEnv } from '../backend/src/llm';
+import { MockAdapter } from '../backend/src/llm/mock';
+import { ResilientLlm } from '../backend/src/llm/resilient';
+import { createLogger } from '../backend/src/logger';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = join(root, 'frontend', 'public', 'samples');
+
+interface Sample {
+  id: string;
+  title: string;
+  chipLabel?: string;
+  featured?: boolean;
+  mode: Mode;
+  kind: 'text' | 'chat';
+  tags?: string[];
+  text?: string;
+  chatFile?: string;
+  clientSender?: string;
+}
+
+const SAMPLE_NOTICE = {
+  id: 'notice-sample',
+  kind: 'sample' as const,
+  message: 'This is a sample request, analysed ahead of time so it opens instantly.',
+};
+
+function inputFor(sample: Sample): AnalysisInput {
+  if (sample.kind === 'chat' && sample.chatFile) {
+    const chat = parseWhatsApp(readFileSync(join(root, 'data', sample.chatFile), 'utf8'));
+    return prepareChatInput(chat, sample.clientSender ?? chat.suggestedClient ?? '').input;
+  }
+  return prepareTextInput(sample.text ?? '');
+}
+
+async function main(): Promise<void> {
+  const { values } = parseArgs({
+    options: { mock: { type: 'boolean' }, only: { type: 'string' } },
+  });
+  try {
+    process.loadEnvFile(join(root, 'backend', '.env'));
+  } catch {
+    // Use the real environment.
+  }
+  const env = parseEnv();
+  const logger = createLogger({ LOG_LEVEL: 'warn', NODE_ENV: env.NODE_ENV });
+  const llm = values.mock
+    ? new ResilientLlm({ primary: new MockAdapter(), maxConcurrency: 8 })
+    : createLlmFromEnv(env, logger);
+  if (!llm) throw new Error('No AI key configured. Add keys to backend/.env, or use --mock.');
+
+  const samples = (
+    JSON.parse(readFileSync(join(root, 'data', 'samples.json'), 'utf8')) as { samples: Sample[] }
+  ).samples;
+  mkdirSync(OUT, { recursive: true });
+  const caches = createCaches();
+  let written = 0;
+  for (const sample of samples) {
+    if (values.only && sample.id !== values.only) continue;
+    const input = inputFor(sample);
+    const started = Date.now();
+    const result = await runAnalysis(
+      {
+        kind: input.kind,
+        text: input.masked,
+        mode: sample.mode,
+        ...(input.messages
+          ? { messages: input.messages.map((m) => ({ id: m.id, role: m.role, text: m.text })) }
+          : {}),
+        ...(input.mediaSkipped ? { mediaSkipped: input.mediaSkipped } : {}),
+        ...(input.truncated ? { truncated: input.truncated } : {}),
+      },
+      { llm, logger, ...caches },
+      () => undefined,
+    );
+    const seconds = ((Date.now() - started) / 1000).toFixed(1);
+    if (result.engineMode !== 'full') {
+      console.warn(
+        `✗ ${sample.id}: fell back to quick mode (${seconds}s); kept the previous file.`,
+      );
+      continue;
+    }
+    // Samples are fictional, so the original text and mask map can ship with them (they unmask on screen).
+    const analysis: Analysis = AnalysisSchema.parse({
+      ...result,
+      id: `sample-${sample.id}`,
+      isSample: true,
+      input: { ...result.input, raw: input.raw, maskMap: input.maskMap },
+      notices: [SAMPLE_NOTICE, ...result.notices.filter((n) => n.kind !== 'sample')],
+    });
+    writeFileSync(join(OUT, `${sample.id}.json`), `${JSON.stringify(analysis)}\n`);
+    written++;
+    console.log(`✓ ${sample.id} (${seconds}s)`);
+  }
+
+  // The index lists every sample (for the Home chips and the Examples page), whether or not it was rewritten.
+  const index = samples.map((sample) => ({
+    id: sample.id,
+    title: sample.title,
+    chipLabel: sample.chipLabel ?? sample.title,
+    featured: Boolean(sample.featured),
+    mode: sample.mode,
+    kind: sample.kind,
+    tags: sample.tags ?? [],
+    excerpt: (sample.text ?? '').slice(0, 160),
+  }));
+  writeFileSync(
+    join(OUT, 'index.json'),
+    `${JSON.stringify({ engineVersion: ENGINE_VERSION, samples: index }, null, 2)}\n`,
+  );
+  console.log(
+    `\n${written} sample(s) written to frontend/public/samples (engine ${ENGINE_VERSION}).`,
+  );
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});

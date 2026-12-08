@@ -1,0 +1,785 @@
+{
+  "id": "sample-detailed-ready",
+  "createdAt": "2026-12-08T15:30:58.914Z",
+  "updatedAt": "2026-12-08T15:30:58.914Z",
+  "engineVersion": "0.2.0",
+  "engineMode": "full",
+  "mode": "freelancer",
+  "title": "Website brief",
+  "input": {
+    "kind": "text",
+    "masked": "We're Sharma Dental Clinic in Indore. We need a 5-page website: Home, About the doctors, Treatments, Patient reviews and Contact. Patients should be able to book an appointment through a form that emails us, and we want a WhatsApp chat button. We'll provide all the text and photos, and our logo and colours are ready (blue and white). Keep the design clean and calm, similar to Practo's clinic pages. Please build it on WordPress so our staff can update timings themselves. Budget is ₹30,000 including the domain and one year of hosting. It must be live by 20 January 2027. Dr. Mehta will approve the final design. Two rounds of changes are fine, and we'd like one month of support after launch.",
+    "raw": "We're Sharma Dental Clinic in Indore. We need a 5-page website: Home, About the doctors, Treatments, Patient reviews and Contact. Patients should be able to book an appointment through a form that emails us, and we want a WhatsApp chat button. We'll provide all the text and photos, and our logo and colours are ready (blue and white). Keep the design clean and calm, similar to Practo's clinic pages. Please build it on WordPress so our staff can update timings themselves. Budget is ₹30,000 including the domain and one year of hosting. It must be live by 20 January 2027. Dr. Mehta will approve the final design. Two rounds of changes are fine, and we'd like one month of support after launch.",
+    "maskMap": {}
+  },
+  "projectTypes": [{ "id": "website", "confidence": 0.95, "source": "ai" }],
+  "isProjectRequest": true,
+  "injectionDetected": false,
+  "highlights": [
+    { "span": { "start": 352, "end": 357 }, "kind": "loaded", "termId": "minimal" },
+    { "span": { "start": 362, "end": 366 }, "kind": "loaded", "termId": "calm" },
+    { "span": { "start": 368, "end": 385 }, "kind": "like_ref" },
+    { "span": { "start": 485, "end": 492 }, "kind": "money" },
+    { "span": { "start": 558, "end": 573 }, "kind": "date" }
+  ],
+  "points": [
+    {
+      "id": "ai-pages-page-38-129",
+      "statement": "We need a 5-page website: Home, About the doctors, Treatments, Patient reviews and Contact.",
+      "originalStatement": "The project is a 5-page website for Sharma Dental Clinic.",
+      "status": "confirmed",
+      "kind": "page",
+      "slotId": "pages",
+      "quotes": [
+        {
+          "text": "We need a 5-page website: Home, About the doctors, Treatments, Patient reviews and Contact.",
+          "span": { "start": 38, "end": 129 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "quote-as-statement",
+      "whoDecides": "both",
+      "impact": 5,
+      "flags": []
+    },
+    {
+      "id": "ai-features-feature-130-206",
+      "statement": "Patients should be able to book appointments via a form that emails the clinic.",
+      "status": "confirmed",
+      "kind": "feature",
+      "slotId": "features",
+      "quotes": [
+        {
+          "text": "Patients should be able to book an appointment through a form that emails us",
+          "span": { "start": 130, "end": 206 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 5,
+      "flags": []
+    },
+    {
+      "id": "ai-integrations-feature-208-243",
+      "statement": "The website requires a WhatsApp chat button.",
+      "status": "confirmed",
+      "kind": "feature",
+      "slotId": "integrations",
+      "quotes": [
+        {
+          "text": "and we want a WhatsApp chat button.",
+          "span": { "start": 208, "end": 243 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 4,
+      "flags": []
+    },
+    {
+      "id": "ai-content-exclusion-244-281",
+      "statement": "The client will provide all text and photos.",
+      "status": "confirmed",
+      "kind": "exclusion",
+      "slotId": "content",
+      "quotes": [
+        {
+          "text": "We'll provide all the text and photos",
+          "span": { "start": 244, "end": 281 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 4,
+      "flags": []
+    },
+    {
+      "id": "ai-branding-constraint-283-335",
+      "statement": "Logo and brand colours (blue and white) are ready.",
+      "status": "confirmed",
+      "kind": "constraint",
+      "slotId": "branding",
+      "quotes": [
+        {
+          "text": "and our logo and colours are ready (blue and white).",
+          "span": { "start": 283, "end": 335 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-visual_style-style-336-366",
+      "statement": "The design should be clean and calm.",
+      "status": "unclear",
+      "kind": "style",
+      "slotId": "visual_style",
+      "quotes": [
+        {
+          "text": "Keep the design clean and calm",
+          "span": { "start": 336, "end": 366 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "clean and calm",
+        "readers": 4,
+        "readings": [
+          { "text": "Minimalist layout using soothing blue and white color tones", "count": 4 },
+          { "text": "Lots of white space", "count": 0 },
+          { "text": "Few colours", "count": 0 },
+          { "text": "Fewer sections", "count": 0 }
+        ],
+        "clusters": 4,
+        "entropy": 0,
+        "normalizedEntropy": 0,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-reference_sites-reference-368-401",
+      "statement": "The design should be similar to Practo's clinic pages.",
+      "status": "unclear",
+      "kind": "reference",
+      "slotId": "reference_sites",
+      "quotes": [
+        {
+          "text": "similar to Practo's clinic pages.",
+          "span": { "start": 368, "end": 401 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "similar to Practo's clinic pages.",
+        "readers": 4,
+        "readings": [
+          { "text": "Modeled after Practo healthcare provider profile layouts", "count": 4 },
+          { "text": "The look and feel", "count": 0 },
+          { "text": "The features", "count": 0 },
+          { "text": "How it works, step by step", "count": 0 }
+        ],
+        "clusters": 4,
+        "entropy": 0,
+        "normalizedEntropy": 0,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "client",
+      "impact": 2,
+      "flags": []
+    },
+    {
+      "id": "ai-platform-platform-402-474",
+      "statement": "Build the site on WordPress.",
+      "status": "confirmed",
+      "kind": "platform",
+      "slotId": "platform",
+      "quotes": [
+        {
+          "text": "Please build it on WordPress so our staff can update timings themselves.",
+          "span": { "start": 402, "end": 474 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "freelancer",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-budget-budget-475-538",
+      "statement": "Budget is ₹30,000 including domain and one year hosting.",
+      "status": "confirmed",
+      "kind": "budget",
+      "slotId": "budget",
+      "quotes": [
+        {
+          "text": "Budget is ₹30,000 including the domain and one year of hosting.",
+          "span": { "start": 475, "end": 538 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 5,
+      "flags": []
+    },
+    {
+      "id": "ai-deadline-deadline-539-574",
+      "statement": "The site must be live by 20 January 2027.",
+      "status": "confirmed",
+      "kind": "deadline",
+      "slotId": "deadline",
+      "quotes": [
+        {
+          "text": "It must be live by 20 January 2027.",
+          "span": { "start": 539, "end": 574 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 5,
+      "flags": []
+    },
+    {
+      "id": "ai-sign_off-constraint-575-615",
+      "statement": "Dr. Mehta will approve the final design.",
+      "status": "confirmed",
+      "kind": "constraint",
+      "slotId": "sign_off",
+      "quotes": [
+        {
+          "text": "Dr. Mehta will approve the final design.",
+          "span": { "start": 575, "end": 615 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 4,
+      "flags": []
+    },
+    {
+      "id": "ai-revisions-inclusion-616-646",
+      "statement": "Includes two rounds of changes.",
+      "status": "confirmed",
+      "kind": "inclusion",
+      "slotId": "revisions",
+      "quotes": [
+        {
+          "text": "Two rounds of changes are fine",
+          "span": { "start": 616, "end": 646 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-maintenance-inclusion-648-696",
+      "statement": "Includes one month of support after launch.",
+      "status": "confirmed",
+      "kind": "inclusion",
+      "slotId": "maintenance",
+      "quotes": [
+        {
+          "text": "and we'd like one month of support after launch.",
+          "span": { "start": 648, "end": 696 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "r-deliverable-deliverable-38-62",
+      "statement": "A website",
+      "status": "confirmed",
+      "kind": "deliverable",
+      "slotId": "deliverable",
+      "quotes": [
+        { "text": "We need a 5-page website", "span": { "start": 38, "end": 62 }, "match": "exact" }
+      ],
+      "origin": "rules",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    }
+  ],
+  "missing": [
+    {
+      "id": "miss-goal",
+      "slotId": "goal",
+      "label": "Purpose",
+      "why": "What the project should achieve for the business.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-images",
+      "slotId": "images",
+      "label": "Photos and images",
+      "why": "Who provides photos and graphics.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-domain_hosting",
+      "slotId": "domain_hosting",
+      "label": "Domain and hosting",
+      "why": "The web address and where the site is hosted.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-audience",
+      "slotId": "audience",
+      "label": "Audience",
+      "why": "Who it's for: customers, users or followers.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-devices",
+      "slotId": "devices",
+      "label": "Devices",
+      "why": "Whether people mostly use phones, computers or both.",
+      "whoDecides": "both",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-languages",
+      "slotId": "languages",
+      "label": "Languages",
+      "why": "Which languages the content is in.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-seo_marketing",
+      "slotId": "seo_marketing",
+      "label": "Getting found online",
+      "why": "Google visibility, basic SEO and launch marketing.",
+      "whoDecides": "both",
+      "impact": 2,
+      "tier": "extra"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-unclear-visual_style",
+      "text": "When you say \"clean and calm\", what do you mean?",
+      "options": [
+        "Minimalist layout using soothing blue and white color tones",
+        "Lots of white space",
+        "Few colours",
+        "Fewer sections"
+      ],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "ai-visual_style-style-336-366" },
+      "slotId": "visual_style",
+      "impact": 3.6,
+      "rank": 1,
+      "visible": true
+    },
+    {
+      "id": "q-missing-goal",
+      "text": "What's the main thing this should do for your business?",
+      "options": [
+        "Get more enquiries",
+        "Sell online",
+        "Show my work or menu",
+        "Take bookings",
+        "Build awareness"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-goal" },
+      "slotId": "goal",
+      "impact": 3,
+      "rank": 2,
+      "visible": true
+    },
+    {
+      "id": "q-missing-images",
+      "text": "Do you have photos to use, or do they need to be arranged?",
+      "options": ["I have photos", "Use stock photos", "Need a photoshoot", "Not sure"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-images" },
+      "slotId": "images",
+      "impact": 3,
+      "rank": 3,
+      "visible": true
+    },
+    {
+      "id": "q-missing-domain_hosting",
+      "text": "Do you already have a domain name (web address) and hosting?",
+      "options": ["I have both", "I have a domain only", "I need both", "Not sure"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-domain_hosting" },
+      "slotId": "domain_hosting",
+      "impact": 3,
+      "rank": 4,
+      "visible": true
+    },
+    {
+      "id": "q-unclear-reference_sites",
+      "text": "When you say \"similar to Practo's clinic pages.\", what do you mean?",
+      "options": [
+        "Modeled after Practo healthcare provider profile layouts",
+        "The look and feel",
+        "The features",
+        "How it works, step by step"
+      ],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "ai-reference_sites-reference-368-401" },
+      "slotId": "reference_sites",
+      "impact": 2.4,
+      "rank": 5,
+      "visible": true
+    },
+    {
+      "id": "q-missing-audience",
+      "text": "Who are your main customers or users?",
+      "options": ["Local customers", "Young people and students", "Businesses", "Everyone"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-audience" },
+      "slotId": "audience",
+      "impact": 1,
+      "rank": 6,
+      "visible": true
+    },
+    {
+      "id": "q-missing-devices",
+      "text": "Will most people use it on their phones?",
+      "options": ["Mostly phones", "Mostly computers", "Both equally"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-devices" },
+      "slotId": "devices",
+      "impact": 1,
+      "rank": 7,
+      "visible": true
+    },
+    {
+      "id": "q-missing-languages",
+      "text": "Which languages should it be in?",
+      "options": ["English", "Hindi", "English and Hindi", "Another language"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-languages" },
+      "slotId": "languages",
+      "impact": 1,
+      "rank": 8,
+      "visible": false
+    },
+    {
+      "id": "q-missing-seo_marketing",
+      "text": "Do you want help getting found on Google?",
+      "options": ["Yes, basic SEO", "No", "Later"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-seo_marketing" },
+      "slotId": "seo_marketing",
+      "impact": 1,
+      "rank": 9,
+      "visible": false
+    }
+  ],
+  "aids": {
+    "loadedWords": [
+      {
+        "id": "lw-minimal-352",
+        "term": "clean",
+        "span": { "start": 352, "end": 357 },
+        "why": "Minimal can mean lots of white space, few colours, or fewer features.",
+        "ask": "Does minimal mean fewer colours and more space, or fewer sections and features?",
+        "slotId": "visual_style"
+      },
+      {
+        "id": "lw-calm-362",
+        "term": "calm",
+        "span": { "start": 362, "end": 366 },
+        "why": "Calm can mean soft colours, lots of empty space, slow gentle motion, or simply very little on each page.",
+        "ask": "What makes a website feel calm to you: soft colours, lots of space, or very little on each page? Any example you like?",
+        "slotId": "visual_style"
+      }
+    ],
+    "inclusions": [
+      {
+        "itemId": "content_writing",
+        "label": "Writing the text",
+        "state": "excluded",
+        "quote": {
+          "text": "We'll provide all the text",
+          "span": { "start": 244, "end": 270 },
+          "match": "exact"
+        }
+      },
+      {
+        "itemId": "photos",
+        "label": "Photos",
+        "state": "excluded",
+        "quote": {
+          "text": "We'll provide all the text and photos",
+          "span": { "start": 244, "end": 281 },
+          "match": "exact"
+        }
+      },
+      {
+        "itemId": "logo_design",
+        "label": "Logo design",
+        "state": "excluded",
+        "quote": {
+          "text": "our logo and colours are ready",
+          "span": { "start": 287, "end": 317 },
+          "match": "exact"
+        }
+      },
+      {
+        "itemId": "domain",
+        "label": "Domain name",
+        "state": "included",
+        "quote": {
+          "text": "including the domain",
+          "span": { "start": 493, "end": 513 },
+          "match": "exact"
+        }
+      },
+      {
+        "itemId": "hosting",
+        "label": "Hosting",
+        "state": "included",
+        "quote": {
+          "text": "including the domain and one year of hosting",
+          "span": { "start": 493, "end": 537 },
+          "match": "exact"
+        }
+      },
+      {
+        "itemId": "maintenance",
+        "label": "Maintenance after launch",
+        "state": "included",
+        "quote": {
+          "text": "support after launch",
+          "span": { "start": 675, "end": 695 },
+          "match": "exact"
+        }
+      },
+      { "itemId": "seo", "label": "SEO", "state": "not_mentioned" },
+      {
+        "itemId": "revisions",
+        "label": "Rounds of changes",
+        "state": "included",
+        "quote": {
+          "text": "Two rounds of changes",
+          "span": { "start": 616, "end": 637 },
+          "match": "exact"
+        }
+      },
+      {
+        "itemId": "training",
+        "label": "Training or handover",
+        "state": "included",
+        "quote": {
+          "text": "so our staff can update",
+          "span": { "start": 431, "end": 454 },
+          "match": "exact"
+        }
+      }
+    ],
+    "likeRefs": [
+      {
+        "id": "like-practo",
+        "reference": "Practo",
+        "quote": {
+          "text": "similar to Practo",
+          "span": { "start": 368, "end": 385 },
+          "match": "exact"
+        },
+        "aspects": [
+          "The look and feel",
+          "The features",
+          "How it works, step by step",
+          "The scale (number of users or items)",
+          "The business model"
+        ]
+      }
+    ],
+    "contradictions": [],
+    "risks": [],
+    "agreedPhrases": []
+  },
+  "materials": [
+    {
+      "id": "mat-content-0",
+      "label": "Text for each page (about, services, prices)",
+      "slotId": "content",
+      "state": "client_will_send"
+    },
+    {
+      "id": "mat-images-0",
+      "label": "Photos (products, shop, team)",
+      "slotId": "images",
+      "state": "needed"
+    },
+    {
+      "id": "mat-branding-0",
+      "label": "Logo files (PNG or SVG)",
+      "slotId": "branding",
+      "state": "needed"
+    },
+    { "id": "mat-branding-1", "label": "Brand colours", "slotId": "branding", "state": "needed" },
+    {
+      "id": "mat-domain_hosting-0",
+      "label": "Domain and hosting login details",
+      "slotId": "domain_hosting",
+      "state": "needed"
+    }
+  ],
+  "readiness": {
+    "score": 81,
+    "band": "ready",
+    "drivers": [
+      {
+        "label": "What's the main thing this should do for your business?",
+        "gain": 5,
+        "questionId": "q-missing-goal",
+        "slotId": "goal"
+      },
+      {
+        "label": "Do you have photos to use, or do they need to be arranged?",
+        "gain": 5,
+        "questionId": "q-missing-images",
+        "slotId": "images"
+      },
+      {
+        "label": "Do you already have a domain name (web address) and hosting?",
+        "gain": 5,
+        "questionId": "q-missing-domain_hosting",
+        "slotId": "domain_hosting"
+      }
+    ]
+  },
+  "sitemap": {
+    "id": "page-home",
+    "label": "Home",
+    "status": "confirmed",
+    "children": [
+      { "id": "page-about", "label": "About", "status": "confirmed", "children": [] },
+      { "id": "page-team", "label": "Team", "status": "confirmed", "children": [] },
+      { "id": "page-services", "label": "Services", "status": "confirmed", "children": [] },
+      { "id": "page-reviews", "label": "Reviews", "status": "confirmed", "children": [] },
+      { "id": "page-contact", "label": "Contact", "status": "confirmed", "children": [] },
+      { "id": "page-gallery", "label": "Gallery", "status": "suggested", "children": [] }
+    ]
+  },
+  "checklist": [
+    {
+      "id": "chk-ai-pages-page-38-129",
+      "label": "We need a 5-page website: Home, About the doctors, Treatments, Patient reviews and Contact.",
+      "status": "confirmed",
+      "done": false,
+      "refId": "ai-pages-page-38-129",
+      "origin": "ai"
+    },
+    {
+      "id": "chk-ai-features-feature-130-206",
+      "label": "Patients should be able to book appointments via a form that emails the clinic.",
+      "status": "confirmed",
+      "done": false,
+      "refId": "ai-features-feature-130-206",
+      "origin": "ai"
+    },
+    {
+      "id": "chk-ai-integrations-feature-208-243",
+      "label": "The website requires a WhatsApp chat button.",
+      "status": "confirmed",
+      "done": false,
+      "refId": "ai-integrations-feature-208-243",
+      "origin": "ai"
+    },
+    {
+      "id": "chk-r-deliverable-deliverable-38-62",
+      "label": "Website",
+      "status": "confirmed",
+      "done": false,
+      "refId": "r-deliverable-deliverable-38-62",
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-0",
+      "label": "Design preview for approval",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-1",
+      "label": "Mobile-friendly website",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-2",
+      "label": "Contact form or call button",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-3",
+      "label": "Launch on your domain",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-4",
+      "label": "Short handover guide",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    }
+  ],
+  "notices": [
+    {
+      "id": "notice-sample",
+      "kind": "sample",
+      "message": "This is a sample request, analysed ahead of time so it opens instantly."
+    },
+    {
+      "id": "ready",
+      "kind": "ready",
+      "message": "This one's in good shape. Just a few small things to confirm."
+    }
+  ],
+  "isSample": true,
+  "timings": {
+    "rules": 5,
+    "extract": 7960,
+    "droppedQuotes": 0,
+    "groundingFixes": 1,
+    "verify": 2,
+    "readers": 8624,
+    "readersAnswered": 4,
+    "derive": 2,
+    "total": 16593
+  }
+}

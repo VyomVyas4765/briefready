@@ -1,0 +1,516 @@
+{
+  "id": "sample-restaurant-instagram",
+  "createdAt": "2026-12-08T15:29:52.503Z",
+  "updatedAt": "2026-12-08T15:29:52.503Z",
+  "engineVersion": "0.2.0",
+  "engineMode": "full",
+  "mode": "freelancer",
+  "title": "Social media brief",
+  "input": {
+    "kind": "text",
+    "masked": "Can you handle our restaurant's Instagram? We want more followers and engagement. Posts daily, reels also. Starting next week. Photos we will send, but reels you'll have to shoot.",
+    "raw": "Can you handle our restaurant's Instagram? We want more followers and engagement. Posts daily, reels also. Starting next week. Photos we will send, but reels you'll have to shoot.",
+    "maskMap": {}
+  },
+  "projectTypes": [{ "id": "social_media", "confidence": 0.9, "source": "ai" }],
+  "isProjectRequest": true,
+  "injectionDetected": false,
+  "highlights": [
+    { "span": { "start": 51, "end": 65 }, "kind": "loaded", "termId": "growth" },
+    { "span": { "start": 116, "end": 125 }, "kind": "date" }
+  ],
+  "points": [
+    {
+      "id": "ai-deliverable-deliverable-0-42",
+      "statement": "Manage restaurant Instagram.",
+      "status": "confirmed",
+      "kind": "deliverable",
+      "slotId": "deliverable",
+      "quotes": [
+        {
+          "text": "Can you handle our restaurant's Instagram?",
+          "span": { "start": 0, "end": 42 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-goals_metrics-goal-43-81",
+      "statement": "Increase followers and engagement.",
+      "status": "unclear",
+      "kind": "goal",
+      "slotId": "goals_metrics",
+      "quotes": [
+        {
+          "text": "We want more followers and engagement.",
+          "span": { "start": 43, "end": 81 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "more followers and engagement",
+        "readers": 4,
+        "readings": [
+          { "text": "Increase followers and boost interaction on Instagram", "count": 4 },
+          { "text": "A follower target", "count": 0 },
+          { "text": "More orders or visits", "count": 0 },
+          { "text": "More enquiries", "count": 0 }
+        ],
+        "clusters": 4,
+        "entropy": 0,
+        "normalizedEntropy": 0,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "client",
+      "impact": 4,
+      "flags": []
+    },
+    {
+      "id": "ai-post_frequency-other-82-106",
+      "statement": "Post daily.",
+      "status": "confirmed",
+      "kind": "other",
+      "slotId": "post_frequency",
+      "quotes": [
+        {
+          "text": "Posts daily, reels also.",
+          "span": { "start": 82, "end": 106 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 5,
+      "flags": []
+    },
+    {
+      "id": "ai-content_types-content-82-106",
+      "statement": "Also create reels.",
+      "status": "confirmed",
+      "kind": "content",
+      "slotId": "content_types",
+      "quotes": [
+        {
+          "text": "Posts daily, reels also.",
+          "span": { "start": 82, "end": 106 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 4,
+      "flags": []
+    },
+    {
+      "id": "ai-content_creation-other-152-178",
+      "statement": "Freelancer will shoot reels.",
+      "status": "confirmed",
+      "kind": "other",
+      "slotId": "content_creation",
+      "quotes": [
+        {
+          "text": "reels you'll have to shoot",
+          "span": { "start": 152, "end": 178 },
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 4,
+      "flags": []
+    },
+    {
+      "id": "r-start_date-deadline-107-125",
+      "statement": "Start: next week",
+      "status": "confirmed",
+      "kind": "deadline",
+      "slotId": "start_date",
+      "quotes": [
+        { "text": "Starting next week", "span": { "start": 107, "end": 125 }, "match": "exact" }
+      ],
+      "origin": "rules",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 3,
+      "flags": []
+    }
+  ],
+  "missing": [
+    {
+      "id": "miss-budget",
+      "slotId": "budget",
+      "label": "Budget",
+      "why": "The budget range.",
+      "whoDecides": "client",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-social_platforms",
+      "slotId": "social_platforms",
+      "label": "Platforms",
+      "why": "Which social platforms to manage.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-contract_length",
+      "slotId": "contract_length",
+      "label": "Duration",
+      "why": "How long the work runs.",
+      "whoDecides": "both",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-approvals",
+      "slotId": "approvals",
+      "label": "Approval process",
+      "why": "Whether posts are approved before publishing.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-sign_off",
+      "slotId": "sign_off",
+      "label": "Approval",
+      "why": "Who approves the work and what counts as done.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-ad_budget",
+      "slotId": "ad_budget",
+      "label": "Ads budget",
+      "why": "A separate budget for paid ads.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-branding",
+      "slotId": "branding",
+      "label": "Logo and brand colours",
+      "why": "Whether a logo, colours and fonts already exist.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-visual_style",
+      "slotId": "visual_style",
+      "label": "Look and feel",
+      "why": "The style the client has in mind.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-community_mgmt",
+      "slotId": "community_mgmt",
+      "label": "Replies and messages",
+      "why": "Whether comments and DMs are answered too.",
+      "whoDecides": "both",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-audience",
+      "slotId": "audience",
+      "label": "Audience",
+      "why": "Who it's for: customers, users or followers.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-missing-budget",
+      "text": "What budget range do you have in mind?",
+      "options": [
+        "Under ₹10,000",
+        "₹10,000–25,000",
+        "₹25,000–50,000",
+        "Above ₹50,000",
+        "Not sure yet"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-budget" },
+      "slotId": "budget",
+      "impact": 5,
+      "rank": 1,
+      "visible": true
+    },
+    {
+      "id": "q-unclear-goals_metrics",
+      "text": "When you say \"more followers and engagement\", what do you mean?",
+      "options": [
+        "Increase followers and boost interaction on Instagram",
+        "A follower target",
+        "More orders or visits",
+        "More enquiries"
+      ],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "ai-goals_metrics-goal-43-81" },
+      "slotId": "goals_metrics",
+      "impact": 4.8,
+      "rank": 2,
+      "visible": true
+    },
+    {
+      "id": "q-missing-social_platforms",
+      "text": "Which platforms should be managed?",
+      "options": ["Instagram", "Facebook", "YouTube", "LinkedIn", "All of these"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-social_platforms" },
+      "slotId": "social_platforms",
+      "impact": 4,
+      "rank": 3,
+      "visible": true
+    },
+    {
+      "id": "q-missing-contract_length",
+      "text": "For how long do you want this handled?",
+      "options": ["1-month trial", "3 months", "6 months", "Ongoing"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-contract_length" },
+      "slotId": "contract_length",
+      "impact": 4,
+      "rank": 4,
+      "visible": true
+    },
+    {
+      "id": "q-missing-approvals",
+      "text": "Do you want to approve each post before it goes out?",
+      "options": ["Yes, every post", "Weekly batch approval", "No, go ahead"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-approvals" },
+      "slotId": "approvals",
+      "impact": 3,
+      "rank": 5,
+      "visible": true
+    },
+    {
+      "id": "q-missing-sign_off",
+      "text": "Who will approve the final work, and what would make it 'done' for you?",
+      "options": ["Just me", "Me and a partner", "A team"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-sign_off" },
+      "slotId": "sign_off",
+      "impact": 2,
+      "rank": 6,
+      "visible": true
+    },
+    {
+      "id": "q-missing-ad_budget",
+      "text": "Is there a separate budget for paid ads?",
+      "options": ["No ads", "Under ₹5,000 a month", "₹5,000–20,000 a month", "Let's discuss"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-ad_budget" },
+      "slotId": "ad_budget",
+      "impact": 1.5,
+      "rank": 7,
+      "visible": true
+    },
+    {
+      "id": "q-missing-branding",
+      "text": "Do you already have a logo and brand colours?",
+      "options": ["Yes, I'll share them", "No, I need them made", "Logo yes, colours not fixed"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-branding" },
+      "slotId": "branding",
+      "impact": 1.5,
+      "rank": 8,
+      "visible": false
+    },
+    {
+      "id": "q-missing-visual_style",
+      "text": "What should it feel like?",
+      "options": [
+        "Clean and minimal",
+        "Bold and colourful",
+        "Premium and elegant",
+        "Fun and playful"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-visual_style" },
+      "slotId": "visual_style",
+      "impact": 1.5,
+      "rank": 9,
+      "visible": false
+    },
+    {
+      "id": "q-missing-community_mgmt",
+      "text": "Should comments and messages be answered as well?",
+      "options": ["Yes", "No, I'll handle them"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-community_mgmt" },
+      "slotId": "community_mgmt",
+      "impact": 1,
+      "rank": 10,
+      "visible": false
+    },
+    {
+      "id": "q-missing-audience",
+      "text": "Who are your main customers or users?",
+      "options": ["Local customers", "Young people and students", "Businesses", "Everyone"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-audience" },
+      "slotId": "audience",
+      "impact": 1,
+      "rank": 11,
+      "visible": false
+    }
+  ],
+  "aids": {
+    "loadedWords": [
+      {
+        "id": "lw-growth-51",
+        "term": "more followers",
+        "span": { "start": 51, "end": 65 },
+        "why": "Growth targets and a time frame aren't given.",
+        "ask": "What would you count as success after 3 months?",
+        "slotId": "goals_metrics"
+      }
+    ],
+    "inclusions": [
+      {
+        "itemId": "photos",
+        "label": "Photos",
+        "state": "excluded",
+        "quote": {
+          "text": "Photos we will send",
+          "span": { "start": 127, "end": 146 },
+          "match": "exact"
+        }
+      },
+      {
+        "itemId": "content_creation",
+        "label": "Shooting photos and videos",
+        "state": "included",
+        "quote": {
+          "text": "reels you'll have to shoot",
+          "span": { "start": 152, "end": 178 },
+          "match": "exact"
+        }
+      },
+      { "itemId": "captions", "label": "Writing captions", "state": "not_mentioned" },
+      { "itemId": "ads_management", "label": "Running paid ads", "state": "not_mentioned" },
+      {
+        "itemId": "community_management",
+        "label": "Replying to comments and messages",
+        "state": "not_mentioned"
+      },
+      { "itemId": "reports", "label": "Performance reports", "state": "not_mentioned" }
+    ],
+    "likeRefs": [],
+    "contradictions": [],
+    "risks": [],
+    "agreedPhrases": [{ "phrase": "next week", "reading": "Begin work in the following week" }]
+  },
+  "materials": [
+    {
+      "id": "mat-content_creation-0",
+      "label": "Photos and videos to post",
+      "slotId": "content_creation",
+      "state": "needed"
+    }
+  ],
+  "readiness": {
+    "score": 54,
+    "band": "almost",
+    "drivers": [
+      {
+        "label": "What budget range do you have in mind?",
+        "gain": 13,
+        "questionId": "q-missing-budget",
+        "slotId": "budget"
+      },
+      {
+        "label": "Which platforms should be managed?",
+        "gain": 10,
+        "questionId": "q-missing-social_platforms",
+        "slotId": "social_platforms"
+      },
+      {
+        "label": "For how long do you want this handled?",
+        "gain": 10,
+        "questionId": "q-missing-contract_length",
+        "slotId": "contract_length"
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "id": "chk-ai-deliverable-deliverable-0-42",
+      "label": "Manage restaurant Instagram.",
+      "status": "confirmed",
+      "done": false,
+      "refId": "ai-deliverable-deliverable-0-42",
+      "origin": "ai"
+    },
+    {
+      "id": "chk-tbc-social_media-0",
+      "label": "Content calendar",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-social_media-1",
+      "label": "Posts and reels as agreed",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-social_media-2",
+      "label": "Captions and hashtags",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-social_media-3",
+      "label": "Monthly report",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    }
+  ],
+  "notices": [
+    {
+      "id": "notice-sample",
+      "kind": "sample",
+      "message": "This is a sample request, analysed ahead of time so it opens instantly."
+    }
+  ],
+  "isSample": true,
+  "timings": {
+    "rules": 11,
+    "extract": 2831,
+    "droppedQuotes": 0,
+    "groundingFixes": 0,
+    "verify": 1,
+    "readers": 1776,
+    "readersAnswered": 4,
+    "derive": 0,
+    "total": 4619
+  }
+}

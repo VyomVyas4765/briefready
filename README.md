@@ -21,13 +21,13 @@ to send the client. It shows the gaps and never fills them with guesses.
 
 ```
 briefready/
-├── frontend/      React + Vite web app
+├── frontend/      React + Vite web app (public/samples/: the sample requests, analysed ahead of time)
 ├── backend/       Express API: the AI stages, streaming, limits
 │   └── src/       engine/ (AI stages) · llm/ (Gemini, Groq) · routes/
 ├── shared/        The analysis engine and data model, used by both the browser and the API
 │   └── src/       input/ · rules/ · verify/ · gap/ · derive/ · brief/ · schemas/ · data/ · text/
 ├── data/          Decision maps, word lists, sample requests and edge cases that drive the engine
-└── scripts/       Command-line tools: analyze, eval, calibrate (and the latest eval results)
+└── scripts/       Command-line tools: analyze, eval, calibrate, precompute (and the latest eval results)
 ```
 
 The three code folders are npm workspaces, all in strict TypeScript. Inside `shared/src`, the folders follow
@@ -49,16 +49,33 @@ No API key is needed to run it: without keys every analysis uses quick mode (the
 `backend/.env` and add a Google Gemini key (primary) and, optionally, a Groq key (fallback). Keys live on
 the server only.
 
-| Command             | What it does                                           |
-| ------------------- | ------------------------------------------------------ |
-| `npm run dev`       | Runs the API and the web app together                  |
-| `npm run dev:web`   | Web app only                                           |
-| `npm run dev:api`   | API only                                               |
-| `npm run build`     | Production builds of the API and the web app           |
-| `npm run typecheck` | TypeScript checks in every workspace                   |
-| `npm run lint`      | ESLint (including accessibility rules for the web app) |
-| `npm test`          | Unit, integration and component tests (Vitest)         |
-| `npm run eval`      | Quality eval over every sample and edge case (real AI) |
+| Command              | What it does                                                                    |
+| -------------------- | ------------------------------------------------------------------------------- |
+| `npm run dev`        | Runs the API and the web app together                                           |
+| `npm run dev:web`    | Web app only                                                                    |
+| `npm run dev:api`    | API only                                                                        |
+| `npm run build`      | Production builds of the API and the web app                                    |
+| `npm run typecheck`  | TypeScript checks in every workspace                                            |
+| `npm run lint`       | ESLint (including accessibility rules for the web app)                          |
+| `npm test`           | Unit, integration and component tests (Vitest)                                  |
+| `npm run eval`       | Quality eval over every sample and edge case (real AI)                          |
+| `npm run precompute` | Re-analyses the samples with the full AI engine into `frontend/public/samples/` |
+
+### Use the app
+
+Open http://localhost:5173/app:
+
+1. **Paste** a client's request, or import a WhatsApp chat export (`.txt` or `.zip`) and pick which sender is
+   the client. Or open one of the samples, which load instantly because they were analysed ahead of time.
+2. **Review:** results stream in stage by stage. Tap a quote to find it in the original message. You can
+   edit, move or delete points, add an answer you already know (kept as your assumption), or mark a missing
+   decision as not needed. Every delete can be undone.
+3. **Brief:** edit the title, summary, checklist and questions, then copy the brief as plain text, for
+   WhatsApp or as Markdown, or download it as a `.md` file.
+
+Briefs are saved in the browser's own storage (IndexedDB) as you edit; nothing is stored on a server.
+Editing a confirmed point so it says more than the client did (a new amount, for example) turns it into an
+assumption instead of silently changing what the client "said".
 
 ### See the design system
 

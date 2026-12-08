@@ -1,7 +1,7 @@
 import { Menu } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Outlet } from 'react-router';
+import { Link, Outlet, ScrollRestoration } from 'react-router';
 import { Brand } from '../components/Brand';
 import { MAIN_CONTENT_ID, SkipLink } from '../components/SkipLink';
 import { Button } from '../components/ui/Button';
@@ -24,6 +24,7 @@ export function MarketingShell() {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div className="flex min-h-dvh flex-col">
+      <ScrollRestoration />
       <SkipLink />
       <NavBar
         label={t('nav.primary')}
