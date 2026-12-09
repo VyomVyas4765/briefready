@@ -53,7 +53,6 @@
     "impact": "Impact {{value}} of 5",
     "verified": "Verified",
     "inReplyTo": "In reply to: “{{text}}”",
-    "locateQuote": "Show “{{text}}” in the original request",
     "readersCount": "{{count}} of {{total}}",
     "moreActions": "More actions",
     "editStatement": "Edit: {{text}}",
@@ -104,7 +103,12 @@
     "saved": "Saved on this device",
     "saveFailed": "Couldn't save. Your changes are kept while this tab is open.",
     "sampleNotSaved": "Sample: changes aren't saved",
-    "copyPlain": "Copy as plain text"
+    "copyPlain": "Copy as plain text",
+    "exportPdf": "Export PDF",
+    "preparingPdf": "Preparing PDF…",
+    "pdfReady": "PDF downloaded",
+    "pdfFailed": "Couldn't make the PDF. Try again, or copy the brief instead.",
+    "locateHint": "(show in the original request)"
   },
   "readiness": {
     "not_ready": "Not ready to quote",
@@ -231,7 +235,11 @@
     "title": "Install BriefReady",
     "body": "Open it from your home screen, even offline.",
     "install": "Install",
-    "notNow": "Not now"
+    "notNow": "Not now",
+    "installApp": "Install app",
+    "iosTitle": "Add BriefReady to your Home Screen",
+    "iosStep1": "Tap the Share button in Safari’s toolbar.",
+    "iosStep2": "Choose “Add to Home Screen”, then Add."
   },
   "placeholder": {
     "inProgress": "Being written…",

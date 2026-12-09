@@ -1,10 +1,66 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
+import { routePreload } from './plugins/routePreload';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    routePreload(),
+    // Installable app (docs/01 F24): the app shell, fonts and the samples work offline, quick mode analyses
+    // offline, and the installed app accepts text shared from WhatsApp and other apps (Android).
+    VitePWA({
+      registerType: 'autoUpdate',
+      injectRegister: 'script-defer',
+      includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
+      manifest: {
+        name: 'BriefReady',
+        short_name: 'BriefReady',
+        description:
+          "Turn a vague client request into a brief you can quote on: what's confirmed, what's unclear, what's missing, and the questions to ask.",
+        id: '/app',
+        start_url: '/app',
+        scope: '/',
+        display: 'standalone',
+        background_color: '#ffffff',
+        theme_color: '#ffffff',
+        icons: [
+          { src: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/brand/icon-512.png', sizes: '512x512', type: 'image/png' },
+          {
+            src: '/brand/icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+        // Android: "Share → BriefReady" from WhatsApp opens Home with the text pre-filled.
+        share_target: {
+          action: '/share-target',
+          method: 'GET',
+          params: { title: 'title', text: 'text', url: 'url' },
+        },
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,woff2,svg,png,ico,json,webmanifest}'],
+        // The PDF renderer (~470 KB gzip) is cached the first time it's used, not on install.
+        globIgnores: ['**/og-image.*', '**/exportPdf-*.js'],
+        maximumFileSizeToCacheInBytes: 600 * 1024,
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/assets/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'assets', expiration: { maxEntries: 80 } },
+          },
+        ],
+      },
+    }),
+  ],
   // Shown in Settings → About.
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   server: {

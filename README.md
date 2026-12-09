@@ -80,7 +80,8 @@ Open http://localhost:5173/app:
    readers split or agreed) and the **review aids** (loaded words, included or not, who decides, "like X"
    references, risks and contradictions).
 3. **Brief:** edit the title, summary, checklist and questions, then copy the brief as plain text, for
-   WhatsApp or as Markdown, or download it as a `.md` file. The side rail has the **Reply check** (paste
+   WhatsApp or as Markdown, download it as a `.md` file, or **export a PDF** (A4, with your name from
+   Settings; made in the browser, nothing uploaded). The side rail has the **Reply check** (paste
    the reply you're about to send: it flags vague words, promises the brief doesn't back and which key
    questions you ask) and the **draft sitemap** for websites.
 
@@ -89,6 +90,11 @@ name for exports, default copy format and mode, privacy and data, "Delete all my
 read-only copy of a brief at `/s/<id>` that anyone with the link can open for 7 days, with contact details
 hidden by default and revocable at any time. In client mode ("Checking my own request") step 3 is **Improve
 my request**: answer the questions and copy the improved request, or check it again.
+
+**Install it** (Chrome, Edge, Android; iPhone via "Add to Home Screen"): the app, the samples and quick-mode
+analysis then work offline, and on Android you can share text from WhatsApp straight into BriefReady.
+**Keyboard:** Ctrl/⌘+Enter analyses, 1/2/3 switch piles, E edits the focused item, Ctrl/⌘+Shift+C copies the
+brief, ? lists them all.
 
 Briefs are saved in the browser's own storage (IndexedDB) as you edit; only share links are stored on a
 server (MongoDB Atlas, deleted after 7 days). Share links need `MONGODB_URI` in `backend/.env`; without it
@@ -158,11 +164,27 @@ on built-in rules instead, so a brief always comes out.
 
 Run with `npm run eval`; full results in `scripts/eval-results.json`.
 
+## Performance and accessibility
+
+Measured on 2026-12-09 on the production build, Lighthouse 12 with its default mobile profile (a mid-range
+phone on slow 4G), served with compression:
+
+| Page          | Performance | Accessibility | Best practices | SEO | LCP   | First paint | Blocking time |
+| ------------- | ----------- | ------------- | -------------- | --- | ----- | ----------- | ------------- |
+| `/` (landing) | 91          | 100           | 100            | 100 | 3.2 s | 2.2 s       | 10 ms         |
+| `/app` (Home) | 83          | 100           | 100            | 100 | 4.1 s | 2.5 s       | 70 ms         |
+
+- **JavaScript before the page loads** (gzip, measured in Chrome): `/app` 190 KB (budget 200 KB), landing
+  147 KB. The engine's schema library, the storage library, animation, toasts, dialogs, the share dialog
+  and the PDF renderer load when they're first needed.
+- **Accessibility:** axe-core finds no violations on any route, on desktop and at phone width.
+
 ## Tech stack
 
-- **Web:** React, Vite, TypeScript, Tailwind CSS, React Router, i18next, Radix UI primitives (accessible
-  dialogs, menus, tabs), Motion (animation), sonner (toasts), lucide (icons); fonts self-hosted: Newsreader,
-  Hanken Grotesk, Kalam and Noto Devanagari (SIL Open Font License)
+- **Web:** React, Vite, TypeScript, Tailwind CSS, React Router, i18next, Zustand, Dexie (IndexedDB), Radix UI
+  primitives (accessible dialogs, menus, tabs), Motion (animation), sonner (toasts), lucide (icons),
+  `@react-pdf/renderer` (PDF, loaded on first use), JSZip (chat exports), `vite-plugin-pwa` (install and
+  offline); fonts self-hosted: Newsreader, Hanken Grotesk, Kalam and Noto Devanagari (SIL Open Font License)
 - **API:** Node.js, Express, Zod, pino, helmet, express-rate-limit, lru-cache, p-limit
 - **AI:** Google Gemini API through `@google/genai` (`gemini-3.6-flash` for extraction,
   `gemini-3.5-flash-lite` for the readers, `gemini-embedding-001` for meaning), with Groq

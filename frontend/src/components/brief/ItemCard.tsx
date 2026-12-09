@@ -1,5 +1,6 @@
 import { MoreHorizontal, Pencil } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { m, useReducedMotion } from 'motion/react';
+import { MotionProvider } from '../MotionProvider';
 import type { ReactNode } from 'react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -32,7 +33,7 @@ interface ItemCardProps {
 }
 
 /** One point in a pile: badge, statement, the client's words, and its actions. */
-export function ItemCard({
+function ItemCardAnimated({
   status,
   clientMode,
   statement,
@@ -48,9 +49,11 @@ export function ItemCard({
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   return (
-    <motion.article
+    <m.article
       id={id}
       tabIndex={-1}
+      data-editable=""
+
       layout={!reduced}
       initial={reduced ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
@@ -83,7 +86,7 @@ export function ItemCard({
         </div>
       )}
       {footer}
-    </motion.article>
+    </m.article>
   );
 }
 
@@ -118,6 +121,7 @@ function EditableStatement({ text, onCommit }: { text: string; onCommit: (text: 
           setEditing(true);
         }}
         aria-label={t('brief.editStatement', { text })}
+        data-edit-trigger=""
         className="group -mx-2 flex items-start gap-2 rounded-sm px-2 py-0.5 text-left text-statement leading-snug font-medium hover:bg-surface"
       >
         <span className="flex-1">{text}</span>
@@ -151,5 +155,14 @@ function EditableStatement({ text, onCommit }: { text: string; onCommit: (text: 
       }}
       className="-mx-2 w-[calc(100%+16px)] resize-none rounded-sm bg-surface px-2 py-0.5 text-statement leading-snug font-medium shadow-focus focus:outline-none"
     />
+  );
+}
+
+/** ItemCard, wrapped in its own motion provider (see components/MotionProvider.tsx). */
+export function ItemCard(props: Parameters<typeof ItemCardAnimated>[0]) {
+  return (
+    <MotionProvider>
+      <ItemCardAnimated {...props} />
+    </MotionProvider>
   );
 }

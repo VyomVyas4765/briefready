@@ -72,6 +72,7 @@ export {
 // Brief, exports and tools
 export {
   composeBrief,
+  sectionHeading,
   composeSummary,
   composeImprovedRequest,
   formatBriefDate,

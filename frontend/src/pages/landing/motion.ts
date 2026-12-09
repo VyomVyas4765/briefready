@@ -286,11 +286,25 @@ export function startLanding(root: HTMLElement, reduced: boolean): () => void {
       },
     };
   }
-  try {
-    ribbons = createRibbons($<HTMLCanvasElement>('#ribbons'));
-  } catch (error) {
-    console.error(error);
-  }
+  // Compiling the shader is the heaviest work on the page: it waits until the browser is idle, so the
+  // headline and buttons appear first. Until then the panel is flat ink, as it is without WebGL2.
+  const startRibbons = () => {
+    if (stopped) return;
+    try {
+      ribbons = createRibbons($<HTMLCanvasElement>('#ribbons'));
+      ribbons?.replay();
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  const ribbonsIdle = window.requestIdleCallback
+    ? window.requestIdleCallback(startRibbons, { timeout: 1200 })
+    : window.setTimeout(startRibbons, 200);
+  cleanups.push(() =>
+    window.cancelIdleCallback
+      ? window.cancelIdleCallback(ribbonsIdle)
+      : window.clearTimeout(ribbonsIdle),
+  );
 
   // ── Section entrances ─────────────────────────────────────────────────────
   const revealer = new IntersectionObserver(
@@ -414,7 +428,6 @@ export function startLanding(root: HTMLElement, reduced: boolean): () => void {
   setStep(0);
   onScroll();
   runIntro();
-  ribbons?.replay();
 
   return () => {
     stopped = true;

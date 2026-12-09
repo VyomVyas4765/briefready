@@ -6,7 +6,7 @@ import type {
   Mode,
   ProjectTypeId,
 } from '@briefready/shared';
-import { AnalyzeEventSchema, ENGINE } from '@briefready/shared';
+import { ENGINE } from '@briefready/shared';
 import { apiUrl } from '../lib/api-url';
 
 /** Why quick mode is showing. `waking`: the server was asleep, so quick results came first (set by the store). */
@@ -87,6 +87,8 @@ export function analyzeStream(
 
   void (async () => {
     try {
+      // The schema library loads with the first analysis (in parallel with the request), not with the page.
+      const schemas = import('@briefready/shared/schemas');
       const response = await fetchImpl(apiUrl('/api/analyze'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
@@ -97,6 +99,7 @@ export function analyzeStream(
         fallback(response.status === 429 ? 'busy' : 'error');
         return;
       }
+      const { AnalyzeEventSchema } = await schemas;
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';

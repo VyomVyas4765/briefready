@@ -19,14 +19,22 @@ const BAND_STYLE: Record<Analysis['readiness']['band'], string> = {
 export function RecentBriefs() {
   const { t } = useTranslation();
   const [rows, setRows] = useState<BriefRow[]>([]);
+  // Waits until the browser is idle: opening the database loads the storage library, which the page
+  // doesn't need to appear.
   useEffect(() => {
     let alive = true;
-    recentBriefs(3).then(
-      (r) => alive && setRows(r),
-      () => undefined,
-    );
+    const load = () =>
+      recentBriefs(3).then(
+        (r) => alive && setRows(r),
+        () => undefined,
+      );
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(() => void load(), { timeout: 2000 })
+      : window.setTimeout(() => void load(), 300);
     return () => {
       alive = false;
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
     };
   }, []);
   if (!rows.length) return null;

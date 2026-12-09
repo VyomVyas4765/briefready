@@ -209,3 +209,22 @@ describe('API responses', () => {
     ).toBe(true);
   });
 });
+
+// The engine reads its data without validating it at load time (src/data/index.ts), so the data files are
+// checked here instead: a malformed decision map or lexicon fails the build, not a user's analysis.
+describe('engine data', () => {
+  it('the decision maps and lexicon match their schemas', async () => {
+    const { DecisionMapsSchema, LexiconSchema } = await import('../src/data/schemas');
+    const maps = (await import('../../data/decision-maps.json', { with: { type: 'json' } }))
+      .default;
+    const lexicon = (await import('../../data/lexicon.json', { with: { type: 'json' } })).default;
+    expect(DecisionMapsSchema.safeParse(maps).success).toBe(true);
+    expect(LexiconSchema.safeParse(lexicon).success).toBe(true);
+  });
+
+  it('the schemas entry point exposes the same schemas as the main one', async () => {
+    const schemas = await import('../src/schemas');
+    expect(schemas.AnalysisSchema).toBe(AnalysisSchema);
+    expect(schemas.AnalyzeEventSchema).toBe(AnalyzeEventSchema);
+  });
+});

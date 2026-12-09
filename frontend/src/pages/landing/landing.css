@@ -490,6 +490,11 @@
     opacity: 1;
     transform: none;
   }
+  /* The headline is the page's largest text: it rises in, but is never invisible, so it counts as painted
+     from the first frame (Largest Contentful Paint). */
+  &.js h1.rise {
+    opacity: 1;
+  }
   &.js [data-reveal] {
     opacity: 0;
     transform: translateY(28px);
@@ -2108,6 +2113,17 @@
 .landing {
   & section[id] {
     scroll-margin-top: 88px;
+  }
+  /* Sections below the hero aren't laid out or painted until they come near the screen, so the hero
+     appears sooner on slow phones. The sizes are estimates that keep the scrollbar steady. */
+  & .features,
+  & .field,
+  & .honest,
+  & .privacy,
+  & .faq,
+  & .final {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1000px;
   }
 
   /* Privacy: white, the three stops a message makes, with the masked one in ink blue. */

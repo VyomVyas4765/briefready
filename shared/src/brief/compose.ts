@@ -107,6 +107,11 @@ function lowerFirst(text: string): string {
   return /^(?:An?\s|\p{Lu}\p{Ll})/u.test(text) ? text[0]!.toLowerCase() + text.slice(1) : text;
 }
 
+/** A section's heading in the given mode, whether or not the section has content yet. */
+export function sectionHeading(mode: Mode, id: BriefSection['id']): string {
+  return HEADINGS[mode][id];
+}
+
 export function formatBriefDate(date: Date): string {
   return new Intl.DateTimeFormat('en-IN', {
     day: 'numeric',

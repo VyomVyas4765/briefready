@@ -68,14 +68,15 @@ export function QuoteChip({
     <button
       type="button"
       onClick={onLocate}
-      aria-label={t('brief.locateQuote', { text })}
       className={cx(
         box,
         'group relative transition-colors duration-150 hover:bg-surface-2',
         className,
       )}
     >
+      {/* The visible quote is the button's name (speech users say what they see); the action is added. */}
       {body}
+      <span className="sr-only"> {t('brief.locateHint')}</span>
       <Crosshair
         aria-hidden="true"
         className="absolute -top-1.5 -right-1.5 size-5 rounded-full bg-bg p-0.5 text-text-muted opacity-0 shadow-pop transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"

@@ -87,6 +87,13 @@
 }
 
 /* Keyframes used through animate-[name_...] in components. All are skipped with reduced motion (base layer). */
+/* Each app screen comes in with a quick fade and a 4px rise (docs/04 §8). */
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
 @keyframes fade-in {
   from {
     opacity: 0;

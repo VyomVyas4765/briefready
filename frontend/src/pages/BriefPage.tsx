@@ -1,8 +1,8 @@
-import type { Analysis, BriefDoc } from '@briefready/shared';
+import type { Analysis, BriefDoc, BriefSection } from '@briefready/shared';
 import {
   composeBrief,
   composeSummary,
-  formatBriefDate,
+  sectionHeading,
   toMarkdown,
   toPlainText,
   toWhatsApp,
@@ -13,6 +13,7 @@ import {
   ChevronDown,
   Copy,
   Download,
+  FileDown,
   Gauge,
   MoreHorizontal,
   Plus,
@@ -20,12 +21,11 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { ReplyCheck, SitemapCard } from '../components/brief/BriefTools';
 import { ReadinessGauge } from '../components/brief/ReadinessGauge';
-import { ShareDialog } from '../components/brief/ShareDialog';
 import { StatusBadge } from '../components/brief/StatusBadge';
 import { PageTitle } from '../components/PageTitle';
 import { PointCard } from '../components/review/PointCards';
@@ -86,6 +86,11 @@ function download(analysis: Analysis) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// The share dialog (and the schema library it validates replies with) loads when first opened.
+const ShareDialog = lazy(async () => ({
+  default: (await import('../components/brief/ShareDialog')).ShareDialog,
+}));
+
 /** Step 3 (docs/04 §5.4): the editable brief, with copy and export. */
 export function BriefPage() {
   const { t } = useTranslation();
@@ -94,7 +99,13 @@ export function BriefPage() {
   const saveState = useBriefStore((s) => s.saveState);
   const [notFound, setNotFound] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
-  const [shareOpen, setShareOpen] = useState(false);
+  const [shareOpen, setShareOpenState] = useState(false);
+  const [shareUsed, setShareUsed] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const setShareOpen = (open: boolean) => {
+    if (open) setShareUsed(true);
+    setShareOpenState(open);
+  };
   const profile = useSettings((s) => s.profile);
   const copyFormat = useSettings((s) => s.copyFormat);
 
@@ -160,8 +171,22 @@ export function BriefPage() {
   if (analysis.mode === 'client') return <ImproveRequest analysis={analysis} />;
 
   const u = unmasker(analysis);
-  const heading = (sectionId: string) =>
-    doc.sections.find((s) => s.id === sectionId)?.heading ?? '';
+  // Every section keeps its heading, even before it has content (an empty heading helps no one).
+  const heading = (sectionId: BriefSection['id']) => sectionHeading(analysis.mode, sectionId);
+  // The PDF renderer is large: it loads the first time Export PDF is used (docs/01 F20).
+  const exportAsPdf = async () => {
+    if (pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      const { exportPdf } = await import('../pdf/exportPdf');
+      const result = await exportPdf(analysis);
+      if (result === 'downloaded') toast(t('brief.pdfReady'));
+    } catch {
+      toast(t('brief.pdfFailed'));
+    } finally {
+      setPdfBusy(false);
+    }
+  };
   const copy = (format: Format) =>
     copyText(exportBrief(analysis, format), t('ui.copied'), t('ui.copyFailed'));
   const scrollToQuestion = (questionId: string) => {
@@ -181,6 +206,7 @@ export function BriefPage() {
     ...(['text', 'whatsapp', 'markdown'] as const)
       .filter((format) => format !== copyFormat)
       .map((format) => ({ label: formatLabel[format], onSelect: () => copy(format) })),
+    { label: t('brief.exportPdf'), icon: <FileDown />, onSelect: () => void exportAsPdf() },
     { label: t('brief.downloadMd'), icon: <Download />, onSelect: () => download(analysis) },
   ];
 
@@ -208,7 +234,7 @@ export function BriefPage() {
                 {t('brief.addName')}
               </Link>
             )}{' '}
-            · {formatBriefDate(new Date())}
+            · {doc.date}
           </p>
         </header>
 
@@ -375,6 +401,14 @@ export function BriefPage() {
             >
               {t('share.button')}
             </Button>
+            <Button
+              variant="secondary"
+              leading={<FileDown className="size-4" />}
+              disabled={pdfBusy}
+              onClick={() => void exportAsPdf()}
+            >
+              {pdfBusy ? t('brief.preparingPdf') : t('brief.exportPdf')}
+            </Button>
             <SaveIndicator state={saveState} sample={Boolean(analysis.isSample)} />
           </div>
           <ReplyCheck analysis={analysis} />
@@ -414,7 +448,11 @@ export function BriefPage() {
           {t('brief.tools')}
         </Button>
       </div>
-      <ShareDialog analysis={analysis} open={shareOpen} onOpenChange={setShareOpen} />
+      {shareUsed && (
+        <Suspense fallback={null}>
+          <ShareDialog analysis={analysis} open={shareOpen} onOpenChange={setShareOpen} />
+        </Suspense>
+      )}
       <Sheet open={toolsOpen} onOpenChange={setToolsOpen} title={t('brief.tools')}>
         <div className="grid gap-4 pb-4">
           <ReadinessGauge readiness={analysis.readiness} onDriver={scrollToQuestion} />

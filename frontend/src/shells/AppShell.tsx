@@ -1,6 +1,6 @@
 import { ChevronLeft, Files, LayoutGrid, Plus, Settings } from 'lucide-react';
-import { MotionConfig, motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   NavLink,
@@ -19,7 +19,6 @@ import { useSettings } from '../state/settings';
 import { MAIN_CONTENT_ID, SkipLink } from '../components/SkipLink';
 import { Button } from '../components/ui/Button';
 import { IconButton } from '../components/ui/IconButton';
-import { Toaster } from '../components/ui/Toaster';
 import { cx } from '../lib/cx';
 import { NavBar, navLinkClass } from './NavBar';
 
@@ -51,76 +50,78 @@ export function AppShell() {
   const { t } = useTranslation();
   const { step, actionBar } = useRouteHandle();
   const location = useLocation();
-  const reduced = useReducedMotion();
   const hrefs = useStepHrefs();
   // Settings → Motion: "Reduced" turns animations down even when the system setting doesn't.
   const motionPref = useSettings((s) => s.motion);
   // Client mode names the steps Paste → Check → Improve.
+  const [shortcuts, setShortcuts] = useState(false);
+  useAppShortcuts(setShortcuts);
   const clientMode = useBriefStore((s) => (s.analysis?.mode ?? s.run.request?.mode) === 'client');
 
   return (
-    // "user": every Motion animation in the app follows the device's reduced-motion setting.
-    <MotionConfig reducedMotion={motionPref === 'reduced' ? 'always' : 'user'}>
-      <div className="flex min-h-dvh flex-col bg-bg">
-        <ScrollRestoration />
-        <SkipLink />
-        <NavBar
-          label={t('nav.primary')}
-          left={<Brand to="/" />}
-          center={
-            step ? (
-              <StepIndicator current={step} hrefs={hrefs} clientMode={clientMode} />
-            ) : undefined
-          }
-          right={
-            <>
-              <div className="hidden items-center gap-0.5 md:flex">
-                <NavLink to="/app/briefs" className={navLinkClass}>
-                  {t('nav.myBriefs')}
+    <div className="flex min-h-dvh flex-col bg-bg">
+      <ScrollRestoration />
+      <SkipLink />
+      <NavBar
+        label={t('nav.primary')}
+        left={<Brand to="/" />}
+        center={
+          step ? <StepIndicator current={step} hrefs={hrefs} clientMode={clientMode} /> : undefined
+        }
+        right={
+          <>
+            <div className="hidden items-center gap-0.5 md:flex">
+              <NavLink to="/app/briefs" className={navLinkClass}>
+                {t('nav.myBriefs')}
+              </NavLink>
+              <NavLink to="/app/examples" className={navLinkClass}>
+                {t('nav.examples')}
+              </NavLink>
+              <NavLink to="/app/settings" className={navLinkClass}>
+                {t('nav.settings')}
+              </NavLink>
+            </div>
+            {/* Desktop only: on phones "New" is the first tab. A wrapper, because the key's own display wins. */}
+            <div className="ml-1 hidden md:block">
+              <Button asChild size="sm" className="min-h-10">
+                <NavLink to="/app" end>
+                  <Plus aria-hidden="true" className="size-4" />
+                  {t('nav.newBrief')}
                 </NavLink>
-                <NavLink to="/app/examples" className={navLinkClass}>
-                  {t('nav.examples')}
-                </NavLink>
-                <NavLink to="/app/settings" className={navLinkClass}>
-                  {t('nav.settings')}
-                </NavLink>
-              </div>
-              {/* Desktop only: on phones "New" is the first tab. A wrapper, because the key's own display wins. */}
-              <div className="ml-1 hidden md:block">
-                <Button asChild size="sm" className="min-h-10">
-                  <NavLink to="/app" end>
-                    <Plus aria-hidden="true" className="size-4" />
-                    {t('nav.newBrief')}
-                  </NavLink>
-                </Button>
-              </div>
-            </>
-          }
-        />
-        {step && <PhoneFlowBar step={step} hrefs={hrefs} clientMode={clientMode} />}
+              </Button>
+            </div>
+          </>
+        }
+      />
+      {step && <PhoneFlowBar step={step} hrefs={hrefs} clientMode={clientMode} />}
 
-        <main
-          id={MAIN_CONTENT_ID}
-          tabIndex={-1}
+      <main
+        id={MAIN_CONTENT_ID}
+        tabIndex={-1}
+        className={cx(
+          'mx-auto w-full max-w-content flex-1 px-(--margin) pt-6 focus-visible:outline-none md:pt-10',
+          actionBar ? 'pb-28 md:pb-16' : 'pb-32 md:pb-16',
+        )}
+      >
+        {/* A quick fade and 4px rise on each screen (docs/04 §8), in CSS; none with reduced motion. */}
+        <div
+          key={location.pathname}
           className={cx(
-            'mx-auto w-full max-w-content flex-1 px-(--margin) pt-6 focus-visible:outline-none md:pt-10',
-            actionBar ? 'pb-28 md:pb-16' : 'pb-32 md:pb-16',
+            motionPref !== 'reduced' && 'motion-safe:animate-[route-in_150ms_ease-out]',
           )}
         >
-          <motion.div
-            key={location.pathname}
-            initial={reduced ? false : { opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.15, ease: 'easeOut' }}
-          >
-            <Outlet />
-          </motion.div>
-        </main>
+          <Outlet />
+        </div>
+      </main>
 
-        {!actionBar && <PhoneTabBar />}
-        <Toaster />
-      </div>
-    </MotionConfig>
+      {!actionBar && <PhoneTabBar />}
+      <IdleToaster />
+      {shortcuts && (
+        <Suspense fallback={null}>
+          <ShortcutsDialog open={shortcuts} onOpenChange={setShortcuts} />
+        </Suspense>
+      )}
+    </div>
   );
 }
 
@@ -189,4 +190,56 @@ function TabIcon({ children }: { children: ReactNode }) {
       {children}
     </span>
   );
+}
+
+// Toasts appear after something happens, never on first paint: their library loads once the browser is idle.
+const Toaster = lazy(async () => ({ default: (await import('../components/ui/Toaster')).Toaster }));
+function IdleToaster() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const id = window.requestIdleCallback
+      ? window.requestIdleCallback(() => setReady(true), { timeout: 2000 })
+      : window.setTimeout(() => setReady(true), 300);
+    return () =>
+      window.cancelIdleCallback ? window.cancelIdleCallback(id) : window.clearTimeout(id);
+  }, []);
+  return ready ? (
+    <Suspense fallback={null}>
+      <Toaster />
+    </Suspense>
+  ) : null;
+}
+
+const ShortcutsDialog = lazy(async () => ({
+  default: (await import('../components/app/Extras')).KeyboardShortcutsDialog,
+}));
+
+/**
+ * App-wide keys (docs/04 §6): "?" lists the shortcuts; "E" edits the focused item (its card, or anything
+ * inside it). Ignored while typing or in a dialog. Screens add their own (Ctrl+Enter on Home, 1/2/3 on
+ * Review, Ctrl+Shift+C on Brief).
+ */
+function useAppShortcuts(setHelpOpen: (open: boolean) => void) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]'))
+        return;
+      if (event.key === '?') {
+        event.preventDefault();
+        setHelpOpen(true);
+      } else if (event.key === 'e' || event.key === 'E') {
+        const trigger = target
+          ?.closest<HTMLElement>('[data-editable]')
+          ?.querySelector<HTMLElement>('[data-edit-trigger]');
+        if (trigger) {
+          event.preventDefault();
+          trigger.click();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [setHelpOpen]);
 }

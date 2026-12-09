@@ -1,5 +1,4 @@
 import type { Analysis } from '@briefready/shared';
-import { AnalysisSchema } from '@briefready/shared';
 import type { Dexie, EntityTable } from 'dexie';
 
 /** One saved brief. The analysis is the whole document; the other columns are for listing and sorting. */
@@ -91,6 +90,7 @@ export async function getBrief(id: string): Promise<Analysis | null> {
   const store = await open();
   const row = store ? await store.briefs.get(id) : memory.get(id);
   if (!row) return null;
+  const { AnalysisSchema } = await import('@briefready/shared/schemas');
   const parsed = AnalysisSchema.safeParse(row.analysis);
   return parsed.success ? parsed.data : null;
 }

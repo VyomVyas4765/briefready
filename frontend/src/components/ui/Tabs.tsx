@@ -1,4 +1,5 @@
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
+import { MotionProvider } from '../MotionProvider';
 import { Tabs as RadixTabs } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { useId } from 'react';
@@ -23,7 +24,7 @@ interface TabsProps<V extends string> {
 }
 
 /** Pill tabs (Raycast's category tabs): arrow keys move between them, panels follow. */
-export function Tabs<V extends string>({
+function TabsAnimated<V extends string>({
   label,
   value,
   onChange,
@@ -58,7 +59,7 @@ export function Tabs<V extends string>({
               )}
             >
               {selected && (
-                <motion.span
+                <m.span
                   layoutId={layoutId}
                   aria-hidden="true"
                   className="absolute inset-0 rounded-full bg-bg shadow-pop"
@@ -67,7 +68,7 @@ export function Tabs<V extends string>({
               )}
               <span className="relative">{tab.label}</span>
               {tab.count !== undefined && (
-                <span className="relative text-text-subtle tabular-nums">{tab.count}</span>
+                <span className="relative text-text-muted tabular-nums">{tab.count}</span>
               )}
             </RadixTabs.Trigger>
           );
@@ -92,5 +93,14 @@ export function TabPanel({
     <RadixTabs.Content value={value} className={cx('focus-visible:outline-none', className)}>
       {children}
     </RadixTabs.Content>
+  );
+}
+
+/** Tabs, wrapped in its own motion provider (see components/MotionProvider.tsx). */
+export function Tabs<V extends string>(props: TabsProps<V>) {
+  return (
+    <MotionProvider>
+      <TabsAnimated<V> {...props} />
+    </MotionProvider>
   );
 }

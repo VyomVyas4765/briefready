@@ -1,4 +1,5 @@
-import type { Mode, ParsedChat, ProjectTypeId } from '@briefready/shared';
+import type { Mode, ProjectTypeId } from '@briefready/shared';
+import type { ChatState } from '../components/brief/ChatClientSheet';
 import {
   ChatParseError,
   decisionMaps,
@@ -7,21 +8,20 @@ import {
 } from '@briefready/shared';
 import { ArrowRight, MessagesSquare, X } from 'lucide-react';
 import type { KeyboardEvent } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
-import { SenderPicker } from '../components/brief/SenderPicker';
 import { HighlightTextArea } from '../components/brief/HighlightTextArea';
 import { RecentBriefs } from '../components/brief/RecentBriefs';
 import { PageTitle } from '../components/PageTitle';
 import { Button } from '../components/ui/Button';
 import { Chip } from '../components/ui/Chip';
-import { ResponsiveSheet } from '../components/ui/ResponsiveSheet';
 import { FileDrop, openFilePicker } from '../components/ui/FileDrop';
 import { Kbd, modKey } from '../components/ui/Kbd';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { Select } from '../components/ui/Select';
 import { AiStatus } from '../components/AiStatus';
+import { InstallOffer } from '../components/app/InstallOffer';
 import { Spinner } from '../components/ui/Spinner';
 import { Banner } from '../components/ui/States';
 import { readChatFile } from '../lib/chatImport';
@@ -31,11 +31,9 @@ import { loadSampleIndex, sampleAnalysisId } from '../lib/samples';
 import { useBriefStore } from '../state/briefStore';
 import { useSettings } from '../state/settings';
 
-interface ChatState {
-  parsed: ParsedChat;
-  client: string;
-  fileName: string;
-}
+const ChatClientSheet = lazy(async () => ({
+  default: (await import('../components/brief/ChatClientSheet')).ChatClientSheet,
+}));
 
 /** Step 1 (docs/04 §5.2): paste a request or import a chat, pick the mode, analyse. */
 export function HomePage() {
@@ -50,6 +48,7 @@ export function HomePage() {
   const [type, setType] = useState<'auto' | ProjectTypeId>('auto');
   const [chat, setChat] = useState<ChatState | null>(null);
   const [picking, setPicking] = useState<ChatState | null>(null);
+  const [sheetUsed, setSheetUsed] = useState(false);
   const [reading, setReading] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
   const [samples, setSamples] = useState<SampleInfo[]>([]);
@@ -79,6 +78,7 @@ export function HomePage() {
     setReading(true);
     try {
       const parsed = await readChatFile(file);
+      setSheetUsed(true);
       setPicking({
         parsed,
         client: parsed.suggestedClient ?? parsed.senders[0]?.name ?? '',
@@ -206,6 +206,8 @@ export function HomePage() {
         </div>
       )}
 
+      <InstallOffer />
+
       <RecentBriefs />
 
       {/* Phone: Analyse rides above the tab bar once there's something to analyse. */}
@@ -217,35 +219,16 @@ export function HomePage() {
         </div>
       )}
 
-      <ResponsiveSheet
-        open={Boolean(picking)}
-        onOpenChange={(open) => !open && setPicking(null)}
-        title={t('chat.whoIsClient')}
-        description={t('home.whoHint')}
-        footer={
-          <Button
-            className="w-full sm:w-auto"
-            onClick={() => {
-              if (picking) setChat(picking);
-              setPicking(null);
-            }}
-          >
-            {t('home.useClient')}
-          </Button>
-        }
-      >
-        {picking && (
-          <SenderPicker
-            value={picking.client}
-            onChange={(client) => setPicking({ ...picking, client })}
-            senders={picking.parsed.senders.map((s) => ({
-              name: s.name,
-              messages: s.messageCount,
-              preview: s.preview,
-            }))}
+      {/* Loads with the first chat import: the dialog library isn't part of Home's first download. */}
+      {sheetUsed && (
+        <Suspense fallback={null}>
+          <ChatClientSheet
+            picking={picking}
+            onPick={setPicking}
+            onUse={(chosen) => setChat(chosen)}
           />
-        )}
-      </ResponsiveSheet>
+        </Suspense>
+      )}
     </section>
   );
 }

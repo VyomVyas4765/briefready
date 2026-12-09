@@ -4,15 +4,8 @@ import type { AppRouteHandle } from './shells/AppShell';
 
 /**
  * Every route in the product. Shells and pages load on demand (one chunk each), so the landing page doesn't
- * carry the app's libraries and the app doesn't carry the landing page. Screens not built yet render
- * placeholders.
+ * carry the app's libraries and the app doesn't carry the landing page.
  */
-const placeholder =
-  (pageKey: string): RouteObject['lazy'] =>
-  async () => {
-    const { PlaceholderPage } = await import('./pages/PlaceholderPage');
-    return { Component: () => <PlaceholderPage pageKey={pageKey as never} /> };
-  };
 
 // Shown for the instant it takes to fetch a page's code on the first visit: the page background, nothing else.
 const Blank = () => <div className="min-h-dvh bg-bg" />;
@@ -104,7 +97,9 @@ const routes: RouteObject[] = [
     // PWA share target: will read ?text&title&url and open Home pre-filled.
     path: '/share-target',
     HydrateFallback: Blank,
-    lazy: placeholder('shareTarget'),
+    lazy: async () => ({
+      Component: (await import('./pages/ShareTargetPage')).ShareTargetPage,
+    }),
   },
 ];
 

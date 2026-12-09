@@ -1,5 +1,6 @@
 export {
   composeBrief,
+  sectionHeading,
   composeSummary,
   formatBriefDate,
   type ComposeOptions,

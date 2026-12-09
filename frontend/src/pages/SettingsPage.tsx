@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { KeyboardShortcutsDialog } from '../components/app/Extras';
+import { InstallButton } from '../components/app/InstallOffer';
 import { PageTitle } from '../components/PageTitle';
 import { Button } from '../components/ui/Button';
 import { Dialog } from '../components/ui/Dialog';
@@ -308,7 +309,8 @@ function AboutTab() {
           </Link>
         </li>
       </ul>
-      <div>
+      <div className="flex flex-wrap gap-2">
+        <InstallButton />
         <Button
           variant="secondary"
           leading={<Keyboard className="size-4" />}

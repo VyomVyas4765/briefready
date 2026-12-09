@@ -5,7 +5,8 @@
   "type": "module",
   "description": "BriefReady's shared types, schemas and analysis engine. Runs in the browser and in Node.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./schemas": "./src/schemas/index.ts"
   },
   "types": "./src/index.ts",
   "sideEffects": false,

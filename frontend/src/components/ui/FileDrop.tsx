@@ -56,6 +56,7 @@ export function FileDrop({ accept, onFile, label, hint, children, className }: F
         id={inputId}
         type="file"
         accept={accept}
+        aria-label={typeof label === 'string' ? label : undefined}
         className="peer sr-only"
         onChange={(e) => {
           take(e.currentTarget.files);

@@ -1,4 +1,5 @@
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import { animate, m, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import { MotionProvider } from '../MotionProvider';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '../../lib/cx';
@@ -9,7 +10,7 @@ import { cx } from '../../lib/cx';
  * calls `onFinished` 600ms later. It never delays results: a new label simply starts writing over the old one.
  * Reduced motion: a still quill and the label.
  */
-export function QuillWriter({
+function QuillWriterAnimated({
   label,
   done = false,
   onFinished,
@@ -74,20 +75,20 @@ export function QuillWriter({
         {text}
       </span>
       <span aria-hidden="true" className="relative">
-        <motion.span
+        <m.span
           ref={textRef}
           style={{ clipPath: clip }}
           className="inline-block font-hand text-hand whitespace-nowrap"
         >
           {text}
-        </motion.span>
+        </m.span>
         {done && (
           <svg
             viewBox="0 0 200 12"
             preserveAspectRatio="none"
             className="absolute -bottom-1.5 left-0 h-3 w-full overflow-visible"
           >
-            <motion.path
+            <m.path
               d="M2 8 C 40 2, 90 12, 140 6 S 190 4, 198 7"
               fill="none"
               stroke="currentColor"
@@ -101,13 +102,9 @@ export function QuillWriter({
       </span>
       {/* Three layers, so each transform has one owner: Motion moves it along the line, CSS bobs it while
           idle, Motion tilts it while writing. */}
-      <motion.span
-        aria-hidden="true"
-        className="absolute bottom-1.5 left-0 block"
-        style={{ x: quillX }}
-      >
+      <m.span aria-hidden="true" className="absolute bottom-1.5 left-0 block" style={{ x: quillX }}>
         <span className={cx('block', !reduced && 'animate-[quill-bob_2.4s_ease-in-out_infinite]')}>
-          <motion.svg
+          <m.svg
             viewBox="0 0 34 34"
             className="block size-[34px]"
             style={{ rotate: quillTilt, originX: 0.15, originY: 0.95 }}
@@ -124,9 +121,18 @@ export function QuillWriter({
               strokeWidth={1.6}
               strokeLinecap="round"
             />
-          </motion.svg>
+          </m.svg>
         </span>
-      </motion.span>
+      </m.span>
     </div>
+  );
+}
+
+/** QuillWriter, wrapped in its own motion provider (see components/MotionProvider.tsx). */
+export function QuillWriter(props: Parameters<typeof QuillWriterAnimated>[0]) {
+  return (
+    <MotionProvider>
+      <QuillWriterAnimated {...props} />
+    </MotionProvider>
   );
 }

@@ -1,5 +1,4 @@
 import type { Analysis } from '@briefready/shared';
-import { AnalysisSchema } from '@briefready/shared';
 
 /** One entry of public/samples/index.json (written by `npm run precompute`). */
 export interface SampleInfo {
@@ -35,6 +34,7 @@ export async function loadSample(sampleId: string): Promise<Analysis | null> {
   try {
     const response = await fetch(`/samples/${encodeURIComponent(sampleId)}.json`);
     if (!response.ok) return null;
+    const { AnalysisSchema } = await import('@briefready/shared/schemas');
     const parsed = AnalysisSchema.safeParse(await response.json());
     return parsed.success ? parsed.data : null;
   } catch {

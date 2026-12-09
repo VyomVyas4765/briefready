@@ -1,4 +1,5 @@
-import { AnimatePresence, motion, useDragControls, useReducedMotion } from 'motion/react';
+import { AnimatePresence, m, useDragControls, useReducedMotion } from 'motion/react';
+import { MotionProvider } from '../MotionProvider';
 import { Dialog as RadixDialog } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,7 +20,7 @@ interface SheetProps {
  * The phone bottom sheet: slides up with a spring, has a drag handle, and closes when dragged down far or fast
  * enough. A Radix dialog underneath, so focus is trapped and Esc works.
  */
-export function Sheet({
+function SheetAnimated({
   open,
   onOpenChange,
   title,
@@ -37,7 +38,7 @@ export function Sheet({
         {open && (
           <RadixDialog.Portal forceMount>
             <RadixDialog.Overlay asChild forceMount>
-              <motion.div
+              <m.div
                 className="fixed inset-0 z-50 bg-ink/40"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -46,7 +47,7 @@ export function Sheet({
               />
             </RadixDialog.Overlay>
             <RadixDialog.Content asChild forceMount>
-              <motion.div
+              <m.div
                 className={cx(
                   'fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-xl bg-bg shadow-sheet focus-visible:outline-none',
                   height === 'tall' ? 'h-[90dvh]' : 'max-h-[90dvh]',
@@ -95,11 +96,20 @@ export function Sheet({
                 {footer && (
                   <div className="flex gap-2.5 px-5 pt-3 pb-safe shadow-divider-top">{footer}</div>
                 )}
-              </motion.div>
+              </m.div>
             </RadixDialog.Content>
           </RadixDialog.Portal>
         )}
       </AnimatePresence>
     </RadixDialog.Root>
+  );
+}
+
+/** Sheet, wrapped in its own motion provider (see components/MotionProvider.tsx). */
+export function Sheet(props: Parameters<typeof SheetAnimated>[0]) {
+  return (
+    <MotionProvider>
+      <SheetAnimated {...props} />
+    </MotionProvider>
   );
 }
