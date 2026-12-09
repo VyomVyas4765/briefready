@@ -183,6 +183,13 @@ describe('client version', () => {
     const scope = doc.sections.find((s) => s.id === 'scope')!.items!;
     expect(scope.find((i) => i.tag === 'Later')?.text).toBe('App');
     expect(scope.filter((i) => i.tag === 'Confirmed').map((i) => i.text)).not.toContain('App');
+    // A "maybe" filed under any kind still shows under Later, never disappears.
+    const other = withNotes();
+    other.points = other.points.map((p) =>
+      p.id === 'p-later' ? { ...p, kind: 'other' as const } : p,
+    );
+    const later = composeClientBrief(other).sections.find((s) => s.id === 'scope')!.items!;
+    expect(later.some((i) => i.tag === 'Later')).toBe(true);
   });
 
   it('speaks to the client, and never asks a sign-off question twice', () => {

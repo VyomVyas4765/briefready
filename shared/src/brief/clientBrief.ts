@@ -102,7 +102,8 @@ export function composeClientBrief(analysis: Analysis, options: ComposeOptions =
         ]
       : []),
     ...confirmed
-      .filter((p) => SCOPE_KINDS.has(p.kind) && hedged(p))
+      // Anything floated as a maybe, whatever its kind, so nothing the client said goes missing.
+      .filter((p) => hedged(p) && !SIGNOFF_SLOTS.has(p.slotId))
       .map((p) =>
         withQuote(
           { id: `later-${p.id}`, text: deliverableLabel(u(p.statement)), tag: 'Later' },

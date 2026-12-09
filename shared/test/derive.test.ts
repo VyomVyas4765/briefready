@@ -300,6 +300,16 @@ describe('common sense', () => {
     expect(budget('Budget around 25k.').statement).toBe('Budget: around 25,000');
   });
 
+  it('folds "thoda adjust ho sakta hai" into the confirmed budget instead of asking about it', () => {
+    const confirmed = { ...budget('Budget around 20-25k'), id: 'b1' };
+    const flex = { ...budget('thoda adjust ho sakta hai'), id: 'b2' };
+    const out = readBudgets([confirmed, flex]);
+    expect(out).toHaveLength(1);
+    expect(out[0]!.statement).toBe('Budget: 20,000–25,000 (some flexibility)');
+    // On its own (no confirmed amount beside it) it stays a question.
+    expect(readBudgets([flex])[0]!.status).toBe('unclear');
+  });
+
   it('leaves budgets without an amount, and the user’s own changes, alone', () => {
     expect(budget('budget zyada nahi hai').status).toBe('unclear');
     expect(budget('around 20-25k', true).status).toBe('unclear');

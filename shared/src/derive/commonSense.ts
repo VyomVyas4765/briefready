@@ -45,8 +45,26 @@ export function readBudgets(points: readonly Point[]): Point[] {
     !p.edited &&
     !p.flags.includes('contradiction') &&
     known.has(amountsOf(p).join('-'));
+  // "Thoda adjust ho sakta hai" / "maybe a bit more" on its own, beside a confirmed budget, is that budget's
+  // flexibility: it joins the budget ("(some flexibility)") instead of becoming a question of its own.
+  const flexOnly = (p: Point) =>
+    p.slotId === 'budget' &&
+    p.status === 'unclear' &&
+    !p.edited &&
+    !p.flags.includes('contradiction') &&
+    !amountsOf(p).length &&
+    FLEXIBLE.test(p.quotes[0]?.text ?? '');
+  const settled = points.find(
+    (p) => p.slotId === 'budget' && p.status === 'confirmed' && !p.edited,
+  );
+  const merge = settled !== undefined && points.some(flexOnly);
   return points
-    .filter((point) => !duplicate(point))
+    .filter((point) => !duplicate(point) && !(merge && flexOnly(point)))
+    .map((point) =>
+      merge && point === settled && !point.statement.includes('flexib')
+        ? { ...point, statement: `${point.statement.replace(/[.\s]+$/, '')} (some flexibility)` }
+        : point,
+    )
     .map((point) => {
       if (point.slotId !== 'budget' || point.status !== 'unclear' || point.edited) return point;
       if (point.flags.includes('contradiction')) return point;
