@@ -1,5 +1,5 @@
 import type { Readiness } from '@briefready/shared';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '../../lib/cx';
 
@@ -12,7 +12,8 @@ const BAND_STYLE: Record<Readiness['band'], { ring: string; badge: string }> = {
 
 /**
  * Readiness 0–100 as a ring that fills once (600ms), the band in words, and the answers that would raise it
- * most. `compact` is the header version: ring and band only.
+ * most. When the score changes (a client's answers applied), the number counts to the new score and a gain
+ * shows as "+12" for a moment. `compact` is the header version: ring and band only.
  */
 export function ReadinessGauge({
   readiness,
@@ -29,9 +30,37 @@ export function ReadinessGauge({
   const { t } = useTranslation();
   const score = readiness.score ?? 0;
   const [shown, setShown] = useState(0);
+  const [counted, setCounted] = useState(score);
+  const [gain, setGain] = useState(0);
+  const previous = useRef<number | null>(null);
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setShown(score));
-    return () => cancelAnimationFrame(frame);
+    const from = previous.current;
+    previous.current = score;
+    const ring = requestAnimationFrame(() => setShown(score));
+    if (from === null || from === score) {
+      const frame = requestAnimationFrame(() => setCounted(score));
+      return () => {
+        cancelAnimationFrame(ring);
+        cancelAnimationFrame(frame);
+      };
+    }
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const progress = still ? 1 : Math.min(1, (now - start) / 600);
+      setCounted(Math.round(from + (score - from) * (1 - (1 - progress) ** 3)));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    let frame = requestAnimationFrame((now) => {
+      if (score > from) setGain(score - from);
+      tick(now);
+    });
+    const clear = window.setTimeout(() => setGain(0), 2400);
+    return () => {
+      cancelAnimationFrame(ring);
+      cancelAnimationFrame(frame);
+      window.clearTimeout(clear);
+    };
   }, [score]);
   const style = BAND_STYLE[readiness.band];
   const bandLabel = t(`readiness.${readiness.band}`);
@@ -72,9 +101,17 @@ export function ReadinessGauge({
           </svg>
           <span className="absolute inset-0 grid place-items-center text-center">
             <span className={cx('font-display leading-none', compact ? 'text-lg' : 'text-2xl')}>
-              {readiness.score === null ? '–' : readiness.score}
+              {readiness.score === null ? '–' : counted}
             </span>
           </span>
+          {gain > 0 && (
+            <span
+              aria-hidden="true"
+              className="absolute -top-1 -right-3 animate-[fade-in_200ms_ease-out] rounded-full bg-confirmed-bg px-1.5 py-0.5 text-xs font-semibold text-confirmed tabular-nums"
+            >
+              +{gain}
+            </span>
+          )}
         </div>
         <div className="grid gap-1">
           <span

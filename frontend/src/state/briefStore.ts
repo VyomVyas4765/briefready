@@ -126,6 +126,14 @@ interface BriefStore {
   /** The client version's closing message (undefined brings back the suggested one). */
   setNextStep: (text: string | undefined) => void;
   setNotes: (notes: string) => void;
+
+  /**
+   * Applies a change worked out elsewhere, then re-derives and saves like any edit. The client's answers
+   * use it (lib/replies.ts), so their code loads with the brief pages rather than with Home.
+   */
+  transform: (change: (analysis: Analysis) => Analysis) => void;
+  /** Answers the user chose not to apply: they stop showing as new. */
+  skipReplies: (replyIds: readonly string[]) => void;
 }
 
 /**
@@ -567,6 +575,13 @@ export const useBriefStore = create<BriefStore>((set, get) => {
         return next;
       }),
     setNotes: (notes) => update((a) => ({ ...a, notes })),
+
+    transform: (change) => update(change),
+    skipReplies: (replyIds) =>
+      update((a) => ({
+        ...a,
+        skippedReplies: [...new Set([...(a.skippedReplies ?? []), ...replyIds])],
+      })),
   };
 });
 

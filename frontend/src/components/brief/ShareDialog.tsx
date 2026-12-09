@@ -1,5 +1,5 @@
 import type { Analysis } from '@briefready/shared';
-import { Copy, Link2, Share2 } from 'lucide-react';
+import { Copy, Link2, MessageCircle, Share2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ShareRow } from '../../db/db';
@@ -15,8 +15,9 @@ import { toast } from '../ui/Toaster';
 import { Switch } from '../ui/Toggles';
 
 /**
- * Share flow (docs/04 §5.4): "Create a link anyone can open for 7 days", with contact details hidden by
- * default. Once made: copy it, share it, or revoke it. The link (and its revoke token) is kept on this device.
+ * Share flow (docs/04 §5.4): "Create a link your client can open for 7 days", with contact details hidden by
+ * default. The client can answer the brief's questions on it. Once made: copy it, send it on WhatsApp, share
+ * it, or revoke it. The link (and its revoke token) is kept on this device.
  */
 export function ShareDialog({
   analysis,
@@ -103,6 +104,16 @@ export function ShareDialog({
               onClick={() => copyText(link.url, t('share.copied'), t('ui.copyFailed'))}
             >
               {t('share.copy')}
+            </Button>
+            <Button asChild variant="secondary">
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(t('share.whatsappText', { url: link.url }))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle aria-hidden="true" className="size-4" />
+                {t('share.whatsapp')}
+              </a>
             </Button>
             {canShare && (
               <Button

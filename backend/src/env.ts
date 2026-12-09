@@ -38,6 +38,8 @@ export const EnvSchema = z
     SHARE_TTL_DAYS: positiveInt(7),
     RATE_LIMIT_ANALYZE_PER_10MIN: positiveInt(20),
     RATE_LIMIT_SHARES_PER_HOUR: positiveInt(30),
+    /** Clients sending answers through a link (each send replaces the earlier answers). */
+    RATE_LIMIT_REPLIES_PER_HOUR: positiveInt(60),
     LLM_MAX_CONCURRENCY: positiveInt(8),
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])

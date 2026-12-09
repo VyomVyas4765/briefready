@@ -69,10 +69,14 @@ const DOCS: Record<'privacy' | 'terms' | 'about', Doc> = {
         heading: 'Share links',
         body: (
           <p>
-            Only if you create one. A share link stores the composed brief (contact details hidden
-            unless you switch that off) in our database (MongoDB Atlas) so anyone with the link can
-            read it. It is deleted automatically after 7 days, or straight away when you revoke it.
-            The original request and the list of hidden details are never included.
+            Only if you create one. A share link stores the client version of the brief (contact
+            details hidden unless you switch that off) in our database (MongoDB Atlas) so anyone
+            with the link can read it. The original request is included only when “Include the
+            original request in exports” is on (with the same hiding); the list of hidden details
+            never is. Your client can answer the brief's questions on the link: their answers are
+            stored with it (phone numbers and emails they type are hidden in their browser first)
+            until your device reads them. Everything is deleted automatically after 7 days, or
+            straight away when you revoke the link.
           </p>
         ),
       },
@@ -129,7 +133,10 @@ const DOCS: Record<'privacy' | 'terms' | 'about', Doc> = {
           <ul>
             <li>Only paste messages you're allowed to share with a tool like this.</li>
             <li>Don't try to overload, scrape or misuse the service; requests are rate-limited.</li>
-            <li>Anyone with a share link can read that brief until it expires or you revoke it.</li>
+            <li>
+              Anyone with a share link can read that brief, and answer its questions, until it
+              expires or you revoke it.
+            </li>
           </ul>
         ),
       },

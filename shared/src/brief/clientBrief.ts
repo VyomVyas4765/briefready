@@ -6,7 +6,7 @@
  */
 import { getSlot, lexicon } from '../data';
 import { unmask as unmaskText } from '../input/mask';
-import { deliverableLabel, isHedged } from '../text/wording';
+import { deliverableLabel, isHedged, toClient } from '../text/wording';
 import type { Analysis, BriefDoc, BriefItem, BriefSection, Point, Question } from '../types';
 import {
   composeBrief,
@@ -144,6 +144,7 @@ export function composeClientBrief(analysis: Analysis, options: ComposeOptions =
       question: u(question.text),
     };
     if (question.options.length) item.options = question.options.map((o) => toClient(u(o)));
+    if (question.allowOther) item.allowOther = true;
     const said = saidFor(question, analysis);
     if (said) item.detail = `You said “${u(said)}”`;
     const send = sendFor([question.slotId]);
@@ -206,35 +207,6 @@ export function composeClientBrief(analysis: Analysis, options: ComposeOptions =
     doc.preparedBy = [name, role, by].filter(Boolean).join(', ');
   }
   return doc;
-}
-
-const YOU_VERBS: Record<string, string> = {
-  has: 'have',
-  is: 'are',
-  was: 'were',
-  does: 'do',
-  wants: 'want',
-  needs: 'need',
-  prefers: 'prefer',
-  plans: 'plan',
-  expects: 'expect',
-  likes: 'like',
-  requires: 'require',
-  runs: 'run',
-  sells: 'sell',
-  owns: 'own',
-};
-
-/** Statements are written about "the client"; the client version speaks to them ("You will provide photos"). */
-export function toClient(text: string): string {
-  const out = text
-    .replace(/\bthe client's\b/gi, 'your')
-    .replace(
-      /\bthe client (\w+)/gi,
-      (_, verb: string) => `you ${YOU_VERBS[verb.toLowerCase()] ?? verb}`,
-    )
-    .replace(/\bthe client\b/gi, 'you');
-  return out.charAt(0).toUpperCase() + out.slice(1);
 }
 
 function withQuote(item: BriefItem, quote: string | undefined): BriefItem {

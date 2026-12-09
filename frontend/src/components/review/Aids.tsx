@@ -135,7 +135,9 @@ export function AidsPanel({
 }: AidProps & { open?: boolean }) {
   const { t } = useTranslation();
   const { loadedWords, inclusions, likeRefs, risks, contradictions } = analysis.aids;
-  const locate = (span: Span) => (onLocate ? () => onLocate(span) : undefined);
+  // A quote from the client's answer through a share link isn't in the original request: nothing to locate.
+  const locate = (quote: { span: Span; replyId?: string }) =>
+    onLocate && !quote.replyId ? () => onLocate(quote.span) : undefined;
 
   const decides = (['client', 'freelancer', 'both'] as const)
     .map((who) => ({
@@ -172,8 +174,8 @@ export function AidsPanel({
             {contradictions.map((c) => (
               <li key={c.id} className="grid gap-2 rounded-md bg-missing-bg/50 p-3.5">
                 <p className="text-sm font-medium">{u(c.note)}</p>
-                <QuoteChip text={u(c.a.text)} onLocate={locate(c.a.span)} className="bg-bg" />
-                <QuoteChip text={u(c.b.text)} onLocate={locate(c.b.span)} className="bg-bg" />
+                <QuoteChip text={u(c.a.text)} onLocate={locate(c.a)} className="bg-bg" />
+                <QuoteChip text={u(c.b.text)} onLocate={locate(c.b)} className="bg-bg" />
               </li>
             ))}
             {risks
@@ -195,7 +197,7 @@ export function AidsPanel({
                   {risk.quote && (
                     <QuoteChip
                       text={u(risk.quote.text)}
-                      onLocate={locate(risk.quote.span)}
+                      onLocate={locate(risk.quote)}
                       className="bg-bg"
                     />
                   )}
@@ -216,7 +218,7 @@ export function AidsPanel({
               <li key={hit.id} className="grid gap-1 rounded-md bg-surface p-3.5">
                 <button
                   type="button"
-                  onClick={locate(hit.span)}
+                  onClick={locate(hit)}
                   className="justify-self-start rounded-xs font-display text-quote underline decoration-unclear decoration-wavy decoration-[1.5px] underline-offset-[5px] hover:bg-surface-2"
                 >
                   {u(hit.term)}
@@ -252,7 +254,7 @@ export function AidsPanel({
                 {item.quote && (
                   <QuoteChip
                     text={u(item.quote.text)}
-                    onLocate={locate(item.quote.span)}
+                    onLocate={locate(item.quote)}
                     className="bg-bg"
                   />
                 )}
@@ -298,7 +300,7 @@ export function AidsPanel({
                 <p className="font-medium">{u(ref.reference)}</p>
                 <QuoteChip
                   text={u(ref.quote.text)}
-                  onLocate={locate(ref.quote.span)}
+                  onLocate={locate(ref.quote)}
                   className="bg-bg"
                 />
                 {ref.aspects.length > 0 && (

@@ -10,6 +10,11 @@ import { ArrowRight, Maximize2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
+import {
+  ClientAnswersList,
+  RepliesBanner,
+  ReviewAnswersDialog,
+} from '../components/brief/ClientReplies';
 import { ReadinessGauge } from '../components/brief/ReadinessGauge';
 import { PageTitle } from '../components/PageTitle';
 import { QuillWriter } from '../components/progress/QuillWriter';
@@ -29,6 +34,7 @@ import { Tabs, TabPanel } from '../components/ui/Tabs';
 import { toast } from '../components/ui/Toaster';
 import { cx } from '../lib/cx';
 import { marksFor, unmasker } from '../lib/display';
+import { clientAnswers, useLinkAnswers } from '../lib/replies';
 import { clientWords, selectedSpan } from '../lib/selection';
 import { useIsPhone } from '../lib/useOnline';
 import type { Run } from '../state/briefStore';
@@ -128,6 +134,10 @@ export function ReviewPage() {
   const [pulseQuestion, setPulseQuestion] = useState<string | null>(null);
   const [fullOpen, setFullOpen] = useState(false);
   const originalRef = useRef<HTMLDivElement>(null);
+  // The client's answers through this brief's share links.
+  const links = useLinkAnswers(id, Boolean(analysis));
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [pulseReply, setPulseReply] = useState<string | null>(null);
 
   const streaming = !analysis && run.state === 'streaming';
   const view = analysis ?? (streaming ? liveView(run, id) : null);
@@ -224,6 +234,7 @@ export function ReviewPage() {
   const u = unmasker(view);
   const marks = marksFor(view);
   const store = useBriefStore.getState();
+  const answers = clientAnswers(view, links);
 
   const rerun = (forceRequest = false) => {
     const request = run.request ?? { input: view.input, mode: view.mode };
@@ -238,6 +249,16 @@ export function ReviewPage() {
         ?.querySelector(`[data-span="${span.start}"]`)
         ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     window.setTimeout(() => setPulse(null), 1400);
+  };
+  /** A quote from the client's answer: show that answer under the original request. */
+  const locateReply = (replyId: string) => {
+    setPulseReply(replyId);
+    if (phone) setFullOpen(true);
+    else
+      originalRef.current
+        ?.querySelector(`[data-reply="${CSS.escape(replyId)}"]`)
+        ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    window.setTimeout(() => setPulseReply(null), 1400);
   };
   const focusPoint = (pointId: string) => {
     const point = view.points.find((p) => p.id === pointId);
@@ -409,6 +430,7 @@ export function ReviewPage() {
             analysis={view}
             u={u}
             onLocate={locate}
+            onLocateReply={locateReply}
             onQuestion={focusQuestion}
             onPickQuote={startPicking}
             pulse={pulsePoint === point.id}
@@ -488,6 +510,13 @@ export function ReviewPage() {
             {...(run.upgrade ? { onUpgrade: () => useBriefStore.getState().applyUpgrade() } : {})}
           />
         )}
+        {analysis && (
+          <RepliesBanner
+            analysis={analysis}
+            answers={answers}
+            onReview={() => setReviewOpen(true)}
+          />
+        )}
       </header>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
@@ -522,6 +551,7 @@ export function ReviewPage() {
               pulse={pulse}
               clamp={phone}
             />
+            {!phone && <ClientAnswersList analysis={view} u={u} pulse={pulseReply} />}
             <MarkLegend />
             {!phone && <MaskedNote input={view.input} />}
           </div>
@@ -614,10 +644,20 @@ export function ReviewPage() {
             <PickPrompt statement={u(picking.statement)} onCancel={() => setPicking(null)} />
           )}
           <OriginalRequest input={view.input} marks={marks} onPoint={focusPoint} pulse={pulse} />
+          <ClientAnswersList analysis={view} u={u} pulse={pulseReply} />
           <MarkLegend />
           <MaskedNote input={view.input} />
         </div>
       </Sheet>
+      {analysis && (
+        <ReviewAnswersDialog
+          analysis={analysis}
+          pending={answers.pending}
+          open={reviewOpen && answers.pending.length > 0}
+          onOpenChange={setReviewOpen}
+          u={u}
+        />
+      )}
     </div>
   );
 }

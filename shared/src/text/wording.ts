@@ -42,3 +42,32 @@ export function deliverableLabel(statement: string): string {
   const label = short.length >= 3 ? short : trimmed.replace(ARTICLE, '');
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
+
+const YOU_VERBS: Record<string, string> = {
+  has: 'have',
+  is: 'are',
+  was: 'were',
+  does: 'do',
+  wants: 'want',
+  needs: 'need',
+  prefers: 'prefer',
+  plans: 'plan',
+  expects: 'expect',
+  likes: 'like',
+  requires: 'require',
+  runs: 'run',
+  sells: 'sell',
+  owns: 'own',
+};
+
+/** Statements are written about "the client"; the client version speaks to them ("You will provide photos"). */
+export function toClient(text: string): string {
+  const out = text
+    .replace(/\bthe client's\b/gi, 'your')
+    .replace(
+      /\bthe client (\w+)/gi,
+      (_, verb: string) => `you ${YOU_VERBS[verb.toLowerCase()] ?? verb}`,
+    )
+    .replace(/\bthe client\b/gi, 'you');
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}

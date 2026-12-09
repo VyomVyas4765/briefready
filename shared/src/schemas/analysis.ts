@@ -18,7 +18,8 @@ export const ProjectTypeIdSchema = z.enum([
 export const ModeSchema = z.enum(['freelancer', 'client']);
 export const EngineModeSchema = z.enum(['full', 'rules']);
 export const PointStatusSchema = z.enum(['confirmed', 'unclear', 'assumption']);
-export const OriginSchema = z.enum(['ai', 'rules', 'user']);
+/** Who produced a point: the AI, the rules, the user, or the client's own answer through a share link. */
+export const OriginSchema = z.enum(['ai', 'rules', 'user', 'client']);
 export const WhoDecidesSchema = z.enum(['client', 'freelancer', 'both']);
 export const ImpactSchema = z.union([
   z.literal(1),
@@ -75,6 +76,20 @@ export const SourceMessageSchema = z.object({
 
 const count = z.number().int().nonnegative();
 
+/** A client's answer to one question, sent through a share link and applied to the brief. */
+export const ReplySchema = z.object({
+  id: z.string().min(1),
+  /** The question it answers (the id in the brief that was shared). */
+  questionId: z.string().min(1),
+  /** The question as the client saw it, so a "yes" can be read next to it. */
+  question: z.string(),
+  /** Masked answer text. */
+  text: z.string().min(1),
+  /** The option the client picked (its position in the question's options), if they picked one. */
+  choice: z.number().int().nonnegative().optional(),
+  at: z.iso.datetime(),
+});
+
 export const AnalysisInputSchema = z.object({
   kind: z.enum(['text', 'chat']),
   /** Exactly what the server saw. */
@@ -91,6 +106,8 @@ export const AnalysisInputSchema = z.object({
   mediaSkipped: z
     .object({ audio: count, image: count, video: count, document: count, other: count })
     .optional(),
+  /** Client answers applied to this brief (quotes with a `replyId` point into these). */
+  replies: z.array(ReplySchema).optional(),
 });
 
 // ── Points ───────────────────────────────────────────────────────────────────
@@ -102,6 +119,8 @@ export const QuoteSchema = z.object({
   messageId: z.string().optional(),
   /** Freelancer message that a client's "yes" refers to. */
   contextMessageId: z.string().optional(),
+  /** A client's answer (`input.replies`) this quote comes from: the span is then inside that answer's text. */
+  replyId: z.string().optional(),
   match: z.enum(['exact', 'normalized', 'fuzzy']),
 });
 
@@ -325,6 +344,28 @@ export const NoticeSchema = z.object({
   message: z.string(),
 });
 
+// ── Changes from client answers ──────────────────────────────────────────────
+
+/** What one applied answer changed, with everything needed to undo it. */
+export const ChangeSchema = z.object({
+  id: z.string().min(1),
+  at: z.iso.datetime(),
+  replyId: z.string().min(1),
+  questionId: z.string().min(1),
+  /** One line, e.g. 'Confirmed: Live before 30 September 2027 (Navratri)'. */
+  summary: z.string(),
+  /** The points as they were before (changed or removed ones). */
+  before: z.array(PointSchema),
+  /** Ids of points the answer added. */
+  added: z.array(z.string()),
+  /** Point order before the change, so Undo puts removed points back in place. */
+  order: z.array(z.string()).optional(),
+  /** The answered question, if it had to be taken out (edited or added by the user). */
+  questions: z.array(QuestionSchema).optional(),
+  /** Contradictions the answer settled. */
+  contradictions: z.array(ContradictionSchema).optional(),
+});
+
 // ── The analysis (which is also the brief document) ──────────────────────────
 
 export const ProjectTypeGuessSchema = z.object({
@@ -366,6 +407,10 @@ export const AnalysisSchema = z.object({
   removedQuestions: z.array(z.string()).optional(),
   /** Generated checklist items the user deleted. */
   removedChecklist: z.array(z.string()).optional(),
+  /** Client answers applied through share links, oldest first; each can be undone. */
+  changes: z.array(ChangeSchema).optional(),
+  /** Client answers the user chose not to apply. */
+  skippedReplies: z.array(z.string()).optional(),
   notices: z.array(NoticeSchema),
   isSample: z.boolean().optional(),
   /** Milliseconds per stage. */

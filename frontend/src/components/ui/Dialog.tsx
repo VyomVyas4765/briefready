@@ -49,7 +49,8 @@ export function Dialog({
           </div>
           {children}
           {footer && (
-            <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">
+            // Stays in reach when the content scrolls (a long list of answers to review).
+            <div className="sticky -bottom-6 -mx-6 -mb-6 flex flex-col-reverse gap-2.5 bg-bg px-6 pt-3 pb-6 sm:-bottom-7 sm:-mx-7 sm:-mb-7 sm:flex-row sm:justify-end sm:px-7 sm:pb-7 [&>*]:w-full sm:[&>*]:w-auto">
               {footer}
             </div>
           )}

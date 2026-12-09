@@ -30,6 +30,12 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { ReplyCheck, SitemapCard } from '../components/brief/BriefTools';
+import {
+  ChangesList,
+  ClientAnswersList,
+  RepliesBanner,
+  ReviewAnswersDialog,
+} from '../components/brief/ClientReplies';
 import { ReadinessGauge } from '../components/brief/ReadinessGauge';
 import { StatusBadge, StatusGlyph } from '../components/brief/StatusBadge';
 import { DocHeader, DocSection } from '../components/brief/BriefDocument';
@@ -53,6 +59,7 @@ import { toast } from '../components/ui/Toaster';
 import { Checkbox } from '../components/ui/Toggles';
 import { cx } from '../lib/cx';
 import { unmasker } from '../lib/display';
+import { clientAnswers, useLinkAnswers } from '../lib/replies';
 import { useBriefStore } from '../state/briefStore';
 import { composeProfile, useSettings } from '../state/settings';
 import { ImproveRequest } from './ImproveRequest';
@@ -127,6 +134,9 @@ export function BriefPage() {
   const profile = useSettings((s) => s.profile);
   const copyFormat = useSettings((s) => s.copyFormat);
   const includeOriginal = useSettings((s) => s.includeOriginal);
+  // Answers the client sent through this brief's share links (checked on open, on focus, every 30 s).
+  const links = useLinkAnswers(id);
+  const [reviewOpen, setReviewOpen] = useState(false);
   // The working brief (editable) or exactly what the client receives.
   const [view, setView] = useState<'edit' | 'client'>('edit');
   // ?tab= keeps the open tab, so a reload or Back returns to it.
@@ -216,6 +226,7 @@ export function BriefPage() {
   if (analysis.mode === 'client') return <ImproveRequest analysis={analysis} />;
 
   const u = unmasker(analysis);
+  const answers = clientAnswers(analysis, links);
   // Every section keeps its heading, even before it has content (an empty heading helps no one).
   const heading = (sectionId: BriefSection['id']) => sectionHeading(analysis.mode, sectionId);
   // The PDF renderer is large: it loads the first time Export PDF is used (docs/01 F20).
@@ -349,7 +360,9 @@ export function BriefPage() {
         <OriginalSection
           title={heading('original')}
           text={analysis.input.raw ?? analysis.input.masked}
-        />
+        >
+          <ClientAnswersList analysis={analysis} u={u} />
+        </OriginalSection>
       ),
     },
     {
@@ -544,6 +557,21 @@ export function BriefPage() {
           },
         ]
       : []),
+    ...(analysis.changes?.length
+      ? [
+          {
+            id: 'changes',
+            title: t('replies.changesTitle'),
+            count: analysis.changes.length,
+            group: 'more',
+            node: (
+              <Section title={t('replies.changesTitle')}>
+                <ChangesList analysis={analysis} u={u} />
+              </Section>
+            ),
+          },
+        ]
+      : []),
     {
       id: 'notes',
       title: heading('notes'),
@@ -613,6 +641,7 @@ export function BriefPage() {
       <PageTitle title={u(analysis.title)} />
       {/* One column that never grows past the screen (the outline's chip bar scrolls inside it). */}
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
+        <RepliesBanner analysis={analysis} answers={answers} onReview={() => setReviewOpen(true)} />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <SegmentedControl
             label={t('brief.viewLabel')}
@@ -737,6 +766,13 @@ export function BriefPage() {
           <ShareDialog analysis={analysis} open={shareOpen} onOpenChange={setShareOpen} />
         </Suspense>
       )}
+      <ReviewAnswersDialog
+        analysis={analysis}
+        pending={answers.pending}
+        open={reviewOpen && answers.pending.length > 0}
+        onOpenChange={setReviewOpen}
+        u={u}
+      />
       <Sheet open={toolsOpen} onOpenChange={setToolsOpen} title={t('brief.tools')}>
         <div className="grid gap-4 pb-4">
           <ReadinessGauge readiness={analysis.readiness} onDriver={scrollToQuestion} />
@@ -981,7 +1017,16 @@ function NotesField({ value, label }: { value: string; label: string }) {
   );
 }
 
-function OriginalSection({ title, text }: { title: string; text: string }) {
+function OriginalSection({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text: string;
+  /** The client's answers through a share link, under their request. */
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
@@ -1006,6 +1051,7 @@ function OriginalSection({ title, text }: { title: string; text: string }) {
       >
         {text}
       </blockquote>
+      {children}
     </section>
   );
 }

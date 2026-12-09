@@ -58,8 +58,12 @@ client.
   already know, mark decisions not needed
 - **Readiness score** with the answers that would raise it most, a **reply check** for your own message, and
   a **draft sitemap** for websites
-- **Export and share:** text, WhatsApp or Markdown copy, a client-ready PDF, and read-only share links that
-  expire in 7 days and can be revoked
+- **Export and share:** text, WhatsApp or Markdown copy, a client-ready PDF, and share links (sent straight to
+  WhatsApp if you like) that expire in 7 days and can be revoked
+- **Client reply loop:** the client answers the brief's questions on the link, by tapping an option or in their
+  own words; contact details they type are hidden in their browser. Back on your brief, a banner says how many
+  they answered, Review answers shows what each answer will change, and applying them updates only the points
+  each question was about, quoting the client's answer. Every change is listed under More with its own Undo
 - **Client mode:** clients check their own request and get an improved version with their answers added
 - **My briefs**, 12 instant **examples**, and **settings** (profile for exports, preferences, privacy, delete
   all data); everything is stored on the device
@@ -73,7 +77,7 @@ client.
 | ![The editable brief](docs/screens/06-brief-desktop.jpg)         | ![Reply check](docs/screens/08-reply-check-desktop.jpg)                               | ![The PDF](docs/screens/09-pdf-page.jpg)                    |
 | The editable brief with readiness and actions                    | Reply check on your own message                                                       | The client-ready PDF                                        |
 | ![WhatsApp chat import](docs/screens/10-chat-import-desktop.jpg) | ![Client mode](docs/screens/11-client-improve-desktop.jpg)                            | ![A shared brief](docs/screens/13-shared-brief-desktop.jpg) |
-| WhatsApp import: pick who the client is                          | Client mode: improve your own request                                                 | A read-only shared brief                                    |
+| WhatsApp import: pick who the client is                          | Client mode: improve your own request                                                 | A shared brief                                              |
 
 More, including every screen on a phone, in [`docs/screens/`](docs/screens/).
 
@@ -103,6 +107,7 @@ flowchart LR
   EXT --> VER --> GAP --> DER
   DER -- "streamed results (NDJSON)" --> UI
   UI -- "share snapshot" --> DB
+  DB -- "client's answers, read with the link's token" --> UI
 ```
 
 The three code folders are npm workspaces in strict TypeScript. The shared engine runs in both places: in the
@@ -156,21 +161,22 @@ on built-in rules instead, so a brief always comes out.
 - **Your original message never leaves your device.** Contact details are masked in the browser; only the
   masked text is sent for analysis. The server keeps results in memory for up to 24 hours and never writes
   them to disk.
-- **Briefs are stored in your browser** (IndexedDB). Only share links are stored on a server, and they are
-  deleted after 7 days or when revoked.
+- **Briefs are stored in your browser** (IndexedDB). Only share links, and the answers a client sends through
+  one, are stored on a server, and they are deleted after 7 days or when revoked. Only the device that made a
+  link can read its answers.
 - The AI providers process the masked text under their own terms; the
   [privacy policy](https://briefready-five-jade.vercel.app/privacy) says exactly what that means on the free
   tier.
 
 ## Tests and quality
 
-| Check                                                             | Result                                                                                                                                                                                           |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Unit, integration and component tests (Vitest)                    | 279 passing: engine 190, API 44, web app 45                                                                                                                                                      |
-| End-to-end tests (Playwright: desktop Chrome, Pixel 7, iPhone 14) | 58 passing: core flows, chat import, quick mode, client mode, the client version of the brief, persistence, share links, PDF, shortcuts, no sideways scrolling on phones, and axe on every route |
-| Accessibility (axe-core)                                          | No violations on any route, desktop and phone                                                                                                                                                    |
-| Lighthouse, mobile profile (landing / Home)                       | Performance 91 / 83; accessibility, best practices and SEO 100                                                                                                                                   |
-| JavaScript before the page loads (gzip)                           | Home 190 KB (budget 200 KB), landing 147 KB                                                                                                                                                      |
+| Check                                                             | Result                                                                                                                                                                                                                                                                                 |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit, integration and component tests (Vitest)                    | 304 passing: engine 203, API 50, web app 51                                                                                                                                                                                                                                            |
+| End-to-end tests (Playwright: desktop Chrome, Pixel 7, iPhone 14) | 61 passing: core flows, chat import, quick mode, client mode, the client version of the brief, persistence, share links, a client answering through a link (review, apply, undo), PDF, shortcuts, no sideways scrolling on phones, and axe on every route and the client's answer page |
+| Accessibility (axe-core)                                          | No violations on any route, desktop and phone                                                                                                                                                                                                                                          |
+| Lighthouse, mobile profile (landing / Home)                       | Performance 91 / 83; accessibility, best practices and SEO 100                                                                                                                                                                                                                         |
+| JavaScript before the page loads (gzip)                           | Home 197 KB (budget 200 KB), landing 149 KB                                                                                                                                                                                                                                            |
 
 ### Eval results (2026-12-06, real AI, 12 samples + 19 edge cases)
 
@@ -246,8 +252,8 @@ npm run analyze:rules -- --all                               # every sample in d
 
 ## Round 3 roadmap
 
-1. **Client reply loop:** the client answers the brief's questions from a shared link, and the brief updates
-   itself with their words as new quotes, showing exactly what each answer changed.
+1. **Client reply loop (done):** the client answers the brief's questions from a shared link, and the brief
+   updates itself with their words as new quotes, showing exactly what each answer changed, with Undo.
 2. **Voice notes and screenshots as input:** WhatsApp voice notes and chat screenshots become briefs, with
    every quote linked back to the moment in the recording or the message in the screenshot.
 3. **Trust report and coaching:** a public, automatically re-run accuracy report, and coaching tips for every

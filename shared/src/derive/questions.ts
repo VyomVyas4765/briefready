@@ -30,7 +30,16 @@ function shortQuote(text: string, maxWords = 6): string {
   return words.length <= maxWords ? clean : `${words.slice(0, maxWords).join(' ')}…`;
 }
 
-function likeReferenceOf(point: Point): string | undefined {
+/** The answers offered when a festival deadline is put to the client as a date (in this order). */
+export const FESTIVAL_OPTIONS = [
+  'Yes, before then',
+  'A week or two before',
+  'Around then is fine',
+  'A different date',
+] as const;
+
+/** "Wants it like Swiggy (which part isn't said)" → "Swiggy". */
+export function likeReferenceOf(point: Point): string | undefined {
   return /^Wants it like (.+) \(which part isn't said\)$/.exec(point.statement)?.[1];
 }
 
@@ -97,12 +106,7 @@ export function deriveQuestions(args: {
       candidates.push({
         id: `q-unclear-${point.slotId}`,
         text: `${festival.label} starts on ${formatDay(festival.date)}. Do you need it live before then?`,
-        options: [
-          'Yes, before then',
-          'A week or two before',
-          'Around then is fine',
-          'A different date',
-        ],
+        options: [...FESTIVAL_OPTIONS],
         allowOther: true,
         source: { type: 'unclear', refId: point.id },
         slotId: point.slotId,

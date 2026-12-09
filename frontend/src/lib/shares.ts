@@ -1,8 +1,17 @@
-import type { Analysis, GetShareResponse, Profile, SharedBrief } from '@briefready/shared';
+import type {
+  Analysis,
+  AnswersResponse,
+  GetShareResponse,
+  Profile,
+  ShareAnswerInput,
+  SharedBrief,
+} from '@briefready/shared';
 import {
+  AnswersResponseSchema,
   composeClientBrief,
   CreateShareResponseSchema,
   GetShareResponseSchema,
+  mask,
 } from '@briefready/shared';
 import type { ShareRow } from '../db/db';
 import { forgetShare, saveShare } from '../db/db';
@@ -37,7 +46,7 @@ const HIDDEN: Record<string, string> = {
 };
 
 /** Hidden contact details read as words in a shared brief ("[phone number hidden]"), not as "[PHONE_1]". */
-function readableHidden(value: unknown): unknown {
+export function readableHidden(value: unknown): unknown {
   if (typeof value === 'string')
     return value.replace(
       /\[(PHONE|EMAIL|UPI|NAME)_\d+\]/g,
@@ -48,6 +57,9 @@ function readableHidden(value: unknown): unknown {
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, readableHidden(v)]));
   return value;
 }
+
+/** Fired when this device makes or revokes a link (an open brief starts or stops checking it for answers). */
+export const LINKS_CHANGED = 'briefready:links-changed';
 
 /** Creates a link and remembers it (with its revoke token) on this device. */
 export async function createShare(analysis: Analysis, snapshot: SharedBrief): Promise<ShareRow> {
@@ -68,6 +80,7 @@ export async function createShare(analysis: Analysis, snapshot: SharedBrief): Pr
     title: snapshot.title,
   };
   await saveShare(row);
+  window.dispatchEvent(new Event(LINKS_CHANGED));
   return row;
 }
 
@@ -81,6 +94,7 @@ export async function revokeShare(row: ShareRow): Promise<void> {
     throw new Error(`share revoke failed: ${response.status}`);
   }
   await forgetShare(row.shareId);
+  window.dispatchEvent(new Event(LINKS_CHANGED));
 }
 
 export type FetchedShare =
@@ -98,5 +112,61 @@ export async function fetchShare(id: string): Promise<FetchedShare> {
     return parsed.success ? { state: 'ok', share: parsed.data } : { state: 'error' };
   } catch {
     return { state: 'error' };
+  }
+}
+
+// ── The client's answers ────────────────────────────────────────────────────
+
+export type SendResult = { state: 'sent'; answers: AnswersResponse } | { state: SendFailure };
+export type SendFailure = 'expired' | 'missing' | 'limited' | 'error';
+
+/**
+ * The client's page sends its answers (the whole set; it replaces any sent before). Contact details are
+ * hidden in the browser first, as words ("[phone number hidden]"), so nothing personal leaves the device and
+ * nothing reads like the freelancer's own masked details.
+ */
+export async function sendAnswers(
+  shareId: string,
+  answers: readonly ShareAnswerInput[],
+): Promise<SendResult> {
+  const hidden = answers.map((answer) => ({
+    ...answer,
+    text: readableHidden(mask(answer.text).masked) as string,
+  }));
+  try {
+    const response = await fetch(apiUrl(`/api/shares/${encodeURIComponent(shareId)}/replies`), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ answers: hidden }),
+    });
+    if (response.status === 410) return { state: 'expired' };
+    if (response.status === 404) return { state: 'missing' };
+    if (response.status === 429) return { state: 'limited' };
+    if (!response.ok) return { state: 'error' };
+    const parsed = AnswersResponseSchema.safeParse(await response.json());
+    return parsed.success ? { state: 'sent', answers: parsed.data } : { state: 'error' };
+  } catch {
+    return { state: 'error' };
+  }
+}
+
+/**
+ * The answers sent through one of this device's links (read with its delete token). Null when they can't be
+ * read right now; a link the server no longer has (expired and deleted) is forgotten here.
+ */
+export async function fetchAnswers(row: ShareRow): Promise<AnswersResponse | null> {
+  try {
+    const response = await fetch(apiUrl(`/api/shares/${encodeURIComponent(row.shareId)}/replies`), {
+      headers: { Accept: 'application/json', 'X-Delete-Token': row.deleteToken },
+    });
+    if (response.status === 404) {
+      await forgetShare(row.shareId);
+      return null;
+    }
+    if (!response.ok) return null;
+    const parsed = AnswersResponseSchema.safeParse(await response.json());
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
   }
 }

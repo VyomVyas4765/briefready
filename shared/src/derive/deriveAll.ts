@@ -108,7 +108,11 @@ export function deriveAll(draft: AnalysisDraft, options: DeriveOptions = {}): An
     const involved = contradictions.some(
       (c) =>
         (c.slotId === undefined || c.slotId === point.slotId) &&
-        point.quotes.some((quote) => inside(quote.span, c.a.span) || inside(quote.span, c.b.span)),
+        point.quotes.some(
+          // A client's answer has its own text: its offsets say nothing about the request's.
+          (quote) =>
+            !quote.replyId && (inside(quote.span, c.a.span) || inside(quote.span, c.b.span)),
+        ),
     );
     if (!involved || point.status === 'assumption') return point;
     return { ...point, status: 'unclear', flags: [...new Set([...point.flags, 'contradiction'])] };

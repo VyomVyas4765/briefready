@@ -1,6 +1,7 @@
 import type { BriefDoc, BriefItem, BriefSection } from '@briefready/shared';
 import { Check, Paperclip, Square } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '../../lib/cx';
 import { SectionHeading } from './BriefLayout';
@@ -33,10 +34,19 @@ const labelled = (section: BriefSection, item: BriefItem) =>
   item.id === 'scope-usual';
 
 /**
- * A composed brief as a read-only document: shared links, and the Brief page's Client view (exactly what
- * the client receives). Internal versions say so at the top.
+ * A composed brief as a document: shared links, and the Brief page's Client view (exactly what the client
+ * receives). Internal versions say so at the top. `renderSection` can draw a section its own way (the
+ * shared page makes "Before I can quote" answerable); returning undefined keeps the usual one.
  */
-export function BriefDocument({ doc, children }: { doc: BriefDoc; children?: ReactNode }) {
+export function BriefDocument({
+  doc,
+  children,
+  renderSection,
+}: {
+  doc: BriefDoc;
+  children?: ReactNode;
+  renderSection?: (section: BriefSection) => ReactNode | undefined;
+}) {
   const { t } = useTranslation();
   return (
     <>
@@ -47,7 +57,9 @@ export function BriefDocument({ doc, children }: { doc: BriefDoc; children?: Rea
       )}
       <DocHeader doc={doc} />
       {doc.sections.map((section) =>
-        section.id === 'nextStep' && children ? (
+        renderSection?.(section) !== undefined ? (
+          <Fragment key={section.id}>{renderSection(section)}</Fragment>
+        ) : section.id === 'nextStep' && children ? (
           <section key={section.id} className="grid gap-3">
             <SectionHeading>{section.heading}</SectionHeading>
             {children}

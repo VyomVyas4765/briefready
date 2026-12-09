@@ -17,7 +17,8 @@ const UNDO_MS = 6000;
 function phraseOf(
   point: Point,
 ): { text: string; span: { start: number; end: number } } | undefined {
-  const quote = point.quotes[0];
+  // The words in the request (a client's later "not sure" is shown as their answer, below).
+  const quote = point.quotes.find((q) => !q.replyId);
   if (!quote) return undefined;
   const phrase = point.ambiguity?.phrase;
   const span = point.ambiguity?.span;
@@ -38,6 +39,7 @@ export function PointCard({
   analysis,
   u,
   onLocate,
+  onLocateReply,
   onQuestion,
   onPickQuote,
   pulse,
@@ -49,6 +51,8 @@ export function PointCard({
   /** Unmasks text for display. */
   u: (text: string) => string;
   onLocate?: (span: { start: number; end: number }) => void;
+  /** Shows one of the client's answers (sent through a share link) that a quote comes from. */
+  onLocateReply?: (replyId: string) => void;
   onQuestion?: (questionId: string) => void;
   /** Edit guard's "Pick a different quote": the page asks the user to select supporting words. */
   onPickQuote?: (pointId: string, statement: string) => void;
@@ -65,6 +69,17 @@ export function PointCard({
   const [confirming, setConfirming] = useState(false);
   const clientMode = analysis.mode === 'client';
   const question = analysis.questions.find((q) => q.source.refId === point.id);
+  const replyOf = (replyId: string | undefined) =>
+    replyId ? analysis.input.replies?.find((r) => r.id === replyId) : undefined;
+  const answer = point.quotes.find((q) => q.replyId);
+  const locateQuote = (quote: Point['quotes'][number]) =>
+    quote.replyId
+      ? onLocateReply
+        ? () => onLocateReply(quote.replyId!)
+        : undefined
+      : onLocate
+        ? () => onLocate(quote.span)
+        : undefined;
 
   const remove = () => {
     const undo = store.deletePoint(point.id);
@@ -169,6 +184,12 @@ export function PointCard({
             <p className="text-sm text-text-muted">{u(point.statement)}</p>
           </>
         )}
+        {point.status === 'unclear' && answer && (
+          <p className="text-sm">
+            <span className="font-medium">{t('replies.answerLabel')}:</span>{' '}
+            <span className="font-display text-quote">“{u(answer.text)}”</span>
+          </p>
+        )}
         {point.status === 'unclear' && !dense && (
           <>
             {phraseOf(point) && (
@@ -198,19 +219,28 @@ export function PointCard({
         {point.status === 'confirmed' &&
           dense &&
           point.quotes.slice(0, 1).map((quote) => (
-            <p key={quote.span.start} className="font-display text-quote text-text-muted">
-              “{u(quote.text)}”
+            <p key="quote" className="text-quote text-text-muted">
+              {quote.replyId && (
+                <span className="font-ui text-sm font-medium text-text">
+                  {t('replies.answerLabel')}:{' '}
+                </span>
+              )}
+              <span className="font-display">“{u(quote.text)}”</span>
             </p>
           ))}
         {point.status === 'confirmed' &&
           !dense &&
-          point.quotes.map((quote) => (
-            <QuoteChip
-              key={quote.span.start}
-              text={u(quote.text)}
-              onLocate={onLocate ? () => onLocate(quote.span) : undefined}
-            />
-          ))}
+          point.quotes.map((quote, index) => {
+            const reply = replyOf(quote.replyId);
+            return (
+              <QuoteChip
+                key={index}
+                text={u(quote.text)}
+                {...(reply ? { context: u(reply.question) } : {})}
+                onLocate={locateQuote(quote)}
+              />
+            );
+          })}
         {point.status === 'assumption' && (
           <p className="-mt-1 text-sm text-text-muted">
             {t('review.assumptionNote')}

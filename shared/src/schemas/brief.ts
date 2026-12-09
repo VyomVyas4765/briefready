@@ -45,6 +45,8 @@ export const BriefItemSchema = z.object({
   question: z.string().optional(),
   /** Client version: what the client is asked to send for this topic. */
   send: z.string().optional(),
+  /** Client version: the client may answer in their own words, not only pick an option. */
+  allowOther: z.boolean().optional(),
 });
 
 export const BriefSectionSchema = z.object({

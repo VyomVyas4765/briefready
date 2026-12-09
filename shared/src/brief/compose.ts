@@ -211,12 +211,17 @@ export function composeSignoff(analysis: Analysis, u: (text: string) => string):
   ];
 }
 
-/** A client's "yes" only makes sense next to the suggestion it answers. */
+/** A client's "yes" only makes sense next to the suggestion (or the question) it answers. */
 function replyContext(
   point: Point,
   analysis: Analysis,
   u: (text: string) => string,
 ): string | undefined {
+  const replyId = point.quotes[0]?.replyId;
+  if (replyId) {
+    const reply = analysis.input.replies?.find((r) => r.id === replyId);
+    return reply ? `Their answer to “${u(reply.question)}”` : undefined;
+  }
   const contextId = point.quotes[0]?.contextMessageId;
   const context = contextId
     ? analysis.input.messages?.find((m) => m.id === contextId)?.text

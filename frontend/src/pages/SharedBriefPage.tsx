@@ -1,26 +1,34 @@
+import type { ShareAnswer } from '@briefready/shared';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
+import { AnswerSection } from '../components/brief/AnswerSection';
 import { BriefDocument } from '../components/brief/BriefDocument';
 import { PageTitle } from '../components/PageTitle';
 import { Button } from '../components/ui/Button';
-import { EmptyState, SkeletonCard } from '../components/ui/States';
+import { Banner, EmptyState, SkeletonCard } from '../components/ui/States';
 import { timeUntil } from '../lib/display';
 import type { FetchedShare } from '../lib/shares';
 import { fetchShare } from '../lib/shares';
 
 /**
- * A shared brief (docs/04 §5.7): the composed document, read-only, with no inputs of any kind. Expired or
- * revoked links say so plainly.
+ * A shared brief (docs/04 §5.7): the client version of the document. Its open questions can be answered
+ * right on the page, and the answers go back to the freelancer's brief. Expired or revoked links say so
+ * plainly.
  */
 export function SharedBriefPage() {
   const { t } = useTranslation();
   const { shareId = '' } = useParams();
   const [result, setResult] = useState<FetchedShare | null>(null);
+  const [sent, setSent] = useState<ShareAnswer[]>([]);
 
   useEffect(() => {
     let alive = true;
-    void fetchShare(shareId).then((r) => alive && setResult(r));
+    void fetchShare(shareId).then((r) => {
+      if (!alive) return;
+      setResult(r);
+      if (r.state === 'ok') setSent(r.share.answers ?? []);
+    });
     return () => {
       alive = false;
     };
@@ -54,13 +62,47 @@ export function SharedBriefPage() {
     );
   }
   const { snapshot, expiresAt } = result.share;
+  // Only the client version asks the client questions (a client's own "improve my request" brief doesn't).
+  const open = snapshot.sections.find((section) => section.id === 'open');
+  const questions =
+    snapshot.audience === 'client' ? (open?.items ?? []).filter((i) => i.question) : [];
+  const allSent = questions.length > 0 && sent.length >= questions.length;
   return (
     <article className="grid gap-8 rounded-xl bg-bg p-5 shadow-card sm:p-8 md:p-10 print:p-0 print:shadow-none">
       <PageTitle title={snapshot.title} />
       <p className="-mb-4 text-sm text-text-muted print:hidden">
         {t('sharedPage.expires', { when: timeUntil(expiresAt) })}
       </p>
-      <BriefDocument doc={snapshot} />
+      {questions.length > 0 && (
+        <Banner
+          tone={allSent ? 'success' : 'info'}
+          className="print:hidden"
+          title={
+            allSent ? t('answer.sentTitle') : t('answer.calloutTitle', { count: questions.length })
+          }
+          action={
+            <Button asChild size="sm" variant={allSent ? 'secondary' : 'primary'}>
+              <a href="#answers">{t('answer.jump')}</a>
+            </Button>
+          }
+        >
+          {allSent ? t('answer.sentBody', { when: timeUntil(expiresAt) }) : t('answer.calloutBody')}
+        </Banner>
+      )}
+      <BriefDocument
+        doc={snapshot}
+        renderSection={(section) =>
+          section.id === 'open' && questions.length > 0 ? (
+            <AnswerSection
+              section={section}
+              shareId={shareId}
+              sent={sent}
+              expiresAt={expiresAt}
+              onSent={setSent}
+            />
+          ) : undefined
+        }
+      />
     </article>
   );
 }

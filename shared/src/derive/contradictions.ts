@@ -72,9 +72,14 @@ function valueOf(point: Point, ctx: DeriveContext): Valued | undefined {
   };
 }
 
+/** Where the point's words are in the request; a client's later answer counts as the latest message. */
 function messageOrder(point: Point): number {
-  return point.quotes[0]?.span.start ?? 0;
+  return point.quotes.find((quote) => !quote.replyId)?.span.start ?? Number.MAX_SAFE_INTEGER;
 }
+
+/** The quote that shows a point's value: its words in the request, else the client's answer. */
+const sideQuote = (point: Point) =>
+  point.quotes.find((quote) => !quote.replyId) ?? point.quotes[0]!;
 
 export function deriveContradictions(
   points: readonly Point[],
@@ -100,8 +105,8 @@ export function deriveContradictions(
         ctx.maps.slots[first.point.slotId]?.label.toLowerCase() ?? first.point.slotId;
       result.push({
         id: `c-${first.point.slotId}-${first.point.id}-${later.point.id}`,
-        a: first.point.quotes[0]!,
-        b: later.point.quotes[0]!,
+        a: sideQuote(first.point),
+        b: sideQuote(later.point),
         note: ctx.isChat
           ? `Two different ${slotLabel} values: "${first.phrase}", then "${later.phrase}" in a later message.`
           : `Two different ${slotLabel} values: "${first.phrase}" and "${later.phrase}".`,

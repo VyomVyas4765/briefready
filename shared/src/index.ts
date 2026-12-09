@@ -95,6 +95,15 @@ export {
   type EditProblem,
 } from './brief/editGuard';
 export { checkReply, type ReplyCheckResult } from './brief/replyCheck';
+export {
+  applyReplies,
+  undoChange,
+  toReplies,
+  replyId,
+  replyQuote,
+  isUndecided,
+  type AppliedReplies,
+} from './brief/replies';
 
 // AI output (server side): schemas and verification
 export * from './schemas/llm';

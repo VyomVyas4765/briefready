@@ -163,7 +163,7 @@ test('E7 briefs persist; delete with undo; delete all', async ({ page }) => {
   await expect(page.getByText('No briefs yet')).toBeVisible();
 });
 
-test('E8 share link: create → read-only page → revoke → expired', async ({ page, context }) => {
+test('E8 share link: create → client page → revoke → expired', async ({ page, context }) => {
   await page.goto('/app/brief/sample-modern-website');
   await visible(page, /^Share( link)?$/).click();
   await page.getByRole('button', { name: 'Create link' }).click();
@@ -174,7 +174,9 @@ test('E8 share link: create → read-only page → revoke → expired', async ({
   const reader = await context.newPage();
   await reader.goto(url);
   await expect(reader.getByRole('heading', { level: 1 })).toHaveText('Website brief');
-  await expect(reader.locator('input, textarea, select')).toHaveCount(0);
+  // The only controls are the answers to the open questions.
+  await expect(reader.locator('input:not([type="radio"]), textarea, select')).toHaveCount(0);
+  await expect(reader.getByRole('button', { name: 'Send answers' })).toBeDisabled();
   // Links carry the client version: open questions and a next step, none of the freelancer's working.
   await expect(reader.getByRole('heading', { name: 'Before I can quote' })).toBeVisible();
   await expect(reader.getByText(/Not ready to quote|My notes|\d of 4/)).toHaveCount(0);
@@ -183,6 +185,66 @@ test('E8 share link: create → read-only page → revoke → expired', async ({
   await expect(page.getByRole('button', { name: 'Create link' })).toBeVisible();
   await reader.reload();
   await expect(reader.getByText('This link has expired.').first()).toBeVisible();
+});
+
+test('E14 client answers through the link → review → apply → quotes → undo', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/app/brief/sample-modern-website');
+  await visible(page, /^Share( link)?$/).click();
+  await page.getByRole('button', { name: 'Create link' }).click();
+  const link = page.getByRole('textbox', { name: 'Share link' });
+  await expect(link).toHaveValue(/\/s\/[A-Za-z0-9_-]{12}$/);
+  await expect(page.getByRole('link', { name: 'Send on WhatsApp' })).toHaveAttribute(
+    'href',
+    /^https:\/\/wa\.me\/\?text=.+%2Fs%2F[A-Za-z0-9_-]{12}$/,
+  );
+  const url = await link.inputValue();
+
+  // The client answers two questions on their phone or laptop.
+  const client = await context.newPage();
+  await client.goto(url);
+  await expect(client.getByText('7 questions for you')).toBeVisible();
+  await client.waitForTimeout(800); // entrance animations settle before contrast is measured
+  const axe = await new AxeBuilder({ page: client }).analyze();
+  expect(
+    axe.violations
+      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      .map((v) => v.id),
+  ).toEqual([]);
+  // Each option is a radio button drawn as a chip: people tap the chip.
+  await client.locator('label', { hasText: /^Within a month$/ }).click();
+  await client.locator('label', { hasText: /^₹10,000–25,000$/ }).click();
+  await expect(client.getByRole('radio', { name: 'Within a month' })).toBeChecked();
+  await expect(client.getByText('2 of 7 answered')).toBeVisible();
+  await client.getByRole('button', { name: 'Send answers' }).click();
+  await expect(client.getByText('Thanks, your answers were sent.').first()).toBeVisible();
+  await client.reload();
+  await expect(client.getByRole('radio', { name: 'Within a month' })).toBeChecked();
+
+  // Back on the brief: the answers arrive (checked on open, on focus and every 30 s).
+  await page.reload();
+  await expect(page.getByText(/Your client answered 2 of 7 questions/)).toBeVisible();
+  await page.getByRole('button', { name: 'Review answers' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('What changes: Added: Budget: ₹10,000–25,000')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Apply all 2' }).click();
+  await expect(page.getByText('Applied 2 answers')).toBeVisible();
+  await expect(page.getByText(/answered 2 of 7/)).toHaveCount(0);
+
+  // Each answer is now a Confirmed point quoting the client's words.
+  await page.getByRole('tab', { name: /^Requirements/ }).click();
+  await expect(page.getByText('Budget: ₹10,000–25,000')).toBeVisible();
+  await expect(page.getByText('Deadline: Within a month')).toBeVisible();
+  await expect(page.getByText('Their answer:')).toHaveCount(2);
+
+  // Changes are listed under More, each with Undo; undoing brings the answer back as new.
+  await page.getByRole('tab', { name: /^More/ }).click();
+  await page.getByRole('button', { name: 'Undo: Added: Budget: ₹10,000–25,000' }).click();
+  await expect(page.getByText('Change undone')).toBeVisible();
+  await expect(page.getByText(/Your client answered 2 of 7 questions/)).toBeVisible();
+  await expect(page.getByText("1 answer isn't in the brief yet.")).toBeVisible();
 });
 
 test('E9 PDF export asks which copy, and downloads both', async ({ page }, info) => {

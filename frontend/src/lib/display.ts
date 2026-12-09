@@ -37,10 +37,11 @@ export function marksFor(analysis: Pick<Analysis, 'points' | 'highlights'>): Mar
   for (const point of analysis.points) {
     if (point.status === 'assumption') continue;
     const kind: MarkKind = point.status === 'confirmed' ? 'confirmed' : 'unclear';
+    // A quote from the client's answer (through a share link) is in that answer, not in this text.
     const spans =
       point.status === 'unclear' && point.ambiguity?.span
         ? [point.ambiguity.span]
-        : point.quotes.map((q) => q.span);
+        : point.quotes.filter((q) => !q.replyId).map((q) => q.span);
     for (const span of spans) marks.push({ span, kind, pointId: point.id });
   }
   for (const highlight of analysis.highlights) {

@@ -1,11 +1,11 @@
 /**
- * Where share links live. MongoDB in production (one collection, a TTL index deletes each link when it
- * expires); an in-memory store for tests. Only the composed brief is stored, never the original text, and
- * only a SHA-256 hash of the delete token.
+ * Where share links live. MongoDB in production (one collection, a TTL index deletes each link, with any
+ * answers the client sent, when it expires); an in-memory store for tests. Only the composed brief and the
+ * client's (masked) answers are stored, never the original text, and only a SHA-256 hash of the delete token.
  */
 import { createHash } from 'node:crypto';
 import { MongoClient, type Collection } from 'mongodb';
-import type { SharedBrief } from '@briefready/shared';
+import type { ShareAnswer, SharedBrief } from '@briefready/shared';
 import type { Logger } from '../logger';
 
 export interface ShareRecord {
@@ -15,12 +15,22 @@ export interface ShareRecord {
   createdAt: Date;
   expiresAt: Date;
   revokedAt?: Date;
+  /** The client's latest answers to the brief's questions. */
+  replies?: StoredReplies;
+}
+
+export interface StoredReplies {
+  answers: ShareAnswer[];
+  updatedAt: Date;
 }
 
 export interface ShareStore {
   create(record: ShareRecord): Promise<void>;
   get(id: string): Promise<ShareRecord | null>;
   revoke(id: string, at: Date): Promise<void>;
+  /** Replaces the link's answers (the client sends the whole set each time). */
+  setReplies(id: string, replies: StoredReplies): Promise<void>;
+  getReplies(id: string): Promise<StoredReplies | null>;
 }
 
 export const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -38,6 +48,14 @@ export function memoryShareStore(): ShareStore {
     revoke: async (id, at) => {
       const record = records.get(id);
       if (record) record.revokedAt = at;
+    },
+    setReplies: async (id, replies) => {
+      const record = records.get(id);
+      if (record) record.replies = structuredClone(replies);
+    },
+    getReplies: async (id) => {
+      const replies = records.get(id)?.replies;
+      return replies ? structuredClone(replies) : null;
     },
   };
 }
@@ -70,5 +88,11 @@ export function mongoShareStore(uri: string, logger: Logger): ShareStore {
     revoke: async (id, at) => {
       await (await collection()).updateOne({ _id: id }, { $set: { revokedAt: at } });
     },
+    setReplies: async (id, replies) => {
+      await (await collection()).updateOne({ _id: id }, { $set: { replies } });
+    },
+    getReplies: async (id) =>
+      (await (await collection()).findOne({ _id: id }, { projection: { replies: 1 } }))?.replies ??
+      null,
   };
 }
