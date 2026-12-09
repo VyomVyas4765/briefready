@@ -1,0 +1,6 @@
+# Shared briefs are private to whoever has the link: never index them.
+User-agent: *
+Disallow: /s/
+Allow: /
+
+Sitemap: https://briefready-five-jade.vercel.app/sitemap.xml

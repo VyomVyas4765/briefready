@@ -40,12 +40,12 @@ export function MarketingShell() {
         }
         right={
           <>
-            <Link
-              to="/app/examples"
-              className={`${navLinkClass({ isActive: false })} hidden md:inline-flex`}
-            >
-              {t('nav.examples')}
-            </Link>
+            {/* A wrapper hides it on phones: on the link itself, "hidden" loses to the link's inline-flex. */}
+            <div className="hidden md:block">
+              <Link to="/app/examples" className={navLinkClass({ isActive: false })}>
+                {t('nav.examples')}
+              </Link>
+            </div>
             <Button asChild size="sm" className="min-h-10">
               <Link to="/app">{t('nav.tryBriefReady')}</Link>
             </Button>

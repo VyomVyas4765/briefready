@@ -281,7 +281,8 @@ export function startLanding(root: HTMLElement, reduced: boolean): () => void {
         pause();
         io.disconnect();
         document.removeEventListener('visibilitychange', onVisibility);
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        // The context is not force-lost: React may start the page again on the same canvas (development
+        // runs effects twice), and a lost context can't compile. The browser frees it with the canvas.
       },
     };
   }

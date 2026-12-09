@@ -2194,12 +2194,14 @@
     line-height: 1.3;
   }
   & .flow-raw {
+    white-space: nowrap;
     border-radius: 6px;
     padding: 0 4px;
     background: var(--unclear-bg);
     color: var(--unclear);
   }
   & .flow-tok {
+    white-space: nowrap;
     border-radius: 6px;
     padding: 0 5px;
     background: rgb(102 132 255 / 0.22);
