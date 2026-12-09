@@ -13,7 +13,7 @@ import type { LlmAdapter } from './llm/LlmAdapter';
 import { analyzeRouter } from './routes/analyze';
 import { healthRouter } from './routes/health';
 import { sharesRouter } from './routes/shares';
-import { mongoShareStore, type ShareStore } from './shares/store';
+import { memoryShareStore, mongoShareStore, type ShareStore } from './shares/store';
 
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
 
@@ -106,9 +106,11 @@ export function createApp(env: Env, logger: Logger, options: AppOptions = {}): E
   const shares =
     options.shares !== undefined
       ? options.shares
-      : env.MONGODB_URI
-        ? mongoShareStore(env.MONGODB_URI, logger)
-        : null;
+      : env.SHARE_STORE === 'memory'
+        ? memoryShareStore()
+        : env.MONGODB_URI
+          ? mongoShareStore(env.MONGODB_URI, logger)
+          : null;
   app.use('/api', sharesRouter(env, logger, shares));
   app.use(express.json({ limit: '64kb' }));
 

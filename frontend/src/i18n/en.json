@@ -47,6 +47,11 @@
       "confirmed": "Clear",
       "unclear": "Could be read different ways",
       "missing": "Not in your request yet"
+    },
+    "clientShort": {
+      "confirmed": "Clear",
+      "unclear": "Unclear",
+      "missing": "Missing"
     }
   },
   "brief": {

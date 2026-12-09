@@ -5,6 +5,8 @@
  *
  *   npm run precompute              all samples (needs the AI keys in backend/.env)
  *   npm run precompute -- --mock    stand-in AI, for development without keys
+ *   npm run precompute -- --rederive  keep each sample's AI reading, re-run only the deterministic steps
+ *                                     (questions, Missing, aids, readiness) with the current code; no AI calls
  *
  * A sample whose run fell back to quick mode is not written (the old file is kept), so a bad network day
  * can't replace a full sample with a weaker one.
@@ -15,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import {
   AnalysisSchema,
+  deriveAll,
   ENGINE_VERSION,
   parseWhatsApp,
   prepareChatInput,
@@ -61,10 +64,29 @@ function inputFor(sample: Sample): AnalysisInput {
   return prepareTextInput(sample.text ?? '');
 }
 
+/** Re-runs derivation on the saved samples (after a change to derivation code, not to the AI stages). */
+function rederive(only?: string): void {
+  const index = JSON.parse(readFileSync(join(OUT, 'index.json'), 'utf8')) as {
+    samples: { id: string }[];
+  };
+  for (const { id } of index.samples) {
+    if (only && id !== only) continue;
+    const file = join(OUT, `${id}.json`);
+    const before = AnalysisSchema.parse(JSON.parse(readFileSync(file, 'utf8')));
+    const after = AnalysisSchema.parse({ ...deriveAll(before), updatedAt: before.updatedAt });
+    writeFileSync(file, `${JSON.stringify(after)}\n`);
+    const changed = (['questions', 'missing', 'aids', 'readiness', 'checklist', 'notices'] as const)
+      .filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]))
+      .join(', ');
+    console.log(`✓ ${id}: ${changed || 'no change'}`);
+  }
+}
+
 async function main(): Promise<void> {
   const { values } = parseArgs({
-    options: { mock: { type: 'boolean' }, only: { type: 'string' } },
+    options: { mock: { type: 'boolean' }, only: { type: 'string' }, rederive: { type: 'boolean' } },
   });
+  if (values.rederive) return rederive(values.only);
   try {
     process.loadEnvFile(join(root, 'backend', '.env'));
   } catch {

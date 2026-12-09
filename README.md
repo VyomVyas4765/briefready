@@ -1,126 +1,119 @@
 # BriefReady
 
-**Turn a vague client request into a brief you can quote on.**
+**Know what your client actually asked for.** BriefReady turns a vague client request into a brief you can
+quote on: what's confirmed, what's unclear, what's missing, and the questions to ask. It shows the gaps and
+never fills them with guesses.
 
-> 🚧 Under construction: the Round 2 build for CodeAstra India 2026.
+[![CI](https://github.com/VyomVyas4765/briefready/actions/workflows/ci.yml/badge.svg)](https://github.com/VyomVyas4765/briefready/actions/workflows/ci.yml)
 
-**Live:** https://briefready-five-jade.vercel.app
+**Live:** https://briefready-five-jade.vercel.app · Tap any sample on the Home screen to see a full brief
+instantly, or paste your own client request to run a live analysis.
+
+![BriefReady on desktop and phone: a request sorted into Confirmed, Unclear and Missing, with the competing readings of "something premium"](docs/screens/00-hero.jpg)
 
 > The API runs on a free plan that sleeps when idle and takes up to a minute to wake. The app starts waking it
-> as soon as any page opens. The samples open instantly, and an analysis started meanwhile shows quick results
+> as soon as any page opens: the samples open instantly, and an analysis started meanwhile shows quick results
 > at once and switches to the full AI analysis when it arrives.
 
-Freelancers often get project requests like _"Build a modern website quickly"_. BriefReady reads a
-request like that and sorts it into three piles:
+Built for CodeAstra India 2026 (Round 2).
+
+## What it does
+
+Freelancers often get project requests like _"Build a modern website quickly"_. BriefReady reads a request
+like that and sorts it into three piles:
 
 - **Confirmed:** what the client actually said, each point shown with their exact words (a quote that code
   checks is really in the message).
-- **Unclear:** wording that can be read more than one way, such as "modern" or "quickly", with the competing
-  readings.
+- **Unclear:** wording that can be read more than one way, such as "modern" or "quickly". Four independent AI
+  readers interpret each vague phrase, and the competing readings are shown ("2 of 4 readers: a clean,
+  minimal look").
 - **Missing:** decisions the project needs that the request never mentions, such as pages, budget or who
   approves the work.
 
-From that it builds an editable draft brief, a deliverables checklist and a short, ranked list of questions
-to send the client. It shows the gaps and never fills them with guesses.
+From that it builds an editable draft brief, a deliverables checklist and up to 7 ranked questions to send the
+client.
 
-## Project layout
+## Features
+
+- **Request analysis:** Confirmed, Unclear and Missing, with up to 7 ranked questions, each with answer options
+- **Verified quotes:** every confirmed point shows the client's exact words, checked by code, and can't contain
+  a number or name the client never gave
+- **Expectation Gap Simulator:** four AI readers per vague phrase; when they disagree, it's Unclear
+- **Missing decisions per project type** (website, app, branding, online store, social media and more), plus
+  contradictions, risks, loaded words and "like X" references
+- **Real inputs:** WhatsApp chat exports (with a client picker), Hinglish and Devanagari, and contact details
+  masked on the device before anything is sent
+- **Never stuck:** results stream in stage by stage; if the AI is slow or down, built-in rules still produce
+  a brief (also offline)
+- **Editable brief** with undo; edits that add facts the client never gave become labelled assumptions
+- **Review tools:** tap a quote to find it in the message, select words to add points, add answers you
+  already know, mark decisions not needed
+- **Readiness score** with the answers that would raise it most, a **reply check** for your own message, and
+  a **draft sitemap** for websites
+- **Export and share:** text, WhatsApp or Markdown copy, a client-ready PDF, and read-only share links that
+  expire in 7 days and can be revoked
+- **Client mode:** clients check their own request and get an improved version with their answers added
+- **My briefs**, 12 instant **examples**, and **settings** (profile for exports, preferences, privacy, delete
+  all data); everything is stored on the device
+- **Installable app** for phone and desktop, with offline use, sharing from WhatsApp on Android, and keyboard
+  shortcuts
+
+|                                                                  |                                                                                       |                                                             |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| ![Home with live highlights](docs/screens/02-home-desktop.jpg)   | ![Review while the analysis streams in](docs/screens/03-review-streaming-desktop.jpg) | ![Review aids](docs/screens/05-review-aids-desktop.jpg)     |
+| Paste, with vague words highlighted as you type                  | Results stream in stage by stage                                                      | Review aids: risks, loaded words and more                   |
+| ![The editable brief](docs/screens/06-brief-desktop.jpg)         | ![Reply check](docs/screens/08-reply-check-desktop.jpg)                               | ![The PDF](docs/screens/09-pdf-page.jpg)                    |
+| The editable brief with readiness and actions                    | Reply check on your own message                                                       | The client-ready PDF                                        |
+| ![WhatsApp chat import](docs/screens/10-chat-import-desktop.jpg) | ![Client mode](docs/screens/11-client-improve-desktop.jpg)                            | ![A shared brief](docs/screens/13-shared-brief-desktop.jpg) |
+| WhatsApp import: pick who the client is                          | Client mode: improve your own request                                                 | A read-only shared brief                                    |
+
+More, including every screen on a phone, in [`docs/screens/`](docs/screens/).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser["Browser (installable web app)"]
+    UI["React app"]
+    ENG["Shared engine: masking, rules, derivation, edit guard"]
+    IDB[("IndexedDB: your briefs")]
+    SW["Service worker: offline, share target"]
+  end
+  subgraph API["API (Express, Render)"]
+    EXT["AI extraction"]
+    VER["Code verification: quotes and grounding"]
+    GAP["Expectation Gap Simulator: 4 readers + clustering"]
+    DER["Shared engine: derivation"]
+  end
+  AI["Google Gemini, Groq fallback"]
+  DB[("MongoDB Atlas: share links, 7 days")]
+  UI --> ENG
+  ENG --> IDB
+  UI -- "masked text only" --> EXT
+  EXT --> AI
+  GAP --> AI
+  EXT --> VER --> GAP --> DER
+  DER -- "streamed results (NDJSON)" --> UI
+  UI -- "share snapshot" --> DB
+```
+
+The three code folders are npm workspaces in strict TypeScript. The shared engine runs in both places: in the
+browser it gives instant highlights, the offline fallback and live recalculation after every edit; on the
+server it runs after the AI stages.
 
 ```
 briefready/
-├── frontend/      React + Vite web app (public/samples/: the sample requests, analysed ahead of time)
-├── backend/       Express API: the AI stages, streaming, limits
-│   └── src/       engine/ (AI stages) · llm/ (Gemini, Groq) · routes/
+├── frontend/      React + Vite web app (public/samples/: the samples, analysed ahead of time)
+├── backend/       Express API: the AI stages, streaming, share links, limits
 ├── shared/        The analysis engine and data model, used by both the browser and the API
 │   └── src/       input/ · rules/ · verify/ · gap/ · derive/ · brief/ · schemas/ · data/ · text/
 ├── data/          Decision maps, word lists, sample requests and edge cases that drive the engine
-└── scripts/       Command-line tools: analyze, eval, calibrate, precompute (and the latest eval results)
+├── e2e/           End-to-end tests (Playwright)
+├── docs/screens/  Screenshots
+└── scripts/       analyze, eval, calibrate, precompute (and the latest eval results)
 ```
 
-The three code folders are npm workspaces, all in strict TypeScript. Inside `shared/src`, the folders follow
-the pipeline: `input` (masking, WhatsApp import) → `rules` (highlights, project type, rule-based points) →
-`verify` (quote and grounding checks) → `gap` (Expectation Gap Simulator) → `derive` (missing decisions,
-questions, readiness) → `brief` (the brief, exports, edit guard, reply check).
-
-## Running locally
-
-**Prerequisites:** Node.js 24 and npm.
-
-```bash
-npm install
-npm run dev        # API on http://localhost:8787 and the web app on http://localhost:5173
-```
-
-No API key is needed to run it: without keys every analysis uses quick mode (the built-in rules), and
-`LLM_PROVIDER=mock` gives a stand-in AI for development. For the real AI, copy `backend/.env.example` to
-`backend/.env` and add a Google Gemini key (primary) and, optionally, a Groq key (fallback). Keys live on
-the server only.
-
-| Command              | What it does                                                                    |
-| -------------------- | ------------------------------------------------------------------------------- |
-| `npm run dev`        | Runs the API and the web app together                                           |
-| `npm run dev:web`    | Web app only                                                                    |
-| `npm run dev:api`    | API only                                                                        |
-| `npm run build`      | Production builds of the API and the web app                                    |
-| `npm run typecheck`  | TypeScript checks in every workspace                                            |
-| `npm run lint`       | ESLint (including accessibility rules for the web app)                          |
-| `npm test`           | Unit, integration and component tests (Vitest)                                  |
-| `npm run eval`       | Quality eval over every sample and edge case (real AI)                          |
-| `npm run precompute` | Re-analyses the samples with the full AI engine into `frontend/public/samples/` |
-
-### Use the app
-
-Open http://localhost:5173/app:
-
-1. **Paste** a client's request, or import a WhatsApp chat export (`.txt` or `.zip`) and pick which sender is
-   the client. Or open one of the samples, which load instantly because they were analysed ahead of time.
-2. **Review:** results stream in stage by stage. Tap a quote to find it in the original message. You can
-   edit, move or delete points, add an answer you already know (kept as your assumption), or mark a missing
-   decision as not needed. Every delete can be undone. Select words in the original message to add them as
-   a confirmed point or mark them unclear. Below the piles: **How this could be read** (where the four AI
-   readers split or agreed) and the **review aids** (loaded words, included or not, who decides, "like X"
-   references, risks and contradictions).
-3. **Brief:** edit the title, summary, checklist and questions, then copy the brief as plain text, for
-   WhatsApp or as Markdown, download it as a `.md` file, or **export a PDF** (A4, with your name from
-   Settings; made in the browser, nothing uploaded). The side rail has the **Reply check** (paste
-   the reply you're about to send: it flags vague words, promises the brief doesn't back and which key
-   questions you ask) and the **draft sitemap** for websites.
-
-Also in the app: **My briefs** (search, filter, duplicate, delete with undo), **Examples**, **Settings** (your
-name for exports, default copy format and mode, privacy and data, "Delete all my data") and **share links**: a
-read-only copy of a brief at `/s/<id>` that anyone with the link can open for 7 days, with contact details
-hidden by default and revocable at any time. In client mode ("Checking my own request") step 3 is **Improve
-my request**: answer the questions and copy the improved request, or check it again.
-
-**Install it** (Chrome, Edge, Android; iPhone via "Add to Home Screen"): the app, the samples and quick-mode
-analysis then work offline, and on Android you can share text from WhatsApp straight into BriefReady.
-**Keyboard:** Ctrl/⌘+Enter analyses, 1/2/3 switch piles, E edits the focused item, Ctrl/⌘+Shift+C copies the
-brief, ? lists them all.
-
-Briefs are saved in the browser's own storage (IndexedDB) as you edit; only share links are stored on a
-server (MongoDB Atlas, deleted after 7 days). Share links need `MONGODB_URI` in `backend/.env`; without it
-everything else works and sharing says it's unavailable.
-Editing a confirmed point so it says more than the client did (a new amount, for example) turns it into an
-assumption instead of silently changing what the client "said".
-
-### See the design system
-
-With `npm run dev` running, open http://localhost:5173/dev/components: every interface component in its
-states, fed with the rules engine's real output for a sample request. The gallery exists only in development
-builds.
-
-### Try the engine from the command line
-
-```bash
-npm run analyze -- --sample modern-website          # full engine with the AI (keys in backend/.env)
-npm run analyze -- --text "…" --mock                # full engine with the stand-in AI, no key needed
-npm run analyze:rules -- --sample bakery-hinglish --brief   # rules only, plus the composed brief
-npm run analyze:rules -- --all                               # every sample in data/samples.json
-```
-
-Each run prints the three piles (Confirmed, Unclear, Missing) with their quotes, the readers' readings, the
-ranked questions, the review aids and the readiness score.
-
-## How an analysis works
+### How an analysis works
 
 1. **In the browser:** contact details (emails, phone numbers, UPI ids, names) are masked before anything is
    sent; WhatsApp chat exports are parsed; vague words are highlighted instantly.
@@ -129,8 +122,8 @@ ranked questions, the review aids and the readiness score.
 3. **Code verification:** every quote must be found in the client's own words (exactly, or by a close match
    replaced with the real text), and every number and name in a statement must appear in its quote.
 4. **Expectation Gap Simulator:** four independent AI readers interpret each vague phrase; their answers are
-   embedded and clustered by meaning (threshold calibrated on labelled pairs: 20 of 20 correct). Two or more
-   meanings make the phrase Unclear.
+   embedded and clustered by meaning (threshold 0.886, calibrated on labelled pairs: 20 of 20 correct). Two or
+   more meanings make the phrase Unclear.
 5. **Derivation (pure code):** contradictions, missing decisions per project type, at most 7 ranked questions,
    review aids, readiness score, checklist and the brief.
 
@@ -149,6 +142,28 @@ on built-in rules instead, so a brief always comes out.
 - **Gaps become questions, never guesses.** Missing decisions come from a decision map per project type, and
   at most 7 ranked questions are shown.
 
+## Privacy
+
+- **No accounts, no analytics, no tracking cookies.**
+- **Your original message never leaves your device.** Contact details are masked in the browser; only the
+  masked text is sent for analysis. The server keeps results in memory for up to 24 hours and never writes
+  them to disk.
+- **Briefs are stored in your browser** (IndexedDB). Only share links are stored on a server, and they are
+  deleted after 7 days or when revoked.
+- The AI providers process the masked text under their own terms; the
+  [privacy policy](https://briefready-five-jade.vercel.app/privacy) says exactly what that means on the free
+  tier.
+
+## Tests and quality
+
+| Check                                                             | Result                                                                                                                                                          |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit, integration and component tests (Vitest)                    | 263 passing: engine 174, API 44, web app 45                                                                                                                     |
+| End-to-end tests (Playwright: desktop Chrome, Pixel 7, iPhone 14) | 55 passing: core flows, chat import, quick mode, client mode, persistence, share links, PDF, shortcuts, no sideways scrolling on phones, and axe on every route |
+| Accessibility (axe-core)                                          | No violations on any route, desktop and phone                                                                                                                   |
+| Lighthouse, mobile profile (landing / Home)                       | Performance 91 / 83; accessibility, best practices and SEO 100                                                                                                  |
+| JavaScript before the page loads (gzip)                           | Home 190 KB (budget 200 KB), landing 147 KB                                                                                                                     |
+
 ### Eval results (2026-12-06, real AI, 12 samples + 19 edge cases)
 
 | Metric                                        | Result      | Target      |
@@ -162,22 +177,48 @@ on built-in rules instead, so a brief always comes out.
 | Readiness band matches                        | 85%         | ≥ 80%       |
 | Full analysis time (median / 95th percentile) | 2.6 / 6.5 s | ≤ 10 / 20 s |
 
-Run with `npm run eval`; full results in `scripts/eval-results.json`.
+Lighthouse was measured on 2026-12-09 on the production build (default mobile profile: a mid-range phone on
+slow 4G); landing LCP 3.2 s, first paint 2.2 s, blocking time 10 ms. Full eval results are in
+`scripts/eval-results.json`.
 
-## Performance and accessibility
+## Running locally
 
-Measured on 2026-12-09 on the production build, Lighthouse 12 with its default mobile profile (a mid-range
-phone on slow 4G), served with compression:
+**Prerequisites:** Node.js 24 and npm.
 
-| Page          | Performance | Accessibility | Best practices | SEO | LCP   | First paint | Blocking time |
-| ------------- | ----------- | ------------- | -------------- | --- | ----- | ----------- | ------------- |
-| `/` (landing) | 91          | 100           | 100            | 100 | 3.2 s | 2.2 s       | 10 ms         |
-| `/app` (Home) | 83          | 100           | 100            | 100 | 4.1 s | 2.5 s       | 70 ms         |
+```bash
+npm install
+npm run dev        # API on http://localhost:8787 and the web app on http://localhost:5173
+```
 
-- **JavaScript before the page loads** (gzip, measured in Chrome): `/app` 190 KB (budget 200 KB), landing
-  147 KB. The engine's schema library, the storage library, animation, toasts, dialogs, the share dialog
-  and the PDF renderer load when they're first needed.
-- **Accessibility:** axe-core finds no violations on any route, on desktop and at phone width.
+No API key is needed to run it: without keys every analysis uses quick mode (the built-in rules), and
+`LLM_PROVIDER=mock` gives a stand-in AI for development. For the real AI, copy `backend/.env.example` to
+`backend/.env` and add a Google Gemini key (primary) and, optionally, a Groq key (fallback). Keys live on the
+server only. Share links need `MONGODB_URI`; without it everything else works and sharing says it's
+unavailable.
+
+| Command              | What it does                                                                    |
+| -------------------- | ------------------------------------------------------------------------------- |
+| `npm run dev`        | Runs the API and the web app together                                           |
+| `npm run build`      | Production builds of the API and the web app                                    |
+| `npm run typecheck`  | TypeScript checks in every workspace                                            |
+| `npm run lint`       | ESLint (including accessibility rules for the web app)                          |
+| `npm test`           | Unit, integration and component tests (Vitest)                                  |
+| `npm run test:e2e`   | End-to-end tests (Playwright, mock AI; uses the installed Chrome locally)       |
+| `npm run eval`       | Quality eval over every sample and edge case (real AI)                          |
+| `npm run precompute` | Re-analyses the samples with the full AI engine into `frontend/public/samples/` |
+
+Open http://localhost:5173/app to use it. Keyboard: Ctrl/⌘+Enter analyses, 1/2/3 switch piles, E edits the
+focused item, Ctrl/⌘+Shift+C copies the brief, ? lists them all. In development,
+http://localhost:5173/dev/components shows every interface component in its states.
+
+### Try the engine from the command line
+
+```bash
+npm run analyze -- --sample modern-website          # full engine with the AI (keys in backend/.env)
+npm run analyze -- --text "…" --mock                # full engine with the stand-in AI, no key needed
+npm run analyze:rules -- --sample bakery-hinglish --brief   # rules only, plus the composed brief
+npm run analyze:rules -- --all                               # every sample in data/samples.json
+```
 
 ## Tech stack
 
@@ -185,19 +226,30 @@ phone on slow 4G), served with compression:
   primitives (accessible dialogs, menus, tabs), Motion (animation), sonner (toasts), lucide (icons),
   `@react-pdf/renderer` (PDF, loaded on first use), JSZip (chat exports), `vite-plugin-pwa` (install and
   offline); fonts self-hosted: Newsreader, Hanken Grotesk, Kalam and Noto Devanagari (SIL Open Font License)
-- **API:** Node.js, Express, Zod, pino, helmet, express-rate-limit, lru-cache, p-limit
+- **API:** Node.js, Express, Zod, MongoDB driver, pino, helmet, express-rate-limit, lru-cache, p-limit
 - **AI:** Google Gemini API through `@google/genai` (`gemini-3.6-flash` for extraction,
   `gemini-3.5-flash-lite` for the readers, `gemini-embedding-001` for meaning), with Groq
   (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`) as the fallback; model ids are set in the environment
 - **Shared:** Zod schemas as the single source of truth for every type and API contract, and the pure
   TypeScript analysis engine (runs in the browser and in Node)
-- **Quality:** Vitest, Testing Library (happy-dom), supertest, ESLint, Prettier, GitHub Actions
+- **Hosting:** Vercel (web), Render (API), MongoDB Atlas (share links)
+- **Quality:** Vitest, Testing Library (happy-dom), supertest, Playwright, axe-core, ESLint, Prettier, GitHub
+  Actions
+
+## Round 3 roadmap
+
+1. **Client reply loop:** the client answers the brief's questions from a shared link, and the brief updates
+   itself with their words as new quotes, showing exactly what each answer changed.
+2. **Voice notes and screenshots as input:** WhatsApp voice notes and chat screenshots become briefs, with
+   every quote linked back to the moment in the recording or the message in the screenshot.
+3. **Trust report and coaching:** a public, automatically re-run accuracy report, and coaching tips for every
+   kind of flag.
 
 ## Disclosure
 
 AI coding tools were used during development, including for writing code, tests and documentation. Open-source
 libraries are used under their licences and are listed in each workspace's `package.json`.
 
-## Team
+## Credits
 
 Team Oasis: Vyom Vyas (solo).

@@ -67,7 +67,8 @@ export default defineConfig({
     port: 5173,
     // In development the API runs on :8787; proxying keeps requests same-origin (no CORS needed).
     proxy: {
-      '/api': 'http://localhost:8787',
+      // End-to-end tests point this at their own mock API.
+      '/api': process.env.API_PROXY_TARGET ?? 'http://localhost:8787',
     },
   },
 });

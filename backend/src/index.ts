@@ -3,7 +3,8 @@ import { describeLlmSetup, parseEnv } from './env';
 import { createLogger } from './logger';
 
 // Local development reads backend/.env if present; hosting platforms set real environment variables.
-if (process.env.NODE_ENV !== 'production') {
+// Tests run with their own settings (mock AI, in-memory share links), never the developer's keys.
+if (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test') {
   try {
     process.loadEnvFile();
   } catch {

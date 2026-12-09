@@ -32,7 +32,7 @@ export function SettingsPage() {
   const tab: Tab = requested && TABS.includes(requested) ? requested : 'profile';
 
   return (
-    <section className="mx-auto grid w-full max-w-doc gap-6">
+    <section className="mx-auto grid w-full max-w-doc grid-cols-[minmax(0,1fr)] gap-6">
       <PageTitle title={t('pages.settings.title')} />
       <h1 className="font-display-tight text-2xl md:text-3xl">{t('pages.settings.title')}</h1>
       <Tabs<Tab>

@@ -419,7 +419,10 @@ export function ReviewPage() {
   };
 
   const clientMode = view.mode === 'client';
-  const pileLabel = (p: Pile) => t(clientMode ? `status.client.${p}` : `status.${p}`);
+  // Client mode's full words are long; on a phone's tab bar they'd wrap to three lines, so tabs use short ones
+  // there (the cards keep the full wording).
+  const pileLabel = (p: Pile) =>
+    t(clientMode ? (phone ? `status.clientShort.${p}` : `status.client.${p}`) : `status.${p}`);
 
   return (
     <div className="grid gap-6">
@@ -487,7 +490,7 @@ export function ReviewPage() {
         )}
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
         {/* The client's words */}
         <aside aria-labelledby="original-title" className="lg:sticky lg:top-24 lg:self-start">
           <div

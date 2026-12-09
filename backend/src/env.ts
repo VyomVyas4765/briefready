@@ -30,6 +30,8 @@ export const EnvSchema = z
     GROQ_MODEL_READER: optionalString,
 
     MONGODB_URI: optionalString,
+    /** "memory" keeps share links in process memory (end-to-end tests); otherwise MongoDB when MONGODB_URI is set. */
+    SHARE_STORE: z.enum(['mongo', 'memory']).optional(),
     /** Comma-separated; `*` matches one subdomain label, e.g. https://*.vercel.app */
     ALLOWED_ORIGINS: z.string().default('http://localhost:5173'),
     PUBLIC_APP_URL: z.url().default('http://localhost:5173'),
