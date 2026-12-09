@@ -358,6 +358,8 @@ export const AnalysisSchema = z.object({
   notes: z.string().optional(),
   /** Set when the user edits the summary. */
   summaryOverride: z.string().optional(),
+  /** The client version's closing "next step", when the user rewrote it. */
+  nextStep: z.string().optional(),
   /** Slots the user marked "Not needed": hidden from Missing, questions and readiness. */
   dismissedSlots: z.array(z.string()).optional(),
   /** Generated questions the user deleted, so re-derivation doesn't bring them back. */

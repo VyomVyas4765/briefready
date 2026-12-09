@@ -24,6 +24,8 @@ function randomId(length: number): string {
 
 export function sharesRouter(env: Env, logger: Logger, store: ShareStore | null): Router {
   const router = Router();
+  const notFound = (res: express.Response) =>
+    res.status(404).json({ error: 'not_found', message: "This link doesn't exist." });
   const unavailable = (res: express.Response) =>
     res.status(503).json({
       error: 'shares_unavailable',
@@ -78,17 +80,11 @@ export function sharesRouter(env: Env, logger: Logger, store: ShareStore | null)
   router.get('/shares/:id', async (req, res) => {
     res.set('X-Robots-Tag', 'noindex');
     res.set('Cache-Control', 'no-store');
-    if (!ShareIdSchema.safeParse(req.params.id).success) {
-      res.status(404).json({ error: 'not_found', message: "This link doesn't exist." });
-      return;
-    }
+    if (!ShareIdSchema.safeParse(req.params.id).success) return void notFound(res);
     if (!store) return void unavailable(res);
     try {
       const record = await store.get(req.params.id);
-      if (!record) {
-        res.status(404).json({ error: 'not_found', message: "This link doesn't exist." });
-        return;
-      }
+      if (!record) return void notFound(res);
       if (record.revokedAt || record.expiresAt.getTime() <= Date.now()) {
         res.status(410).json({ error: 'expired', message: 'This link has expired.' });
         return;
@@ -106,17 +102,11 @@ export function sharesRouter(env: Env, logger: Logger, store: ShareStore | null)
 
   router.delete('/shares/:id', async (req, res) => {
     const token = req.get('x-delete-token') ?? '';
-    if (!ShareIdSchema.safeParse(req.params.id).success) {
-      res.status(404).json({ error: 'not_found', message: "This link doesn't exist." });
-      return;
-    }
+    if (!ShareIdSchema.safeParse(req.params.id).success) return void notFound(res);
     if (!store) return void unavailable(res);
     try {
       const record = await store.get(req.params.id);
-      if (!record) {
-        res.status(404).json({ error: 'not_found', message: "This link doesn't exist." });
-        return;
-      }
+      if (!record) return void notFound(res);
       const expected = Buffer.from(record.deleteTokenHash, 'hex');
       const given = Buffer.from(hashToken(token), 'hex');
       if (!token || !timingSafeEqual(expected, given)) {

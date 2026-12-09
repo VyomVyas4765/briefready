@@ -2,9 +2,18 @@
  * Composes the brief document from an analysis. The summary is built only from templates and confirmed
  * facts, so it can never state something the client didn't say.
  */
-import { lexicon } from '../data';
+import { getProjectType, lexicon } from '../data';
 import { unmask as unmaskText } from '../input/mask';
+import { isHedged } from '../text/wording';
 import type { Analysis, BriefDoc, BriefItem, BriefSection, Mode, Point } from '../types';
+
+/**
+ * The decisions a brief counts as Missing: the core ones for the project type. Extras ("also worth asking")
+ * are listed on Review but never counted, so every screen and export shows the same number.
+ */
+export function coreMissing(analysis: Analysis): Analysis['missing'] {
+  return analysis.missing.filter((item) => item.tier === 'core');
+}
 
 export interface Profile {
   name?: string;
@@ -49,6 +58,11 @@ const HEADINGS: Record<Mode, Record<BriefSection['id'], string>> = {
     inclusions: 'Included or not',
     assumptions: 'Assumptions',
     notes: 'Notes',
+    understood: 'What I understood',
+    scope: 'Scope',
+    open: 'Before I can quote',
+    signoff: 'Sign-off',
+    nextStep: 'Next step',
   },
   client: {
     summary: 'Summary',
@@ -62,6 +76,11 @@ const HEADINGS: Record<Mode, Record<BriefSection['id'], string>> = {
     inclusions: 'Included or not',
     assumptions: 'Assumptions',
     notes: 'Notes',
+    understood: 'What your request says',
+    scope: 'Scope',
+    open: 'Still to decide',
+    signoff: 'Sign-off',
+    nextStep: 'Next step',
   },
 };
 
@@ -126,20 +145,32 @@ export function composeSummary(analysis: Analysis, u: (text: string) => string =
   const client = analysis.mode === 'client';
   if (analysis.readiness.band === 'not_applicable')
     return "This doesn't look like a project request.";
+  // "The client wants …" only lists firm deliverables: "might want an app later" is not a want.
   const deliverables = analysis.points
-    .filter((point) => point.status === 'confirmed' && point.kind === 'deliverable')
+    .filter(
+      (point) =>
+        point.status === 'confirmed' &&
+        point.kind === 'deliverable' &&
+        !isHedged(point.statement, point.quotes[0]?.text),
+    )
     .map((point) => lowerFirst(asThing(u(point.statement))));
   const confirmed = analysis.points.filter((point) => point.status === 'confirmed').length;
   const unclear = analysis.points.filter((point) => point.status === 'unclear').length;
-  const missing = analysis.missing.filter((item) => item.tier === 'core').length;
+  const missing = coreMissing(analysis).length;
 
+  // Without a confirmed deliverable (e.g. the user turned it into their own assumption), the project type the
+  // client's words point to still says what kind of work this is.
+  const type = analysis.projectTypes[0]?.id;
+  const typeLabel = type && type !== 'other' ? getProjectType(type).label.toLowerCase() : undefined;
   const first = deliverables.length
     ? client
       ? `Your request asks for ${joinNatural(deliverables)}.`
       : `The client wants ${joinNatural(deliverables)}.`
-    : client
-      ? "Your request doesn't say yet what needs to be made."
-      : "The request doesn't say yet what needs to be made.";
+    : typeLabel
+      ? `This is ${/^[aeiou]/.test(typeLabel) ? 'an' : 'a'} ${typeLabel} project.`
+      : client
+        ? "Your request doesn't say yet what needs to be made."
+        : "The request doesn't say yet what needs to be made.";
   const second = client
     ? `${count(confirmed, 'detail is', 'details are')} clear, ${count(unclear, 'could', 'could')} be read different ways and ${count(missing, 'decision is', 'decisions are')} not in your request yet.`
     : `${count(confirmed, 'detail is', 'details are')} confirmed, ${count(unclear, 'needs', 'need')} clarifying and ${count(missing, 'decision is', 'decisions are')} still open.`;
@@ -154,6 +185,30 @@ export function composeSummary(analysis: Analysis, u: (text: string) => string =
 function quoteOf(point: Point, u: (text: string) => string): string | undefined {
   const quote = point.quotes[0]?.text;
   return quote ? u(quote) : undefined;
+}
+
+/**
+ * Who approves, how many rounds of changes, and what "done" means: from the client's own words when they
+ * said it, otherwise "To be agreed" (never filled in for them).
+ */
+export function composeSignoff(analysis: Analysis, u: (text: string) => string): BriefItem[] {
+  const said = (slots: readonly string[]) =>
+    analysis.points.find((p) => p.status === 'confirmed' && slots.includes(p.slotId));
+  const row = (id: string, text: string, point: Point | undefined): BriefItem => {
+    const item: BriefItem = { id, text, detail: point ? u(point.statement) : 'To be agreed' };
+    const quote = point && quoteOf(point, u);
+    if (quote) item.quote = quote;
+    return item;
+  };
+  return [
+    row('signoff-approval', 'Who approves the work', said(['sign_off', 'approvals'])),
+    row('signoff-revisions', 'Rounds of changes', said(['revisions'])),
+    {
+      id: 'signoff-done',
+      text: 'Done when',
+      detail: 'To be agreed for each item in the scope, before work starts',
+    },
+  ];
 }
 
 /** A client's "yes" only makes sense next to the suggestion it answers. */
@@ -195,6 +250,8 @@ export function composeBrief(analysis: Analysis, options: ComposeOptions = {}): 
       if (quote) item.quote = quote;
       const context = replyContext(point, analysis, u);
       if (context) item.detail = context;
+      else if (point.kind === 'deliverable' && isHedged(point.statement, point.quotes[0]?.text))
+        item.detail = 'Mentioned as a possibility, for later: not part of the scope yet.';
       return item;
     }),
   });
@@ -207,24 +264,29 @@ export function composeBrief(analysis: Analysis, options: ComposeOptions = {}): 
       if (point.flags.includes('contradiction')) {
         item.detail = 'Mentioned in two different ways.';
       } else if (readings.length) {
-        const label = point.ambiguity?.method === 'lexicon' ? 'Common readings' : 'Could mean';
+        // The AI readers' own readings (with how many gave each), then the usual readings of the word.
         const total = point.ambiguity?.readers ?? 0;
-        item.detail = `${label}: ${readings
-          .map((r) => (r.count && total ? `${r.text} (${r.count} of ${total})` : r.text))
-          .join(' · ')}`;
+        const read = readings.filter((r) => r.count && total);
+        const usual = readings.filter((r) => !r.count || !total);
+        item.detail = [
+          read.length &&
+            `AI readers: ${read.map((r) => `${r.text} (${r.count} of ${total})`).join(' · ')}`,
+          usual.length &&
+            `${read.length ? 'Other common readings' : 'Common readings'}: ${usual.map((r) => r.text).join(' · ')}`,
+        ]
+          .filter(Boolean)
+          .join('. ');
       }
       return item;
     }),
   });
   section('missing', {
-    items: analysis.missing
-      .filter((item) => item.tier === 'core')
-      .map((item) => ({
-        id: item.id,
-        text: item.label,
-        tag: 'Missing' as const,
-        detail: item.why,
-      })),
+    items: coreMissing(analysis).map((item) => ({
+      id: item.id,
+      text: item.label,
+      tag: 'Missing' as const,
+      detail: item.why,
+    })),
   });
   section('checklist', {
     items: analysis.checklist.map((item) => ({
@@ -272,6 +334,9 @@ export function composeBrief(analysis: Analysis, options: ComposeOptions = {}): 
       }),
     });
   }
+  if (mode === 'freelancer' && analysis.readiness.band !== 'not_applicable') {
+    section('signoff', { items: composeSignoff(analysis, u) });
+  }
   const assumptions = byStatus('assumption');
   if (assumptions.length) {
     section('assumptions', {
@@ -286,7 +351,7 @@ export function composeBrief(analysis: Analysis, options: ComposeOptions = {}): 
 
   const confirmed = byStatus('confirmed').length;
   const unclear = byStatus('unclear').length;
-  const missing = analysis.missing.filter((item) => item.tier === 'core').length;
+  const missing = coreMissing(analysis).length;
   const band = BAND_LABEL[mode][analysis.readiness.band];
   const counts =
     mode === 'client'
@@ -295,6 +360,8 @@ export function composeBrief(analysis: Analysis, options: ComposeOptions = {}): 
   const statusLine = analysis.readiness.band === 'not_applicable' ? band : `${band} · ${counts}`;
 
   const doc: BriefDoc = {
+    // The full analysis is the freelancer's working document: renderers mark it as not for the client.
+    ...(mode === 'freelancer' ? { audience: 'internal' as const } : {}),
     title: u(analysis.title),
     statusLine,
     date: formatBriefDate(options.date ?? new Date(analysis.updatedAt)),

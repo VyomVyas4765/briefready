@@ -650,7 +650,7 @@
   "checklist": [
     {
       "id": "chk-ai-deliverable-deliverable-0-26",
-      "label": "The client wants a gym app.",
+      "label": "Gym app",
       "status": "confirmed",
       "done": false,
       "refId": "ai-deliverable-deliverable-0-26",
@@ -658,7 +658,7 @@
     },
     {
       "id": "chk-ai-features-feature-59-83",
-      "label": "Members should be able to book classes.",
+      "label": "Members should be able to book classes",
       "status": "confirmed",
       "done": false,
       "refId": "ai-features-feature-59-83",
@@ -666,7 +666,7 @@
     },
     {
       "id": "chk-ai-features-feature-88-108",
-      "label": "Members should be able to track workouts.",
+      "label": "Members should be able to track workouts",
       "status": "confirmed",
       "done": false,
       "refId": "ai-features-feature-88-108",

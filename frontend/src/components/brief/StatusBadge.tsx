@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { cx } from '../../lib/cx';
 
-export type BadgeStatus = 'confirmed' | 'unclear' | 'missing' | 'assumption' | 'tbc';
+export type BadgeStatus = 'confirmed' | 'unclear' | 'missing' | 'assumption' | 'tbc' | 'later';
 
 const STYLE: Record<BadgeStatus, string> = {
   confirmed: 'bg-confirmed-bg text-confirmed',
@@ -9,11 +9,13 @@ const STYLE: Record<BadgeStatus, string> = {
   missing: 'bg-missing-bg text-missing',
   assumption: 'bg-assumption-bg text-assumption',
   tbc: 'bg-tbc-bg text-tbc shadow-control',
+  later: 'bg-surface-2 text-text-muted',
 };
 
 /**
  * The line glyph that goes with each status, so it never relies on colour alone (docs/05 §4): solid for
- * Confirmed, wavy for Unclear, dotted for Missing, dashed for Assumption, a ring for To be confirmed.
+ * Confirmed, wavy for Unclear, dotted for Missing, dashed for Assumption, a ring for To be confirmed, an
+ * arrow for Later.
  */
 export function StatusGlyph({ status, className }: { status: BadgeStatus; className?: string }) {
   const common = {
@@ -35,6 +37,7 @@ export function StatusGlyph({ status, className }: { status: BadgeStatus; classN
       )}
       {status === 'assumption' && <path d="M1 4h14" {...common} strokeDasharray="3 2.6" />}
       {status === 'tbc' && <circle cx="8" cy="4" r="3" {...common} strokeWidth={1.8} />}
+      {status === 'later' && <path d="M1 4h12M10 1.5 13 4l-3 2.5" {...common} strokeWidth={1.8} />}
     </svg>
   );
 }

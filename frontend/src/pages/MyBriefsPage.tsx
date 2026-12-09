@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { PageTitle } from '../components/PageTitle';
+import { BriefMeta } from '../components/brief/RecentBriefs';
 import { Button } from '../components/ui/Button';
 import { Chip } from '../components/ui/Chip';
 import { DropdownMenu } from '../components/ui/Overlays';
@@ -14,19 +15,13 @@ import { toast } from '../components/ui/Toaster';
 import type { BriefRow } from '../db/db';
 import { allBriefs, deleteBrief, saveBrief } from '../db/db';
 import { cx } from '../lib/cx';
-import { relativeDate, unmasker } from '../lib/display';
+import { unmasker } from '../lib/display';
 import type { SampleInfo } from '../lib/samples';
 import { loadSampleIndex, sampleAnalysisId } from '../lib/samples';
 
 type Band = Analysis['readiness']['band'];
 type Sort = 'newest' | 'oldest' | 'readiness';
 
-const BAND_STYLE: Record<Band, string> = {
-  not_ready: 'bg-missing-bg text-missing',
-  almost: 'bg-unclear-bg text-unclear',
-  ready: 'bg-confirmed-bg text-confirmed',
-  not_applicable: 'bg-surface-2 text-text-muted',
-};
 const BANDS: Band[] = ['not_ready', 'almost', 'ready'];
 
 /** My briefs (docs/04 §5.5): everything saved on this device, searchable and sortable. */
@@ -223,8 +218,6 @@ function BriefTile({
   const navigate = useNavigate();
   const a = row.analysis;
   const u = unmasker(a);
-  const count = (status: string) => a.points.filter((p) => p.status === status).length;
-  const typeLabel = decisionMaps.projectTypes.find((p) => p.id === row.projectType)?.label ?? '';
   return (
     <article className="relative grid h-full content-start gap-2 rounded-lg bg-bg p-4 pr-12 shadow-card transition-[transform,box-shadow] duration-200 focus-within:shadow-focus hover:-translate-y-0.5 hover:shadow-float">
       <Link
@@ -233,22 +226,7 @@ function BriefTile({
       >
         {u(row.title)}
       </Link>
-      <span className="text-meta text-text-muted">
-        {typeLabel} · {relativeDate(row.updatedAt)}
-        {a.mode === 'client' ? ` · ${t('briefs.clientMode')}` : ''}
-      </span>
-      <span className="flex flex-wrap items-center gap-2 text-meta text-text-muted">
-        <span
-          className={cx('rounded-full px-2 py-0.5 text-xs font-semibold', BAND_STYLE[row.band])}
-        >
-          {t(`readiness.${row.band}`)}
-        </span>
-        {t('home.counts', {
-          confirmed: count('confirmed'),
-          unclear: count('unclear'),
-          missing: a.missing.length,
-        })}
-      </span>
+      <BriefMeta row={row} />
       <div className="absolute top-2 right-2 z-10">
         <DropdownMenu
           trigger={

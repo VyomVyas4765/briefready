@@ -647,7 +647,7 @@
   "checklist": [
     {
       "id": "chk-ai-deliverable-deliverable-0-35",
-      "label": "The client needs a booking system for their salon.",
+      "label": "Booking system for their salon",
       "status": "confirmed",
       "done": false,
       "refId": "ai-deliverable-deliverable-0-35",
@@ -655,7 +655,7 @@
     },
     {
       "id": "chk-ai-features-feature-36-70",
-      "label": "Customers must be able to book slots online.",
+      "label": "Customers must be able to book slots online",
       "status": "confirmed",
       "done": false,
       "refId": "ai-features-feature-36-70",
@@ -663,7 +663,7 @@
     },
     {
       "id": "chk-ai-features-feature-72-107",
-      "label": "Staff should be able to view their appointments.",
+      "label": "Staff should be able to view their appointments",
       "status": "confirmed",
       "done": false,
       "refId": "ai-features-feature-72-107",

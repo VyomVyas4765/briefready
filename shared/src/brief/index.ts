@@ -1,5 +1,6 @@
 export {
   composeBrief,
+  coreMissing,
   sectionHeading,
   composeSummary,
   formatBriefDate,
@@ -7,4 +8,5 @@ export {
   type Profile,
 } from './compose';
 export { toMarkdown, toPlainText, toWhatsApp } from './exports';
+export { composeClientBrief, defaultNextStep } from './clientBrief';
 export { composeImprovedRequest } from './improvedRequest';

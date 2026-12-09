@@ -61,6 +61,8 @@ export {
 } from './gap/phrases';
 export { clientScopes, relevantSlots, slotStates } from './derive/context';
 export { deriveAll, type AnalysisDraft } from './derive/deriveAll';
+export { emptyAids } from './derive/aids';
+export { deliverableLabel, isHedged } from './text/wording';
 export {
   rulesPipeline,
   prepareTextInput,
@@ -72,6 +74,9 @@ export {
 // Brief, exports and tools
 export {
   composeBrief,
+  composeClientBrief,
+  defaultNextStep,
+  coreMissing,
   sectionHeading,
   composeSummary,
   composeImprovedRequest,

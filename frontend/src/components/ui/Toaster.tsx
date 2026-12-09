@@ -1,17 +1,20 @@
 import { Toaster as Sonner } from 'sonner';
+import { useIsPhone } from '../../lib/useOnline';
 
 export { toast } from 'sonner';
 
 /**
- * Toasts ("Copied", "Deleted · Undo"), styled as small ink pills. Bottom centre, above the phone tab bar.
+ * Toasts ("Copied", "Deleted · Undo"), styled as small ink pills. Bottom centre on larger screens; at the top
+ * on phones, where the bottom holds the action bar, menus and sheets a toast would otherwise cover.
  * Undo toasts pass `duration: 6000` (docs/04 §6).
  */
 export function Toaster() {
+  const phone = useIsPhone();
   return (
     <Sonner
-      position="bottom-center"
+      position={phone ? 'top-center' : 'bottom-center'}
       offset={24}
-      mobileOffset={{ bottom: 'calc(84px + env(safe-area-inset-bottom))' }}
+      mobileOffset={{ top: 'calc(12px + env(safe-area-inset-top))' }}
       gap={8}
       // Undo toasts can follow each other quickly: show them all at full size, so each Undo stays usable.
       expand

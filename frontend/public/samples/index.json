@@ -79,7 +79,7 @@
       "mode": "freelancer",
       "kind": "chat",
       "tags": ["Chat export", "Contradictions", "Hinglish"],
-      "excerpt": ""
+      "excerpt": "5 pages chahiye - home, about, menu, gallery, contact"
     },
     {
       "id": "chat-gym",
@@ -89,7 +89,7 @@
       "mode": "freelancer",
       "kind": "chat",
       "tags": ["Chat export", "Mobile app"],
-      "excerpt": ""
+      "excerpt": "We need an app for our gym, members should be able to book classes and track workouts"
     },
     {
       "id": "make-app",

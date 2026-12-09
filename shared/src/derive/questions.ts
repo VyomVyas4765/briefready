@@ -3,6 +3,7 @@
  * shown. Questions the user edited or added keep their place and count toward the 7.
  */
 import { ENGINE } from '../config';
+import { formatDay, nextFestival } from '../text/festivals';
 import { escapeRegExp } from '../text/terms';
 import type { Contradiction, MissingItem, Point, Question } from '../types';
 import { contradictionOptions } from './contradictions';
@@ -43,6 +44,8 @@ export function deriveQuestions(args: {
   ctx: DeriveContext;
   /** No project type and no deliverable: "what needs to be made" must be asked first. */
   askDeliverableFirst?: boolean;
+  /** When the request was made: festival deadlines ("before Navratri") are dated from here. */
+  asOf?: Date;
 }): Question[] {
   const { ctx } = args;
   const orderOf = (slotId: string) => {
@@ -80,6 +83,30 @@ export function deriveQuestions(args: {
         source: { type: 'like', refId: point.id },
         slotId: point.slotId,
         impact: Math.max(3, weightOf(point.slotId) * 1.2),
+        order: orderOf(point.slotId),
+      });
+      continue;
+    }
+    // "Before Navratri": anyone knows roughly when that is, so ask to confirm the date rather than "by when?".
+    // The point stays Unclear until the client confirms; the date is BriefReady's reading.
+    const festival =
+      (point.slotId === 'deadline' || point.slotId === 'start_date') && args.asOf
+        ? nextFestival(point.quotes[0]?.text ?? point.statement, args.asOf)
+        : undefined;
+    if (festival) {
+      candidates.push({
+        id: `q-unclear-${point.slotId}`,
+        text: `${festival.label} starts on ${formatDay(festival.date)}. Do you need it live before then?`,
+        options: [
+          'Yes, before then',
+          'A week or two before',
+          'Around then is fine',
+          'A different date',
+        ],
+        allowOther: true,
+        source: { type: 'unclear', refId: point.id },
+        slotId: point.slotId,
+        impact: (slot?.weight ?? weightOf(point.slotId)) * 1.2,
         order: orderOf(point.slotId),
       });
       continue;

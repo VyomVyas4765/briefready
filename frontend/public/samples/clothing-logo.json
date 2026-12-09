@@ -442,18 +442,10 @@
   "checklist": [
     {
       "id": "chk-ai-deliverable-deliverable-0-33",
-      "label": "The client needs a logo for a clothing brand.",
+      "label": "Logo for a clothing brand",
       "status": "confirmed",
       "done": false,
       "refId": "ai-deliverable-deliverable-0-33",
-      "origin": "ai"
-    },
-    {
-      "id": "chk-ai-concepts_count-deliverable-66-97",
-      "label": "The client wants 2-3 initial options.",
-      "status": "confirmed",
-      "done": false,
-      "refId": "ai-concepts_count-deliverable-66-97",
       "origin": "ai"
     },
     {

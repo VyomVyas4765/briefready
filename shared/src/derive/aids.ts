@@ -1,3 +1,15 @@
+/** No aids at all: before derivation has run, or for text that isn't a project request. */
+export function emptyAids(): Aids {
+  return {
+    loadedWords: [],
+    inclusions: [],
+    likeRefs: [],
+    contradictions: [],
+    risks: [],
+    agreedPhrases: [],
+  };
+}
+
 /**
  * Review aids: loaded words, included-or-not, "like X" references, contradictions and risk flags. Each aid
  * carries its evidence (a quote) or says plainly that something isn't mentioned.

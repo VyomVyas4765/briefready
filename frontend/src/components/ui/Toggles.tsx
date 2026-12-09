@@ -92,7 +92,7 @@ export interface RadioOption<V extends string> {
   hint?: ReactNode;
 }
 
-/** A vertical list of choices, each a full-width row. */
+/** A labelled vertical list of choices, each a full-width row. */
 export function RadioGroup<V extends string>({
   label,
   value,
@@ -108,31 +108,36 @@ export function RadioGroup<V extends string>({
 }) {
   const base = useId();
   return (
-    <RadixRadio.Root
-      aria-label={label}
-      value={value}
-      onValueChange={(v) => onChange(v as V)}
-      className={cx('grid gap-1', className)}
-    >
-      {options.map((option) => {
-        const id = `${base}-${option.value}`;
-        return (
-          <div
-            key={option.value}
-            className="flex min-h-11 items-center gap-3 rounded-md px-3 py-2 transition-colors has-[[data-state=checked]]:bg-surface"
-          >
-            <RadixRadio.Item
-              id={id}
-              value={option.value}
-              className="grid size-5 shrink-0 place-items-center rounded-full bg-bg shadow-control data-[state=checked]:shadow-control-on"
-            />
-            <label htmlFor={id} className="grid cursor-pointer gap-0.5">
-              <span>{option.label}</span>
-              {option.hint && <span className="text-sm text-text-muted">{option.hint}</span>}
-            </label>
-          </div>
-        );
-      })}
-    </RadixRadio.Root>
+    <div className={cx('grid gap-1.5', className)}>
+      <span id={`${base}-label`} className="font-medium">
+        {label}
+      </span>
+      <RadixRadio.Root
+        aria-labelledby={`${base}-label`}
+        value={value}
+        onValueChange={(v) => onChange(v as V)}
+        className="grid gap-1"
+      >
+        {options.map((option) => {
+          const id = `${base}-${option.value}`;
+          return (
+            <div
+              key={option.value}
+              className="flex min-h-11 items-center gap-3 rounded-md px-3 py-2 transition-colors has-[[data-state=checked]]:bg-surface"
+            >
+              <RadixRadio.Item
+                id={id}
+                value={option.value}
+                className="grid size-5 shrink-0 place-items-center rounded-full bg-bg shadow-control data-[state=checked]:shadow-control-on"
+              />
+              <label htmlFor={id} className="grid cursor-pointer gap-0.5">
+                <span>{option.label}</span>
+                {option.hint && <span className="text-sm text-text-muted">{option.hint}</span>}
+              </label>
+            </div>
+          );
+        })}
+      </RadixRadio.Root>
+    </div>
   );
 }

@@ -1,7 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`text exports > plain text: snapshot for the WhatsApp chat sample 1`] = `
-"WEBSITE BRIEF
+"MY NOTES · INTERNAL, NOT FOR THE CLIENT
+
+WEBSITE BRIEF
 Not ready to quote · 4 confirmed · 7 unclear · 8 missing
 
 SUMMARY
@@ -75,8 +77,8 @@ QUESTIONS FOR THE CLIENT
    Options: 5 pages / Ek page
 2. Earlier you mentioned "15k", later "10k". Which one should we go with?
    Options: 15k / 10k
-3. By what date do you need it live?
-   Options: Within 2 weeks / Within a month / 1–3 months / No fixed date
+3. Diwali starts on 29 October 2027. Do you need it live before then?
+   Options: Yes, before then / A week or two before / Around then is fine / A different date
 4. Will you provide the text for each page, or should it be written for you?
    Options: I'll provide it / Please write it / A mix of both
 5. Who will approve the final work, and what would make it 'done' for you?
@@ -105,11 +107,18 @@ INCLUDED OR NOT
 - Rounds of changes (Not mentioned yet)
 - Training or handover (Not mentioned yet)
 
+SIGN-OFF
+- Who approves the work: To be agreed
+- Rounds of changes: To be agreed
+- Done when: To be agreed for each item in the scope, before work starts
+
 Prepared with BriefReady · 5 Dec 2026"
 `;
 
 exports[`text exports > plain text: snapshot for the problem statement example 1`] = `
-"WEBSITE BRIEF
+"MY NOTES · INTERNAL, NOT FOR THE CLIENT
+
+WEBSITE BRIEF
 Not ready to quote · 1 confirmed · 2 unclear · 12 missing
 Prepared by Riya Sharma, Freelance web developer · 5 Dec 2026
 
@@ -184,6 +193,11 @@ INCLUDED OR NOT
 - SEO (Not mentioned yet)
 - Rounds of changes (Not mentioned yet)
 - Training or handover (Not mentioned yet)
+
+SIGN-OFF
+- Who approves the work: To be agreed
+- Rounds of changes: To be agreed
+- Done when: To be agreed for each item in the scope, before work starts
 
 Prepared by Riya Sharma, Freelance web developer with BriefReady · 5 Dec 2026"
 `;

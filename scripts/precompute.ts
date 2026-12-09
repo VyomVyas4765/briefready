@@ -64,6 +64,43 @@ function inputFor(sample: Sample): AnalysisInput {
   return prepareTextInput(sample.text ?? '');
 }
 
+/** What a sample card quotes: the request, or for a chat the client's own words (their longest early message). */
+function excerptFor(sample: Sample): string {
+  if (sample.kind === 'chat' && sample.chatFile) {
+    const chat = parseWhatsApp(readFileSync(join(root, 'data', sample.chatFile), 'utf8'));
+    const client = sample.clientSender ?? chat.suggestedClient;
+    const early = chat.messages
+      .filter((m) => m.sender === client && !m.media && m.text)
+      .slice(0, 6);
+    return early
+      .reduce((best, m) => (m.text.length > best.length ? m.text : best), '')
+      .slice(0, 160);
+  }
+  return (sample.text ?? '').slice(0, 160);
+}
+
+/** The index lists every sample (for the Home chips and the Examples page), whether or not it was rewritten. */
+function writeIndex(samples: Sample[]): void {
+  const index = samples.map((sample) => ({
+    id: sample.id,
+    title: sample.title,
+    chipLabel: sample.chipLabel ?? sample.title,
+    featured: Boolean(sample.featured),
+    mode: sample.mode,
+    kind: sample.kind,
+    tags: sample.tags ?? [],
+    excerpt: excerptFor(sample),
+  }));
+  writeFileSync(
+    join(OUT, 'index.json'),
+    `${JSON.stringify({ engineVersion: ENGINE_VERSION, samples: index }, null, 2)}\n`,
+  );
+}
+
+const readSamples = () =>
+  (JSON.parse(readFileSync(join(root, 'data', 'samples.json'), 'utf8')) as { samples: Sample[] })
+    .samples;
+
 /** Re-runs derivation on the saved samples (after a change to derivation code, not to the AI stages). */
 function rederive(only?: string): void {
   const index = JSON.parse(readFileSync(join(OUT, 'index.json'), 'utf8')) as {
@@ -80,6 +117,7 @@ function rederive(only?: string): void {
       .join(', ');
     console.log(`✓ ${id}: ${changed || 'no change'}`);
   }
+  writeIndex(readSamples());
 }
 
 async function main(): Promise<void> {
@@ -99,9 +137,7 @@ async function main(): Promise<void> {
     : createLlmFromEnv(env, logger);
   if (!llm) throw new Error('No AI key configured. Add keys to backend/.env, or use --mock.');
 
-  const samples = (
-    JSON.parse(readFileSync(join(root, 'data', 'samples.json'), 'utf8')) as { samples: Sample[] }
-  ).samples;
+  const samples = readSamples();
   mkdirSync(OUT, { recursive: true });
   const caches = createCaches();
   let written = 0;
@@ -143,21 +179,7 @@ async function main(): Promise<void> {
     console.log(`✓ ${sample.id} (${seconds}s)`);
   }
 
-  // The index lists every sample (for the Home chips and the Examples page), whether or not it was rewritten.
-  const index = samples.map((sample) => ({
-    id: sample.id,
-    title: sample.title,
-    chipLabel: sample.chipLabel ?? sample.title,
-    featured: Boolean(sample.featured),
-    mode: sample.mode,
-    kind: sample.kind,
-    tags: sample.tags ?? [],
-    excerpt: (sample.text ?? '').slice(0, 160),
-  }));
-  writeFileSync(
-    join(OUT, 'index.json'),
-    `${JSON.stringify({ engineVersion: ENGINE_VERSION, samples: index }, null, 2)}\n`,
-  );
+  writeIndex(samples);
   console.log(
     `\n${written} sample(s) written to frontend/public/samples (engine ${ENGINE_VERSION}).`,
   );

@@ -12,6 +12,17 @@ keepApiWarm();
 // The browser's install offer fires once, early: catch it now so Home and Settings can offer it later.
 captureInstallOffer();
 
+// After a new release, a tab (or the installed app) still running the old one asks for files that no longer
+// exist, e.g. the PDF renderer, which loads on first use. Reload onto the new release instead of failing;
+// once per minute at most, so a real outage can't cause a reload loop.
+window.addEventListener('vite:preloadError', (event) => {
+  const last = Number(sessionStorage.getItem('briefready-reloaded-at') ?? 0);
+  if (Date.now() - last < 60_000) return;
+  event.preventDefault();
+  sessionStorage.setItem('briefready-reloaded-at', String(Date.now()));
+  window.location.reload();
+});
+
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element #root is missing from index.html');
 

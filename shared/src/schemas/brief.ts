@@ -1,4 +1,7 @@
-/** The composed brief: what exports, the PDF and shared links render. */
+/**
+ * The composed brief: what exports, the PDF and shared links render. Two audiences: the client version (what
+ * a freelancer sends: scope, open questions, sign-off, next step) and the internal one (the full analysis).
+ */
 import { z } from 'zod';
 
 export const BriefSectionIdSchema = z.enum([
@@ -13,6 +16,12 @@ export const BriefSectionIdSchema = z.enum([
   'inclusions',
   'assumptions',
   'notes',
+  // Client version
+  'understood',
+  'scope',
+  'open',
+  'signoff',
+  'nextStep',
 ]);
 
 export const BriefTagSchema = z.enum([
@@ -21,6 +30,7 @@ export const BriefTagSchema = z.enum([
   'Missing',
   'To be confirmed',
   'Assumption',
+  'Later',
 ]);
 
 export const BriefItemSchema = z.object({
@@ -31,6 +41,10 @@ export const BriefItemSchema = z.object({
   detail: z.string().optional(),
   options: z.array(z.string()).optional(),
   checked: z.boolean().optional(),
+  /** Client version: the question for an open topic. */
+  question: z.string().optional(),
+  /** Client version: what the client is asked to send for this topic. */
+  send: z.string().optional(),
 });
 
 export const BriefSectionSchema = z.object({
@@ -41,6 +55,8 @@ export const BriefSectionSchema = z.object({
 });
 
 export const BriefDocSchema = z.object({
+  /** `client`: safe to send. `internal`: the full analysis, for the freelancer only. */
+  audience: z.enum(['client', 'internal']).optional(),
   title: z.string(),
   statusLine: z.string(),
   preparedBy: z.string().optional(),

@@ -1,5 +1,6 @@
 /** Brief tools derived from the points: materials, readiness, draft sitemap, checklist and title. */
 import { contentWords, findAll } from '../text/terms';
+import { deliverableLabel, isHedged } from '../text/wording';
 import type { ChecklistItem, Material, Point, Question, Readiness, SitemapNode } from '../types';
 import { slotStates, type DeriveContext } from './context';
 
@@ -166,15 +167,18 @@ export function deriveChecklist(
       ...(old?.edited ? { label: old.label, edited: true } : {}),
     });
   };
+  const labels = new Set<string>();
   for (const point of points) {
     if (point.status !== 'confirmed') continue;
     if (point.kind !== 'deliverable' && point.kind !== 'page' && point.kind !== 'feature') continue;
     if (point.kind === 'page' && !point.statement.startsWith('Pages:') && point.origin === 'rules')
       continue;
-    // "A website" reads better as a checklist line without the article.
-    const label = point.statement.replace(/^An?\s+(\p{L})/u, (_, first: string) =>
-      first.toUpperCase(),
-    );
+    // "Maybe an app later" is not agreed work: the brief lists it under "Mentioned for later" instead.
+    if (isHedged(point.statement, point.quotes[0]?.text)) continue;
+    // A short label ("Online booking"), once: "A website" and "The client wants a website" are one line.
+    const label = deliverableLabel(point.statement);
+    if (labels.has(label.toLowerCase())) continue;
+    labels.add(label.toLowerCase());
     add({
       id: `chk-${point.id}`,
       label,
@@ -193,7 +197,8 @@ export function deriveChecklist(
         (set) =>
           words.length > 0 && words.filter((word) => set.has(word)).length / words.length >= 0.5,
       );
-      if (alreadyThere) return;
+      if (alreadyThere || labels.has(label.toLowerCase())) return;
+      labels.add(label.toLowerCase());
       add({
         id: `chk-tbc-${typeId}-${index}`,
         label,

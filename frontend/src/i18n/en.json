@@ -43,6 +43,7 @@
     "missing": "Missing",
     "assumption": "Assumption",
     "tbc": "To be confirmed",
+    "later": "Later",
     "client": {
       "confirmed": "Clear",
       "unclear": "Could be read different ways",
@@ -97,7 +98,7 @@
     },
     "notesPlaceholder": "Anything agreed on a call, open points, next steps…",
     "copy": "Copy",
-    "copyText": "Copy brief",
+    "copyText": "Copy for client",
     "copyWhatsApp": "Copy for WhatsApp",
     "copyMarkdown": "Copy Markdown",
     "downloadMd": "Download .md",
@@ -112,6 +113,41 @@
     "exportPdf": "Export PDF",
     "preparingPdf": "Preparing PDF…",
     "pdfReady": "PDF downloaded",
+    "pdfMade": "Your PDF is ready.",
+    "copyNotes": "Copy my notes (full analysis)",
+    "pdfClient": "Client copy (PDF)",
+    "pdfClientHint": "Safe to send: scope, questions, sign-off and next step.",
+    "pdfMine": "My copy (PDF, internal)",
+    "pdfMineHint": "The full analysis: readiness, AI readings, assumptions and notes.",
+    "internalBanner": "My notes · internal, not for the client",
+    "pleaseSend": "Please send:",
+    "viewLabel": "Brief view",
+    "sectionsLabel": "Brief sections",
+    "atAGlance": "At a glance",
+    "glanceRequirements": "{{confirmed}} confirmed · {{unclear}} unclear · {{missing}} missing",
+    "glanceScope": "{{count}} items in scope",
+    "glanceQuestions": "{{count}} questions to ask",
+    "showAll": "Show all {{count}}",
+    "showFewer": "Show fewer",
+    "tab": {
+      "overview": "Overview",
+      "requirements": "Requirements",
+      "scope": "Scope",
+      "questions": "Questions",
+      "more": "More"
+    },
+    "ctab": {
+      "overview": "Overview",
+      "scope": "Scope",
+      "open": "Before I can quote",
+      "signoff": "Sign-off and next step"
+    },
+    "viewEdit": "Edit brief",
+    "viewClient": "Client view",
+    "editViewNote": "Your working copy. Copy, PDF and share links send the client version.",
+    "clientViewNote": "Exactly what your client gets: no readiness score, notes, assumptions or AI reasoning.",
+    "nextStepLabel": "Next step: your closing message to the client",
+    "pdfShare": "Share PDF",
     "pdfFailed": "Couldn't make the PDF. Try again, or copy the brief instead.",
     "locateHint": "(show in the original request)"
   },
@@ -246,70 +282,26 @@
     "iosStep1": "Tap the Share button in Safari’s toolbar.",
     "iosStep2": "Choose “Add to Home Screen”, then Add."
   },
-  "placeholder": {
-    "inProgress": "Being written…",
-    "reference": "Reference: {{id}}"
-  },
-  "apiStatus": {
-    "checking": "Checking the API…",
-    "connected": "API connected · engine {{version}}",
-    "unavailable": "API unavailable"
-  },
   "shared": {
     "header": "Shared via BriefReady",
     "makeYourOwn": "Make your own brief"
   },
   "pages": {
-    "landing": {
-      "title": "Know what your client actually asked for.",
-      "body": "BriefReady sorts a client's message into what they said, what's unclear and what's missing, then gives you the questions to ask. It never fills the gaps with guesses.",
-      "cta": "Try BriefReady, free",
-      "example": "See an example",
-      "fine": "No sign-up. Your briefs stay on your device."
-    },
     "home": {
-      "title": "Paste a client's request",
       "body": "Contact details are masked before analysis. Briefs are saved on this device unless you share a link."
     },
     "review": {
-      "title": "Review",
-      "body": "What's confirmed, what's unclear and what's missing will appear here."
-    },
-    "brief": {
-      "title": "Brief",
-      "body": "The editable draft brief will appear here."
+      "title": "Review"
     },
     "briefs": {
-      "title": "My briefs",
-      "body": "Saved on this device only."
+      "title": "My briefs"
     },
     "examples": {
       "title": "Examples",
       "body": "Real-world style requests to try. Each one opens instantly."
     },
     "settings": {
-      "title": "Settings",
-      "body": "Profile, preferences, privacy and data."
-    },
-    "shared": {
-      "title": "Shared brief",
-      "body": "A read-only brief will appear here."
-    },
-    "privacy": {
-      "title": "Privacy policy",
-      "body": "How BriefReady handles your data, in plain words."
-    },
-    "terms": {
-      "title": "Terms",
-      "body": "The terms for using BriefReady."
-    },
-    "about": {
-      "title": "About BriefReady",
-      "body": "Made by Team Oasis for CodeAstra India 2026."
-    },
-    "shareTarget": {
-      "title": "Opening BriefReady…",
-      "body": "Text shared from another app will open here, ready to analyse."
+      "title": "Settings"
     },
     "notFound": {
       "title": "This page wandered off.",
@@ -462,10 +454,10 @@
     "button": "Share link",
     "short": "Share",
     "title": "Share this brief",
-    "body": "Create a link anyone can open for 7 days. They see the brief only, never your original message.",
+    "body": "Create a link anyone can open for 7 days. It shows the client version: no readiness score, notes, assumptions or AI reasoning.",
     "readyBody": "Anyone with this link can read the brief.",
     "hideContacts": "Hide contact details",
-    "hideContactsHint": "Phone numbers, emails and names stay as [PHONE_1] and so on.",
+    "hideContactsHint": "Phone numbers, emails and names show as \"[phone number hidden]\" and so on.",
     "create": "Create link",
     "creating": "Creating…",
     "failed": "Couldn't create a link right now. Your brief is safe on this device; try again in a moment.",

@@ -3,7 +3,11 @@ import {
   checkEdit,
   checkReply,
   composeBrief,
+  composeClientBrief,
   composeImprovedRequest,
+  coreMissing,
+  deliverableLabel,
+  isHedged,
   deriveAll,
   keepAsAssumption,
   prepareTextInput,
@@ -35,6 +39,7 @@ describe('composeBrief', () => {
       'questions',
       'materials',
       'inclusions',
+      'signoff',
     ]);
   });
 
@@ -42,6 +47,40 @@ describe('composeBrief', () => {
     const doc = composeBrief(sample('modern-website'));
     expect(doc.sections[0]?.text).toBe(
       "The client wants a website. 1 detail is confirmed, 2 need clarifying and 12 decisions are still open. It isn't ready to quote yet.",
+    );
+  });
+
+  it('never summarises a hedged deliverable as something the client wants', () => {
+    const base = sample('modern-website');
+    const point = base.points.find((p) => p.status === 'confirmed' && p.kind === 'deliverable')!;
+    const hedged = { ...point, id: 'p-hedged', statement: 'The client might want an app later.' };
+    const doc = composeBrief(deriveAll({ ...base, points: [...base.points, hedged] }));
+    const summary = doc.sections.find((s) => s.id === 'summary')!.text!;
+    expect(summary).toMatch(/^The client wants a website\. /);
+    expect(summary).not.toMatch(/might|app later/);
+  });
+
+  it('falls back to the project type when no deliverable is confirmed', () => {
+    const base = sample('modern-website');
+    const analysis = deriveAll({
+      ...base,
+      points: base.points.map((p) =>
+        p.kind === 'deliverable' ? keepAsAssumption(p, 'A website with booking, ₹80,000') : p,
+      ),
+    });
+    const summary = composeBrief(analysis).sections.find((s) => s.id === 'summary')!.text!;
+    expect(summary).toMatch(/^This is a website project\. /);
+  });
+
+  it('counts core Missing decisions only, the same in the brief and in coreMissing', () => {
+    const analysis = sample('modern-website');
+    const doc = composeBrief(analysis);
+    expect(analysis.missing.some((m) => m.tier === 'extra')).toBe(true);
+    expect(doc.sections.find((s) => s.id === 'missing')!.items).toHaveLength(
+      coreMissing(analysis).length,
+    );
+    expect(doc.sections[0]?.text).toContain(
+      `${coreMissing(analysis).length} decisions are still open`,
     );
   });
 
@@ -91,6 +130,97 @@ describe('composeBrief', () => {
     )?.text;
     expect(masked).toContain('[PHONE_1]');
     expect(unmasked).toContain('9876543210');
+  });
+});
+
+describe('client version', () => {
+  const withNotes = () => {
+    const base = sample('bakery-hinglish');
+    const point = base.points.find((p) => p.status === 'confirmed')!;
+    return deriveAll({
+      ...base,
+      notes: 'Private: quote at least 40k.',
+      points: [
+        ...base.points,
+        keepAsAssumption({ ...point, id: 'p-mine' }, 'Budget ₹40,000', 'My guess'),
+        {
+          ...point,
+          id: 'p-later',
+          kind: 'deliverable' as const,
+          statement: 'The client might want an app later.',
+          quotes: [{ text: 'app later', span: { start: 0, end: 9 }, match: 'exact' as const }],
+        },
+      ],
+    });
+  };
+
+  it('leaves out everything that is the freelancer’s own working', () => {
+    const text = toPlainText(composeClientBrief(withNotes()));
+    expect(text).not.toMatch(
+      /ready to quote|readiness|\d+ of \d+|assumption|40k|₹40,000|My guess|MY NOTES/i,
+    );
+    expect(text).toContain('BEFORE I CAN QUOTE');
+    expect(text).toContain('NEXT STEP');
+  });
+
+  it('lists each open topic once, with its question and what to send', () => {
+    const doc = composeClientBrief(withNotes());
+    const open = doc.sections.find((s) => s.id === 'open')!.items!;
+    const asked = open.filter((item) => item.question);
+    expect(asked.length).toBe(withNotes().questions.filter((q) => q.visible).length);
+    const topics = open.map((item) => item.text);
+    expect(new Set(topics).size).toBe(topics.length);
+    // A material appears once, under its topic or in "What to send", never both.
+    const sends = doc.sections
+      .flatMap((s) => s.items ?? [])
+      .flatMap((i) => i.send?.split(', ') ?? []);
+    const listed = doc.sections.find((s) => s.id === 'materials')?.items?.map((i) => i.text) ?? [];
+    expect(sends.filter((label) => listed.includes(label))).toEqual([]);
+  });
+
+  it('puts "maybe later" work under Later, not in the agreed scope', () => {
+    const doc = composeClientBrief(withNotes());
+    const scope = doc.sections.find((s) => s.id === 'scope')!.items!;
+    expect(scope.find((i) => i.tag === 'Later')?.text).toBe('App');
+    expect(scope.filter((i) => i.tag === 'Confirmed').map((i) => i.text)).not.toContain('App');
+  });
+
+  it('speaks to the client, and never asks a sign-off question twice', () => {
+    const doc = composeClientBrief(withNotes());
+    const text = toPlainText(doc);
+    expect(text).not.toMatch(/the client/i);
+    const asked = doc.sections.find((s) => s.id === 'open')!.items!.map((i) => i.text);
+    const signoff = doc.sections.find((s) => s.id === 'signoff')!.items!.map((i) => i.text);
+    if (asked.includes('Approval')) expect(signoff).not.toContain('Who approves the work');
+    expect(signoff).toContain('Done when');
+  });
+
+  it('uses the user’s own closing message when they wrote one', () => {
+    const doc = composeClientBrief({ ...withNotes(), nextStep: 'Call me on Monday.' });
+    expect(doc.sections.find((s) => s.id === 'nextStep')!.text).toBe('Call me on Monday.');
+  });
+
+  it('marks the full analysis as internal', () => {
+    expect(composeBrief(withNotes()).audience).toBe('internal');
+    expect(composeClientBrief(withNotes()).audience).toBe('client');
+  });
+});
+
+describe('deliverable labels', () => {
+  it('turns statements into short labels and keeps other shapes as they are', () => {
+    expect(deliverableLabel('The website needs online booking.')).toBe('Online booking');
+    expect(deliverableLabel('A website')).toBe('Website');
+    expect(deliverableLabel('Create an app for tuition classes.')).toBe('App for tuition classes');
+    expect(deliverableLabel('Parents can view attendance and fees.')).toBe(
+      'Parents can view attendance and fees',
+    );
+    expect(deliverableLabel('Pages: Home, About, Contact')).toBe('Pages: Home, About, Contact');
+  });
+
+  it('spots possibilities but not the month of May', () => {
+    expect(isHedged('The client might want an app later.')).toBe(true);
+    expect(isHedged('A website', 'maybe a website')).toBe(true);
+    expect(isHedged('Launch by May 15')).toBe(false);
   });
 });
 

@@ -18,6 +18,7 @@ const TAG: Record<NonNullable<BriefItem['tag']>, { fg: string; bg: string }> = {
   Missing: { fg: '#ae3443', bg: '#f8e3e5' },
   Assumption: { fg: '#575e6e', bg: '#ecedf1' },
   'To be confirmed': { fg: '#565b69', bg: '#ffffff' },
+  Later: { fg: '#565b69', bg: '#efeee8' },
 };
 
 let registered = false;
@@ -51,6 +52,19 @@ const s = StyleSheet.create({
     color: INK,
   },
   brand: { fontSize: 9, color: ACCENT, fontWeight: 600, letterSpacing: 0.4, marginBottom: 18 },
+  internal: {
+    fontSize: 9.5,
+    fontWeight: 600,
+    color: '#94570a',
+    backgroundColor: '#f7ecda',
+    borderRadius: 4,
+    paddingVertical: 5,
+    paddingHorizontal: 9,
+    marginBottom: 14,
+  },
+  topic: { fontSize: 8, fontWeight: 600, color: MUTED, letterSpacing: 0.5, marginBottom: 1 },
+  label: { fontWeight: 600 },
+  send: { fontSize: 9.5, marginTop: 3 },
   title: { fontFamily: SERIF, fontSize: 26, lineHeight: 1.1, marginBottom: 8 },
   status: { fontSize: 10, color: MUTED, marginBottom: 3 },
   meta: { fontSize: 9.5, color: MUTED },
@@ -134,6 +148,9 @@ export function BriefPdf({ doc, contact }: { doc: BriefDoc; contact?: string }) 
     <Document title={doc.title} author={doc.preparedBy ?? 'BriefReady'} creator="BriefReady">
       <Page size="A4" style={s.page}>
         <Text style={s.brand}>BRIEFREADY</Text>
+        {doc.audience === 'internal' && (
+          <Text style={s.internal}>My notes · internal, not for the client</Text>
+        )}
         <Text style={s.title}>{doc.title}</Text>
         <Text style={s.status}>{doc.statusLine}</Text>
         <Text style={s.meta}>
@@ -152,28 +169,51 @@ export function BriefPdf({ doc, contact }: { doc: BriefDoc; contact?: string }) 
   );
 }
 
+/** Rows that read "Label: details" (sign-off, "Also to agree", "Usually part of this work"). */
+const labelled = (section: BriefSection, item: BriefItem) =>
+  section.id === 'signoff' ||
+  (section.id === 'open' && !item.question) ||
+  item.id === 'scope-usual';
+
 function Section({ section }: { section: BriefSection }) {
-  const numbered = section.id === 'questions';
+  if (!section.text && !section.items?.length) return null;
+  const numbered = section.id === 'questions' || section.id === 'open';
   return (
     <View style={s.section}>
-      {/* The heading stays with at least the start of its content. */}
-      <Text style={s.heading} minPresenceAhead={40}>
+      {/* The heading stays with the start of its content (never alone at the foot of a page). */}
+      <Text style={s.heading} minPresenceAhead={90}>
         {section.heading}
       </Text>
       {section.text &&
         (section.id === 'original' ? (
-          <Text style={s.original}>{section.text}</Text>
+          // A short message stays in one piece; only a long chat may run on to the next page.
+          <Text style={s.original} wrap={section.text.length > 1200}>
+            {section.text}
+          </Text>
         ) : (
           <Text style={s.paragraph}>{section.text}</Text>
         ))}
       {section.items?.map((item, index) => (
-        <Item key={item.id} item={item} number={numbered ? index + 1 : undefined} />
+        <Item
+          key={item.id}
+          item={item}
+          number={numbered && (item.question || section.id === 'questions') ? index + 1 : undefined}
+          labelled={labelled(section, item)}
+        />
       ))}
     </View>
   );
 }
 
-function Item({ item, number }: { item: BriefItem; number?: number }) {
+function Item({
+  item,
+  number,
+  labelled,
+}: {
+  item: BriefItem;
+  number: number | undefined;
+  labelled: boolean;
+}) {
   const tag = item.tag ? TAG[item.tag] : null;
   return (
     <View style={s.item} wrap={false}>
@@ -196,10 +236,22 @@ function Item({ item, number }: { item: BriefItem; number?: number }) {
             {item.tag}
           </Text>
         )}
-        <Text style={s.itemText}>{item.text}</Text>
+        {labelled ? (
+          <Text style={s.itemText}>
+            <Text style={s.label}>{item.text}: </Text>
+            {item.detail}
+          </Text>
+        ) : item.question ? (
+          <View style={s.itemText}>
+            <Text style={s.topic}>{item.text.toUpperCase()}</Text>
+            <Text>{item.question}</Text>
+          </View>
+        ) : (
+          <Text style={s.itemText}>{item.text}</Text>
+        )}
       </View>
       {item.quote && <Text style={s.quote}>“{item.quote}”</Text>}
-      {item.detail && (
+      {item.detail && !labelled && (
         <Text style={[s.detail, { marginLeft: number !== undefined ? 16 : 0 }]}>{item.detail}</Text>
       )}
       {item.options && item.options.length > 0 && (
@@ -210,6 +262,12 @@ function Item({ item, number }: { item: BriefItem; number?: number }) {
             </Text>
           ))}
         </View>
+      )}
+      {item.send && (
+        <Text style={[s.send, { marginLeft: number !== undefined ? 16 : 0 }]}>
+          <Text style={s.label}>Please send: </Text>
+          {item.send}
+        </Text>
       )}
     </View>
   );

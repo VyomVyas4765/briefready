@@ -146,7 +146,7 @@
     },
     {
       "id": "r-deliverable-deliverable-40-54",
-      "statement": "Uses the word \"simple website\" (what it means isn't said)",
+      "statement": "What \"simple website\" means isn't said yet",
       "status": "unclear",
       "kind": "deliverable",
       "slotId": "deliverable",
@@ -377,8 +377,13 @@
   "questions": [
     {
       "id": "q-unclear-deadline",
-      "text": "By what date do you need it live?",
-      "options": ["Within 2 weeks", "Within a month", "1–3 months", "No fixed date"],
+      "text": "Diwali starts on 29 October 2027. Do you need it live before then?",
+      "options": [
+        "Yes, before then",
+        "A week or two before",
+        "Around then is fine",
+        "A different date"
+      ],
       "allowOther": true,
       "source": { "type": "unclear", "refId": "ai-deadline-deadline-156-192" },
       "slotId": "deadline",
@@ -899,13 +904,6 @@
     {
       "id": "chk-tbc-ecommerce-2",
       "label": "Payments and checkout",
-      "status": "to_be_confirmed",
-      "done": false,
-      "origin": "rules"
-    },
-    {
-      "id": "chk-tbc-ecommerce-3",
-      "label": "Launch on your domain",
       "status": "to_be_confirmed",
       "done": false,
       "origin": "rules"

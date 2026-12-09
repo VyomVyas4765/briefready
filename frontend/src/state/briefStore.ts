@@ -123,6 +123,8 @@ interface BriefStore {
   setMaterialState: (id: string, state: Analysis['materials'][number]['state']) => void;
   setTitle: (title: string) => void;
   setSummary: (summary: string | undefined) => void;
+  /** The client version's closing message (undefined brings back the suggested one). */
+  setNextStep: (text: string | undefined) => void;
   setNotes: (notes: string) => void;
 }
 
@@ -188,7 +190,8 @@ export const useBriefStore = create<BriefStore>((set, get) => {
     const before = get().analysis;
     update(change);
     return () => {
-      if (!before) return;
+      // The Undo toast outlives the page: never restore one brief over another the user has since opened.
+      if (!before || get().analysis?.id !== before.id) return;
       set({ analysis: { ...before, updatedAt: new Date().toISOString() } });
       scheduleSave();
     };
@@ -243,6 +246,11 @@ export const useBriefStore = create<BriefStore>((set, get) => {
         });
       let editedSinceFallback = false;
       let fellBack = false;
+      /** False once the user has opened another brief while this one was still running. */
+      const onScreen = () => {
+        const open = get().analysis;
+        return runId === id && (!open || open.id === id);
+      };
       const finish = (analysis: Analysis) => {
         set((s) => ({ analysis, run: { ...s.run, live: {} } }));
         scheduleSave();
@@ -256,12 +264,13 @@ export const useBriefStore = create<BriefStore>((set, get) => {
         set((s) => ({ run: { ...s.run, quick: true, fallbackReason: reason } }));
         finish(analysis);
         // If the user starts editing the quick result, a late full result must not overwrite their work.
+        // Stops listening once they do, or once another brief is open.
         const unsubscribe = useBriefStore.subscribe((state, prev) => {
-          if (
-            state.analysis !== prev.analysis &&
-            prev.analysis?.id === id &&
-            state.analysis?.id === id
-          ) {
+          if (runId !== id || state.analysis?.id !== id) {
+            if (state.analysis) unsubscribe();
+            return;
+          }
+          if (state.analysis !== prev.analysis && prev.analysis?.id === id) {
             editedSinceFallback = true;
             unsubscribe();
           }
@@ -278,6 +287,7 @@ export const useBriefStore = create<BriefStore>((set, get) => {
           },
           {
             onEvent: (event: AnalyzeEvent) => {
+              if (!onScreen()) return;
               if (event.type === 'stage') {
                 set((s) => ({
                   run: { ...s.run, stages: { ...s.run.stages, [event.stage]: event.status } },
@@ -292,6 +302,12 @@ export const useBriefStore = create<BriefStore>((set, get) => {
               markApiAwake();
               if (runId !== id) return;
               const analysis = withLocalInput({ ...result, id }, request.input);
+              // The user moved on to another brief: keep the full result in My briefs (unless they edited the
+              // quick one, which is already saved), but don't swap it in over what they're looking at.
+              if (!onScreen()) {
+                if (!editedSinceFallback) void saveBrief(analysis).catch(() => undefined);
+                return;
+              }
               if (get().run.quick && editedSinceFallback) {
                 set((s) => ({ run: { ...s.run, upgrade: analysis } }));
                 return;
@@ -301,7 +317,7 @@ export const useBriefStore = create<BriefStore>((set, get) => {
             },
             onSettled: () => {
               if (runId !== id) return;
-              set((s) => ({ run: { ...s.run, state: 'done' } }));
+              if (onScreen()) set((s) => ({ run: { ...s.run, state: 'done' } }));
               stream = null;
             },
           },
@@ -341,10 +357,11 @@ export const useBriefStore = create<BriefStore>((set, get) => {
       if (get().analysis?.id === id) return true;
       // The analysis in progress has no stored copy yet; Review shows it from the run.
       if (get().run.state === 'streaming' && runId === id) return true;
-      // Samples live as static files; the user's own briefs live on the device.
+      // Samples live as static files; the user's own briefs live on the device (which can be unavailable,
+      // e.g. storage blocked by the browser: then the brief is reported as not found, not left loading).
       const analysis = id.startsWith('sample-')
         ? await loadSample(id.slice('sample-'.length))
-        : await getBrief(id);
+        : await getBrief(id).catch(() => undefined);
       if (!analysis) return false;
       set({ analysis, run: idleRun(), saveState: 'saved' });
       return true;
@@ -540,6 +557,13 @@ export const useBriefStore = create<BriefStore>((set, get) => {
         const next = { ...a };
         if (summary === undefined) delete next.summaryOverride;
         else next.summaryOverride = summary;
+        return next;
+      }),
+    setNextStep: (text) =>
+      update((a) => {
+        const next = { ...a };
+        if (text === undefined) delete next.nextStep;
+        else next.nextStep = text;
         return next;
       }),
     setNotes: (notes) => update((a) => ({ ...a, notes })),

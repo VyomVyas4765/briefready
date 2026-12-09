@@ -14,12 +14,18 @@ export interface SampleInfo {
 
 let index: Promise<SampleInfo[]> | null = null;
 
-/** The sample list, fetched once. */
+/** The sample list, fetched once (a failed fetch, e.g. offline, is tried again next time). */
 export function loadSampleIndex(): Promise<SampleInfo[]> {
   index ??= fetch('/samples/index.json')
-    .then((r) => (r.ok ? (r.json() as Promise<{ samples: SampleInfo[] }>) : { samples: [] }))
+    .then((r) => {
+      if (!r.ok) throw new Error(`samples index: ${r.status}`);
+      return r.json() as Promise<{ samples: SampleInfo[] }>;
+    })
     .then((data) => data.samples)
-    .catch(() => []);
+    .catch(() => {
+      index = null;
+      return [];
+    });
   return index;
 }
 

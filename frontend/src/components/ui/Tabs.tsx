@@ -2,7 +2,7 @@ import { m } from 'motion/react';
 import { MotionProvider } from '../MotionProvider';
 import { Tabs as RadixTabs } from 'radix-ui';
 import type { ReactNode } from 'react';
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { cx } from '../../lib/cx';
 
 export interface TabItem<V extends string> {
@@ -35,12 +35,24 @@ function TabsAnimated<V extends string>({
   fill = false,
 }: TabsProps<V>) {
   const layoutId = useId();
+  const listRef = useRef<HTMLDivElement>(null);
+  // A bar that scrolls sideways (Settings on a phone) keeps the selected tab in view, without moving the page.
+  useEffect(() => {
+    const list = listRef.current;
+    const active = list?.querySelector<HTMLElement>('[data-state="active"]');
+    if (!list || !active || list.scrollWidth <= list.clientWidth) return;
+    const left = active.offsetLeft - 8;
+    const right = active.offsetLeft + active.offsetWidth + 8;
+    if (left < list.scrollLeft) list.scrollLeft = left;
+    else if (right > list.scrollLeft + list.clientWidth) list.scrollLeft = right - list.clientWidth;
+  }, [value]);
   return (
     <RadixTabs.Root value={value} onValueChange={(v) => onChange(v as V)} className={className}>
       <RadixTabs.List
+        ref={listRef}
         aria-label={label}
         className={cx(
-          'inline-flex h-fit w-fit max-w-full gap-0.5 overflow-x-auto scrollbar-none rounded-full bg-surface-2 p-1',
+          'relative inline-flex h-fit w-fit max-w-full gap-0.5 overflow-x-auto scrollbar-none rounded-full bg-surface-2 p-1',
           fill && 'flex w-full',
           listClassName,
         )}

@@ -61,11 +61,6 @@ function open(): Promise<BriefReadyDb | null> {
   return opening;
 }
 
-/** False once we know this browser can't store briefs (the app then shows a banner). */
-export async function storageAvailable(): Promise<boolean> {
-  return (await open()) !== null;
-}
-
 function rowFor(analysis: Analysis): BriefRow {
   return {
     id: analysis.id,

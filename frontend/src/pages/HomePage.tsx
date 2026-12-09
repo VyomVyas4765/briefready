@@ -249,7 +249,8 @@ function ChatPreview({
       <span className="grid size-11 place-items-center rounded-md bg-confirmed-bg text-confirmed">
         <MessagesSquare aria-hidden="true" className="size-5" />
       </span>
-      <div className="min-w-0 flex-1">
+      {/* The text keeps a sensible width; on a phone the buttons wrap below it instead of squeezing it. */}
+      <div className="min-w-0 flex-1 basis-48">
         <p className="font-medium">{t('home.chatTitle', { count })}</p>
         <p className="truncate text-sm text-text-muted">
           {t('home.chatClient', { name: chat.client })}

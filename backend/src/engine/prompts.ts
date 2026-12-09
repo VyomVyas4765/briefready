@@ -3,13 +3,8 @@
  * re-running the eval and the precomputed samples). Client text always sits between explicit markers and is
  * treated as data; only masked text and the catalogues are ever sent.
  */
-import type {
-  DecisionMaps,
-  InclusionItem,
-  Mode,
-  ProjectTypeGuess,
-  ProjectTypeId,
-} from '@briefready/shared';
+import type { DecisionMaps, InclusionItem, Mode, ProjectTypeGuess } from '@briefready/shared';
+import { PointKindSchema, ProjectTypeIdSchema } from '@briefready/shared';
 import type { JsonSchema } from '../llm/LlmAdapter';
 
 const MARKERS = /<<<\s*CLIENT_TEXT|CLIENT_TEXT\s*>>>|<<<\s*CHAT|CHAT\s*>>>/gi;
@@ -107,32 +102,9 @@ export function buildExtractionPrompt(input: ExtractionPromptInput): {
   return { system: EXTRACTION_SYSTEM, user };
 }
 
-const PROJECT_TYPES: ProjectTypeId[] = [
-  'website',
-  'web_app',
-  'mobile_app',
-  'ecommerce',
-  'branding',
-  'social_media',
-  'other',
-];
-const POINT_KINDS = [
-  'deliverable',
-  'feature',
-  'page',
-  'content',
-  'style',
-  'reference',
-  'deadline',
-  'budget',
-  'platform',
-  'audience',
-  'goal',
-  'constraint',
-  'inclusion',
-  'exclusion',
-  'other',
-];
+// The schema's own lists, so the prompt can never offer a value the parser would reject.
+const PROJECT_TYPES = ProjectTypeIdSchema.options;
+const POINT_KINDS = PointKindSchema.options;
 
 /** The extraction output schema (03b §1), as JSON Schema for the provider. */
 export const EXTRACTION_SCHEMA: JsonSchema = {

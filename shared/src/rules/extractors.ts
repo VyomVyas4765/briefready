@@ -100,7 +100,7 @@ function singularUnit(unit: string): string {
  */
 export function vagueStatement(term: string, template: string | undefined): string {
   if (template && template.toLowerCase().includes(term.toLowerCase())) return template;
-  return `Uses the word "${term}" (what it means isn't said)`;
+  return `What "${term}" means isn't said yet`;
 }
 
 /** Vague budget wording: "Wants it affordable ("budget zyada nahi", no amount given)". */

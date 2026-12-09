@@ -1,6 +1,6 @@
 import type { Analysis, GetShareResponse, Profile, SharedBrief } from '@briefready/shared';
 import {
-  composeBrief,
+  composeClientBrief,
   CreateShareResponseSchema,
   GetShareResponseSchema,
 } from '@briefready/shared';
@@ -9,22 +9,44 @@ import { forgetShare, saveShare } from '../db/db';
 import { apiUrl } from './api-url';
 
 /**
- * The brief as a share snapshot: the composed document only (never the original text's mask map). Contact
- * details stay masked unless the user turned "Hide contact details" off.
+ * The brief as a share snapshot: the client version only (never the original text's mask map or the
+ * freelancer's working). Contact details stay masked unless the user turned "Hide contact details" off.
  */
 export function shareSnapshot(
   analysis: Analysis,
   options: { hideContacts: boolean; includeOriginal: boolean; profile: Profile },
 ): SharedBrief {
+  // Share links always carry the client version: no readiness, notes, assumptions or AI reasoning.
+  const doc = composeClientBrief(analysis, {
+    unmask: !options.hideContacts,
+    includeOriginal: options.includeOriginal,
+    profile: options.profile,
+  });
   return {
-    ...composeBrief(analysis, {
-      unmask: !options.hideContacts,
-      includeOriginal: options.includeOriginal,
-      profile: options.profile,
-    }),
+    ...(options.hideContacts ? (readableHidden(doc) as typeof doc) : doc),
     createdAt: new Date().toISOString(),
     engineVersion: analysis.engineVersion,
   };
+}
+
+const HIDDEN: Record<string, string> = {
+  PHONE: 'phone number hidden',
+  EMAIL: 'email hidden',
+  UPI: 'UPI id hidden',
+  NAME: 'name hidden',
+};
+
+/** Hidden contact details read as words in a shared brief ("[phone number hidden]"), not as "[PHONE_1]". */
+function readableHidden(value: unknown): unknown {
+  if (typeof value === 'string')
+    return value.replace(
+      /\[(PHONE|EMAIL|UPI|NAME)_\d+\]/g,
+      (_, kind: string) => `[${HIDDEN[kind]}]`,
+    );
+  if (Array.isArray(value)) return value.map(readableHidden);
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, readableHidden(v)]));
+  return value;
 }
 
 /** Creates a link and remembers it (with its revoke token) on this device. */

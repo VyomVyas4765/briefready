@@ -1,5 +1,11 @@
 import type { Analysis, AnalyzeStage, Span } from '@briefready/shared';
-import { compileLexicon, decisionMaps, instantScan } from '@briefready/shared';
+import {
+  compileLexicon,
+  coreMissing,
+  decisionMaps,
+  emptyAids,
+  instantScan,
+} from '@briefready/shared';
 import { ArrowRight, Maximize2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -95,14 +101,7 @@ function liveView(run: Run, id: string): Analysis | null {
     points: run.live.points ?? [],
     missing: run.live.missing ?? [],
     questions: run.live.questions ?? [],
-    aids: {
-      loadedWords: [],
-      inclusions: [],
-      likeRefs: [],
-      contradictions: [],
-      risks: [],
-      agreedPhrases: [],
-    },
+    aids: emptyAids(),
     materials: [],
     readiness: run.live.readiness ?? { score: null, band: 'not_applicable', drivers: [] },
     checklist: [],
@@ -192,7 +191,8 @@ export function ReviewPage() {
       // Assumptions are the user's, not the client's: they never count as confirmed (engine spec).
       confirmed: points.filter((p) => p.status === 'confirmed').length,
       unclear: points.filter((p) => p.status === 'unclear').length,
-      missing: view?.missing.length ?? 0,
+      // Core decisions only, like the brief and every export (extras are listed under "Also worth asking").
+      missing: view ? coreMissing(view).length : 0,
     };
   }, [view]);
 
@@ -368,7 +368,7 @@ export function ReviewPage() {
       );
     }
     if (which === 'missing') {
-      const core = view.missing.filter((m) => m.tier === 'core');
+      const core = coreMissing(view);
       const extra = view.missing.filter((m) => m.tier === 'extra');
       if (!view.missing.length)
         return (

@@ -5,7 +5,8 @@
  */
 import { contentWords } from '../text/terms';
 import type { Analysis, Point } from '../types';
-import { deriveAids } from './aids';
+import { deriveAids, emptyAids } from './aids';
+import { readBudgets } from './commonSense';
 import { makeContext, type DeriveOptions } from './context';
 import { deriveContradictions } from './contradictions';
 import { deriveMissing, nothingToMake } from './coverage';
@@ -67,14 +68,7 @@ export function deriveAll(draft: AnalysisDraft, options: DeriveOptions = {}): An
       points: [],
       missing: [],
       questions: [],
-      aids: {
-        loadedWords: [],
-        inclusions: [],
-        likeRefs: [],
-        contradictions: [],
-        risks: [],
-        agreedPhrases: [],
-      },
+      aids: emptyAids(),
       materials: [],
       readiness,
       checklist: [],
@@ -119,6 +113,8 @@ export function deriveAll(draft: AnalysisDraft, options: DeriveOptions = {}): An
     if (!involved || point.status === 'assumption') return point;
     return { ...point, status: 'unclear', flags: [...new Set([...point.flags, 'contradiction'])] };
   });
+  // A budget that names its amount ("around 20-25k, thoda adjust") is a budget, not a mystery.
+  points = readBudgets(points);
 
   const missing = deriveMissing(points, ctx, dismissed);
   const questions = deriveQuestions({
@@ -127,6 +123,8 @@ export function deriveAll(draft: AnalysisDraft, options: DeriveOptions = {}): An
     contradictions,
     ctx,
     askDeliverableFirst: nothingToMake(points, ctx),
+    // Festival deadlines are dated from when the request was made, so samples stay stable.
+    asOf: new Date(draft.createdAt),
     ...(draft.questions ? { previous: draft.questions } : {}),
     removed: new Set(draft.removedQuestions ?? []),
   });

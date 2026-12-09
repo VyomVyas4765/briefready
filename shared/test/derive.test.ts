@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { deriveAll, prepareTextInput, rulesPipeline, type Analysis, type Question } from '../src';
+import { readBudgets } from '../src/derive/commonSense';
+import { formatDay, nextFestival } from '../src/text/festivals';
 import { prepareSample, samples } from './helpers';
 
 const run = (text: string, options = {}) => rulesPipeline(prepareTextInput(text), options);
@@ -241,5 +243,65 @@ describe('aids', () => {
     expect(plain.status).toBe('suggested');
     expect(plain.children.every((c) => c.status === 'suggested')).toBe(true);
     expect(plain.children.length).toBeLessThanOrEqual(4);
+  });
+});
+
+describe('common sense', () => {
+  const asOf = new Date('2026-12-09T10:00:00Z');
+
+  it('dates the festivals clients use as deadlines, and only those', () => {
+    expect(formatDay(nextFestival('Can we launch before Navratri?', asOf)!.date)).toBe(
+      '30 September 2027',
+    );
+    expect(nextFestival('Diwali se pehle ho jaye', asOf)!.label).toBe('Diwali');
+    expect(formatDay(nextFestival('before Christmas', asOf)!.date)).toBe('25 December 2026');
+    expect(nextFestival('नवरात्रि से पहले', asOf)!.label).toBe('Navratri');
+    expect(nextFestival('a holiday sale page', asOf)).toBeUndefined();
+    expect(nextFestival('before Durga Puja', asOf)).toBeUndefined();
+  });
+
+  it('asks to confirm the festival date instead of "by when?"', () => {
+    const analysis = rulesPipeline(
+      prepareTextInput('Need a website for my bakery. Can we launch before Navratri?'),
+      { now: asOf, id: 'festival' },
+    );
+    const deadline = analysis.questions.find((q) => q.slotId === 'deadline');
+    expect(deadline?.text).toBe(
+      'Navratri starts on 30 September 2027. Do you need it live before then?',
+    );
+    expect(analysis.points.find((p) => p.slotId === 'deadline')?.status).toBe('unclear');
+  });
+
+  const budget = (quote: string, edited = false) =>
+    readBudgets([
+      {
+        id: 'b',
+        statement: 'Budget is unclear.',
+        status: 'unclear',
+        kind: 'budget',
+        slotId: 'budget',
+        quotes: [{ text: quote, span: { start: 0, end: quote.length }, match: 'exact' }],
+        origin: 'ai',
+        grounding: 'verified',
+        whoDecides: 'client',
+        impact: 4,
+        flags: [],
+        vague: true,
+        ...(edited ? { edited: true } : {}),
+      },
+    ])[0]!;
+
+  it('reads a budget with an amount the way a freelancer would', () => {
+    const range = budget('around 20-25k, thoda adjust ho sakta hai');
+    expect(range.status).toBe('confirmed');
+    expect(range.statement).toBe('Budget: 20,000–25,000 (some flexibility)');
+    expect(range.ambiguity).toBeUndefined();
+    expect(budget('Rs 40000 max').statement).toBe('Budget: up to ₹40,000');
+    expect(budget('Budget around 25k.').statement).toBe('Budget: around 25,000');
+  });
+
+  it('leaves budgets without an amount, and the user’s own changes, alone', () => {
+    expect(budget('budget zyada nahi hai').status).toBe('unclear');
+    expect(budget('around 20-25k', true).status).toBe('unclear');
   });
 });

@@ -11,6 +11,7 @@ import {
   useNavigate,
   useParams,
 } from 'react-router';
+import { scrollKey } from '../lib/scrollKey';
 import { Brand } from '../components/Brand';
 import type { FlowStep } from '../components/progress/StepIndicator';
 import { StepIndicator } from '../components/progress/StepIndicator';
@@ -60,7 +61,7 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg">
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
       <SkipLink />
       <NavBar
         label={t('nav.primary')}

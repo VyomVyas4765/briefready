@@ -69,6 +69,8 @@ export function Tooltip({ content, children }: { content: ReactNode; children: R
 
 export interface MenuAction {
   label: ReactNode;
+  /** A second, quieter line under the label (what the choice means). */
+  hint?: ReactNode;
   onSelect: () => void;
   icon?: ReactNode;
   tone?: 'default' | 'danger';
@@ -111,7 +113,14 @@ export function DropdownMenu({
                   {action.icon}
                 </span>
               )}
-              {action.label}
+              {action.hint ? (
+                <span className="grid gap-0.5 py-2">
+                  <span className="font-medium">{action.label}</span>
+                  <span className="max-w-64 text-meta text-text-muted">{action.hint}</span>
+                </span>
+              ) : (
+                action.label
+              )}
             </RadixMenu.Item>
           ))}
         </RadixMenu.Content>

@@ -142,7 +142,7 @@
     },
     {
       "id": "r-product_count-other-64-91",
-      "statement": "Uses the word \"Around 30 products for now.\" (what it means isn't said)",
+      "statement": "What \"Around 30 products for now.\" means isn't said yet",
       "status": "unclear",
       "kind": "other",
       "slotId": "product_count",
@@ -171,38 +171,6 @@
       },
       "whoDecides": "client",
       "impact": 4,
-      "flags": []
-    },
-    {
-      "id": "r-budget-budget-182-200",
-      "statement": "Uses the word \"Budget around 25k.\" (what it means isn't said)",
-      "status": "unclear",
-      "kind": "budget",
-      "slotId": "budget",
-      "quotes": [
-        { "text": "Budget around 25k.", "span": { "start": 182, "end": 200 }, "match": "exact" }
-      ],
-      "origin": "rules",
-      "grounding": "verified",
-      "vague": true,
-      "ambiguity": {
-        "phrase": "Budget around 25k.",
-        "readers": 4,
-        "readings": [
-          { "text": "Total budget 25,000 units", "count": 3 },
-          {
-            "text": "Total project cost should not exceed twenty‑five thousand dollars",
-            "count": 1
-          }
-        ],
-        "clusters": 2,
-        "entropy": 0.562,
-        "normalizedEntropy": 0.406,
-        "method": "embedding",
-        "severity": "medium"
-      },
-      "whoDecides": "client",
-      "impact": 5,
       "flags": []
     }
   ],
@@ -336,20 +304,6 @@
   ],
   "questions": [
     {
-      "id": "q-unclear-budget",
-      "text": "When you say \"Budget around 25k.\", what do you mean?",
-      "options": [
-        "Total budget 25,000 units",
-        "Total project cost should not exceed twenty‑five thousand dollars"
-      ],
-      "allowOther": true,
-      "source": { "type": "unclear", "refId": "r-budget-budget-182-200" },
-      "slotId": "budget",
-      "impact": 6,
-      "rank": 1,
-      "visible": true
-    },
-    {
       "id": "q-missing-pages",
       "text": "Which pages do you need?",
       "options": [
@@ -362,7 +316,7 @@
       "source": { "type": "missing", "refId": "miss-pages" },
       "slotId": "pages",
       "impact": 5,
-      "rank": 2,
+      "rank": 1,
       "visible": true
     },
     {
@@ -373,7 +327,7 @@
       "source": { "type": "missing", "refId": "miss-deadline" },
       "slotId": "deadline",
       "impact": 5,
-      "rank": 3,
+      "rank": 2,
       "visible": true
     },
     {
@@ -387,7 +341,7 @@
       "source": { "type": "unclear", "refId": "r-product_count-other-64-91" },
       "slotId": "product_count",
       "impact": 4.8,
-      "rank": 4,
+      "rank": 3,
       "visible": true
     },
     {
@@ -398,7 +352,7 @@
       "source": { "type": "missing", "refId": "miss-shipping" },
       "slotId": "shipping",
       "impact": 4,
-      "rank": 5,
+      "rank": 4,
       "visible": true
     },
     {
@@ -409,7 +363,7 @@
       "source": { "type": "missing", "refId": "miss-store_platform" },
       "slotId": "store_platform",
       "impact": 4,
-      "rank": 6,
+      "rank": 5,
       "visible": true
     },
     {
@@ -420,7 +374,7 @@
       "source": { "type": "missing", "refId": "miss-sign_off" },
       "slotId": "sign_off",
       "impact": 4,
-      "rank": 7,
+      "rank": 6,
       "visible": true
     },
     {
@@ -434,8 +388,8 @@
       "source": { "type": "unclear", "refId": "ai-visual_style-other-92-145" },
       "slotId": "visual_style",
       "impact": 3.6,
-      "rank": 8,
-      "visible": false
+      "rank": 7,
+      "visible": true
     },
     {
       "id": "q-missing-domain_hosting",
@@ -445,7 +399,7 @@
       "source": { "type": "missing", "refId": "miss-domain_hosting" },
       "slotId": "domain_hosting",
       "impact": 3,
-      "rank": 9,
+      "rank": 8,
       "visible": false
     },
     {
@@ -456,7 +410,7 @@
       "source": { "type": "missing", "refId": "miss-maintenance" },
       "slotId": "maintenance",
       "impact": 3,
-      "rank": 10,
+      "rank": 9,
       "visible": false
     },
     {
@@ -467,7 +421,7 @@
       "source": { "type": "missing", "refId": "miss-integrations" },
       "slotId": "integrations",
       "impact": 2,
-      "rank": 11,
+      "rank": 10,
       "visible": false
     },
     {
@@ -478,7 +432,7 @@
       "source": { "type": "missing", "refId": "miss-branding" },
       "slotId": "branding",
       "impact": 1.5,
-      "rank": 12,
+      "rank": 11,
       "visible": false
     },
     {
@@ -489,7 +443,7 @@
       "source": { "type": "missing", "refId": "miss-revisions" },
       "slotId": "revisions",
       "impact": 1.5,
-      "rank": 13,
+      "rank": 12,
       "visible": false
     },
     {
@@ -500,7 +454,7 @@
       "source": { "type": "missing", "refId": "miss-policies" },
       "slotId": "policies",
       "impact": 1,
-      "rank": 14,
+      "rank": 13,
       "visible": false
     },
     {
@@ -511,7 +465,7 @@
       "source": { "type": "missing", "refId": "miss-seo_marketing" },
       "slotId": "seo_marketing",
       "impact": 1,
-      "rank": 15,
+      "rank": 14,
       "visible": false
     },
     {
@@ -522,7 +476,7 @@
       "source": { "type": "missing", "refId": "miss-languages" },
       "slotId": "languages",
       "impact": 1,
-      "rank": 16,
+      "rank": 15,
       "visible": false
     },
     {
@@ -533,7 +487,7 @@
       "source": { "type": "missing", "refId": "miss-reference_sites" },
       "slotId": "reference_sites",
       "impact": 1,
-      "rank": 17,
+      "rank": 16,
       "visible": false
     }
   ],
@@ -680,7 +634,7 @@
   "checklist": [
     {
       "id": "chk-ai-deliverable-deliverable-0-63",
-      "label": "Client wants an online store with payment capability.",
+      "label": "Online store with payment capability",
       "status": "confirmed",
       "done": false,
       "refId": "ai-deliverable-deliverable-0-63",

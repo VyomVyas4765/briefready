@@ -609,7 +609,7 @@
   "checklist": [
     {
       "id": "chk-ai-deliverable-deliverable-0-37",
-      "label": "The client wants a website for yoga classes.",
+      "label": "Website for yoga classes",
       "status": "confirmed",
       "done": false,
       "refId": "ai-deliverable-deliverable-0-37",
@@ -617,7 +617,7 @@
     },
     {
       "id": "chk-ai-features-feature-66-89",
-      "label": "The website should show the class timings.",
+      "label": "Class timings",
       "status": "confirmed",
       "done": false,
       "refId": "ai-features-feature-66-89",

@@ -59,4 +59,3 @@ export const ReaderOutputSchema = z.object({
 });
 
 export type ExtractionOutput = z.infer<typeof ExtractionOutputSchema>;
-export type ReaderOutput = z.infer<typeof ReaderOutputSchema>;

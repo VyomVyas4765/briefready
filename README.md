@@ -46,6 +46,14 @@ client.
 - **Never stuck:** results stream in stage by stage; if the AI is slow or down, built-in rules still produce
   a brief (also offline)
 - **Editable brief** with undo; edits that add facts the client never gave become labelled assumptions
+- **Two versions of every brief:** a client version that is safe to send (what was understood, the scope
+  with "for later" items kept apart, one entry per open topic with its question and what to send, sign-off and
+  an editable next step), and the full analysis as "My notes" (readiness, AI readings, assumptions, notes).
+  Copy, PDF and share links send the client version (Export PDF asks which copy each time); a Client view shows
+  exactly what the client gets. The brief is laid out in tabs (Overview · Requirements · Scope · Questions · More)
+  so it never becomes one long scroll
+- **Common sense, never guesses:** "before Navratri" asks to confirm the festival's date; a budget with an amount
+  ("around 20-25k, thoda adjust") reads as a range with some flexibility
 - **Review tools:** tap a quote to find it in the message, select words to add points, add answers you
   already know, mark decisions not needed
 - **Readiness score** with the answers that would raise it most, a **reply check** for your own message, and
@@ -156,13 +164,13 @@ on built-in rules instead, so a brief always comes out.
 
 ## Tests and quality
 
-| Check                                                             | Result                                                                                                                                                          |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit, integration and component tests (Vitest)                    | 263 passing: engine 174, API 44, web app 45                                                                                                                     |
-| End-to-end tests (Playwright: desktop Chrome, Pixel 7, iPhone 14) | 55 passing: core flows, chat import, quick mode, client mode, persistence, share links, PDF, shortcuts, no sideways scrolling on phones, and axe on every route |
-| Accessibility (axe-core)                                          | No violations on any route, desktop and phone                                                                                                                   |
-| Lighthouse, mobile profile (landing / Home)                       | Performance 91 / 83; accessibility, best practices and SEO 100                                                                                                  |
-| JavaScript before the page loads (gzip)                           | Home 190 KB (budget 200 KB), landing 147 KB                                                                                                                     |
+| Check                                                             | Result                                                                                                                                                                                           |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Unit, integration and component tests (Vitest)                    | 278 passing: engine 189, API 44, web app 45                                                                                                                                                      |
+| End-to-end tests (Playwright: desktop Chrome, Pixel 7, iPhone 14) | 58 passing: core flows, chat import, quick mode, client mode, the client version of the brief, persistence, share links, PDF, shortcuts, no sideways scrolling on phones, and axe on every route |
+| Accessibility (axe-core)                                          | No violations on any route, desktop and phone                                                                                                                                                    |
+| Lighthouse, mobile profile (landing / Home)                       | Performance 91 / 83; accessibility, best practices and SEO 100                                                                                                                                   |
+| JavaScript before the page loads (gzip)                           | Home 190 KB (budget 200 KB), landing 147 KB                                                                                                                                                      |
 
 ### Eval results (2026-12-06, real AI, 12 samples + 19 edge cases)
 

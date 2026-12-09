@@ -1,7 +1,10 @@
 import type { Analysis, BriefDoc, BriefSection } from '@briefready/shared';
 import {
   composeBrief,
+  composeClientBrief,
   composeSummary,
+  coreMissing,
+  defaultNextStep,
   sectionHeading,
   toMarkdown,
   toPlainText,
@@ -11,11 +14,13 @@ import {
   ArrowDown,
   ArrowUp,
   ChevronDown,
+  ChevronRight,
   Copy,
   Download,
   FileDown,
   Gauge,
   MoreHorizontal,
+  NotebookPen,
   Plus,
   Share2,
   Trash2,
@@ -23,11 +28,19 @@ import {
 import type { ReactNode } from 'react';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { ReplyCheck, SitemapCard } from '../components/brief/BriefTools';
 import { ReadinessGauge } from '../components/brief/ReadinessGauge';
-import { StatusBadge } from '../components/brief/StatusBadge';
+import { StatusBadge, StatusGlyph } from '../components/brief/StatusBadge';
+import { DocHeader, DocSection } from '../components/brief/BriefDocument';
+import {
+  BriefTabs,
+  SectionHeading,
+  type BriefBlock,
+  type BriefGroup,
+} from '../components/brief/BriefLayout';
 import { PageTitle } from '../components/PageTitle';
+import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { PointCard } from '../components/review/PointCards';
 import { copyText } from '../components/review/QuestionsPanel';
 import { Button } from '../components/ui/Button';
@@ -47,11 +60,16 @@ import { ImproveRequest } from './ImproveRequest';
 const UNDO_MS = 6000;
 type Format = 'text' | 'whatsapp' | 'markdown';
 
-/** The brief as exported: composed by the engine, contact details put back on this device. */
-/** The brief as text, with the user's name and "include the original request" preference (Settings). */
-function exportBrief(analysis: Analysis, format: Format): string {
+type Audience = 'client' | 'internal';
+
+/**
+ * The brief as text, with the user's name and "include the original request" preference (Settings), and
+ * contact details put back on this device. The client version unless the user asked for their own notes.
+ */
+function exportBrief(analysis: Analysis, format: Format, audience: Audience = 'client'): string {
   const { profile, includeOriginal } = useSettings.getState();
-  const doc = composeBrief(analysis, {
+  const compose = audience === 'client' ? composeClientBrief : composeBrief;
+  const doc = compose(analysis, {
     unmask: true,
     includeOriginal,
     profile: composeProfile(profile),
@@ -108,6 +126,22 @@ export function BriefPage() {
   };
   const profile = useSettings((s) => s.profile);
   const copyFormat = useSettings((s) => s.copyFormat);
+  const includeOriginal = useSettings((s) => s.includeOriginal);
+  // The working brief (editable) or exactly what the client receives.
+  const [view, setView] = useState<'edit' | 'client'>('edit');
+  // ?tab= keeps the open tab, so a reload or Back returns to it.
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') ?? 'overview';
+  const setParam = (key: string, value: string | null) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value === null) next.delete(key);
+        else next.set(key, value);
+        return next;
+      },
+      { replace: true },
+    );
 
   useEffect(() => {
     if (useBriefStore.getState().analysis?.id === id) return;
@@ -139,6 +173,17 @@ export function BriefPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [t]);
 
+  const clientDoc = useMemo<BriefDoc | null>(
+    () =>
+      analysis
+        ? composeClientBrief(analysis, {
+            unmask: true,
+            includeOriginal,
+            profile: composeProfile(profile),
+          })
+        : null,
+    [analysis, profile, includeOriginal],
+  );
   const doc = useMemo<BriefDoc | null>(
     () =>
       analysis ? composeBrief(analysis, { unmask: true, profile: composeProfile(profile) }) : null,
@@ -174,26 +219,43 @@ export function BriefPage() {
   // Every section keeps its heading, even before it has content (an empty heading helps no one).
   const heading = (sectionId: BriefSection['id']) => sectionHeading(analysis.mode, sectionId);
   // The PDF renderer is large: it loads the first time Export PDF is used (docs/01 F20).
-  const exportAsPdf = async () => {
+  const exportAsPdf = async (audience: Audience = 'client') => {
     if (pdfBusy) return;
     setPdfBusy(true);
     try {
       const { exportPdf } = await import('../pdf/exportPdf');
-      const result = await exportPdf(analysis);
-      if (result === 'downloaded') toast(t('brief.pdfReady'));
-    } catch {
+      const made = await exportPdf(analysis, audience);
+      if (made.status === 'downloaded') toast(t('brief.pdfReady'));
+      if (made.status === 'ready') {
+        toast(t('brief.pdfMade'), {
+          duration: 20_000,
+          action: {
+            label: t('brief.pdfShare'),
+            onClick: () => void made.handOver(),
+          },
+        });
+      }
+    } catch (error) {
+      console.error('PDF export failed', error);
       toast(t('brief.pdfFailed'));
     } finally {
       setPdfBusy(false);
     }
   };
-  const copy = (format: Format) =>
-    copyText(exportBrief(analysis, format), t('ui.copied'), t('ui.copyFailed'));
+  const copy = (format: Format, audience: Audience = 'client') =>
+    copyText(exportBrief(analysis, format, audience), t('ui.copied'), t('ui.copyFailed'));
   const scrollToQuestion = (questionId: string) => {
     setToolsOpen(false);
-    document
-      .getElementById(`bq-${questionId}`)
-      ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    // The question may be on another tab, or only in the editable brief: show it first.
+    setView('edit');
+    setParam('tab', 'questions');
+    window.setTimeout(
+      () =>
+        document
+          .getElementById(`bq-${questionId}`)
+          ?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+      60,
+    );
   };
 
   // The main Copy uses the format chosen in Settings; the menu offers the other two and the download.
@@ -202,42 +264,72 @@ export function BriefPage() {
     whatsapp: t('brief.copyWhatsApp'),
     markdown: t('brief.copyMarkdown'),
   };
+  // Export PDF always asks which copy: the one to send, or the freelancer's own (never a silent default).
+  const pdfMenu = [
+    {
+      label: t('brief.pdfClient'),
+      hint: t('brief.pdfClientHint'),
+      icon: <FileDown />,
+      onSelect: () => void exportAsPdf('client'),
+    },
+    {
+      label: t('brief.pdfMine'),
+      hint: t('brief.pdfMineHint'),
+      icon: <NotebookPen />,
+      onSelect: () => void exportAsPdf('internal'),
+    },
+  ];
   const copyMenu = [
     ...(['text', 'whatsapp', 'markdown'] as const)
       .filter((format) => format !== copyFormat)
       .map((format) => ({ label: formatLabel[format], onSelect: () => copy(format) })),
-    { label: t('brief.exportPdf'), icon: <FileDown />, onSelect: () => void exportAsPdf() },
+    ...pdfMenu,
     { label: t('brief.downloadMd'), icon: <Download />, onSelect: () => download(analysis) },
+    // The full analysis, for the freelancer's own records: never the default.
+    {
+      label: t('brief.copyNotes'),
+      icon: <NotebookPen />,
+      onSelect: () => copy(copyFormat, 'internal'),
+    },
   ];
 
-  return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,var(--container-doc))_var(--container-rail)] lg:justify-center">
-      <PageTitle title={u(analysis.title)} />
-      <article className="grid min-w-0 content-start gap-10 rounded-xl bg-bg p-5 shadow-card sm:p-8 md:p-10">
-        <header className="grid gap-4">
-          <EditableTitle
-            value={u(analysis.title)}
-            onCommit={(v) => useBriefStore.getState().setTitle(v)}
-          />
-          <p className="flex flex-wrap items-center gap-2.5 text-sm text-text-muted">
-            <BandBadge
-              band={analysis.readiness.band}
-              label={doc.statusLine.split(' · ')[0] ?? ''}
-            />
-            <span>{doc.statusLine.split(' · ').slice(1).join(' · ')}</span>
-          </p>
-          <p className="text-sm text-text-muted">
-            {doc.preparedBy ? (
-              <span>{doc.preparedBy}</span>
-            ) : (
-              <Link to="/app/settings" className="font-medium text-accent hover:underline">
-                {t('brief.addName')}
-              </Link>
-            )}{' '}
-            · {doc.date}
-          </p>
-        </header>
+  const confirmedPoints = pointsWith(analysis, 'confirmed');
+  const unclearPoints = pointsWith(analysis, 'unclear');
+  const assumptionPoints = pointsWith(analysis, 'assumption');
+  const missingCore = coreMissing(analysis);
+  const visibleQuestions = analysis.questions.filter((q) => q.visible).length;
+  const goTo = (group: string) => setParam('tab', group);
 
+  const editHeader = (
+    <header className="grid gap-4">
+      <EditableTitle
+        value={u(analysis.title)}
+        onCommit={(v) => useBriefStore.getState().setTitle(v)}
+      />
+      <p className="flex flex-wrap items-center gap-2.5 text-sm text-text-muted">
+        <BandBadge band={analysis.readiness.band} label={doc.statusLine.split(' · ')[0] ?? ''} />
+        <span>{doc.statusLine.split(' · ').slice(1).join(' · ')}</span>
+      </p>
+      <p className="text-sm text-text-muted">
+        {doc.preparedBy ? (
+          <span>{doc.preparedBy}</span>
+        ) : (
+          <Link to="/app/settings" className="font-medium text-accent hover:underline">
+            {t('brief.addName')}
+          </Link>
+        )}{' '}
+        · {doc.date}
+      </p>
+    </header>
+  );
+
+  // The editable brief as sections, grouped for the tabs (and listed in order for the outline).
+  const editBlocks: BriefBlock[] = [
+    {
+      id: 'summary',
+      title: heading('summary'),
+      group: 'overview',
+      node: (
         <Section title={heading('summary')}>
           <EditableParagraph
             value={analysis.summaryOverride ?? composeSummary(analysis, u)}
@@ -247,132 +339,315 @@ export function BriefPage() {
             label={heading('summary')}
           />
         </Section>
-
+      ),
+    },
+    {
+      id: 'original',
+      title: heading('original'),
+      group: 'overview',
+      node: (
         <OriginalSection
           title={heading('original')}
           text={analysis.input.raw ?? analysis.input.masked}
         />
-
+      ),
+    },
+    {
+      id: 'glance',
+      title: t('brief.atAGlance'),
+      group: 'overview',
+      node: (
+        <Section title={t('brief.atAGlance')}>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <GlanceButton onClick={() => goTo('requirements')}>
+              {t('brief.glanceRequirements', {
+                confirmed: confirmedPoints.length,
+                unclear: unclearPoints.length,
+                missing: missingCore.length,
+              })}
+            </GlanceButton>
+            <GlanceButton onClick={() => goTo('scope')}>
+              {t('brief.glanceScope', { count: analysis.checklist.length })}
+            </GlanceButton>
+            <GlanceButton onClick={() => goTo('questions')}>
+              {t('brief.glanceQuestions', { count: visibleQuestions })}
+            </GlanceButton>
+          </div>
+        </Section>
+      ),
+    },
+    {
+      id: 'confirmed',
+      title: heading('confirmed'),
+      count: confirmedPoints.length,
+      group: 'requirements',
+      node: (
         <Section
           title={heading('confirmed')}
-          empty={!pointsWith(analysis, 'confirmed').length && t('brief.noneConfirmed')}
+          empty={!confirmedPoints.length && t('brief.noneConfirmed')}
         >
-          {pointsWith(analysis, 'confirmed').map((p) => (
-            <PointCard key={p.id} point={p} analysis={analysis} u={u} compact />
-          ))}
-        </Section>
-        <Section
-          title={heading('unclear')}
-          empty={!pointsWith(analysis, 'unclear').length && t('brief.noneUnclear')}
-        >
-          {pointsWith(analysis, 'unclear').map((p) => (
-            <PointCard key={p.id} point={p} analysis={analysis} u={u} compact />
-          ))}
-        </Section>
-        <Section
-          title={heading('missing')}
-          empty={!coreMissing(analysis).length && t('brief.noneMissing')}
-        >
-          {coreMissing(analysis).length > 0 && (
-            <ul className="grid gap-2">
-              {coreMissing(analysis).map((m) => (
-                <li
-                  key={m.id}
-                  className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md bg-surface px-4 py-3"
-                >
-                  <StatusBadge status="missing" size="sm" clientMode={analysis.mode === 'client'} />
-                  <span className="font-medium">{m.label}</span>
-                  <span className="basis-full text-sm text-text-muted">{m.why}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Section>
-
-        <ChecklistSection title={heading('checklist')} analysis={analysis} />
-        <QuestionsSection title={heading('questions')} analysis={analysis} u={u} />
-
-        {analysis.materials.length > 0 && (
-          <Section title={heading('materials')}>
-            <ul className="grid gap-2">
-              {analysis.materials.map((m) => {
-                const sending = m.state === 'client_will_send';
-                return (
-                  <li
-                    key={m.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-surface px-4 py-2.5"
-                  >
-                    <span>{m.label}</span>
-                    <button
-                      type="button"
-                      aria-pressed={sending}
-                      onClick={() =>
-                        useBriefStore
-                          .getState()
-                          .setMaterialState(m.id, sending ? 'needed' : 'client_will_send')
-                      }
-                      className={cx(
-                        'min-h-9 rounded-full px-3 text-meta font-semibold transition-colors',
-                        sending
-                          ? 'bg-confirmed-bg text-confirmed'
-                          : 'bg-bg text-text-muted shadow-key',
-                      )}
-                    >
-                      {t(sending ? 'brief.clientWillSend' : 'brief.needed')}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </Section>
-        )}
-
-        {analysis.aids.inclusions.length > 0 && (
-          <Section title={heading('inclusions')}>
-            <ul className="grid gap-1.5 sm:grid-cols-2">
-              {analysis.aids.inclusions.map((i) => (
-                <li
-                  key={i.itemId}
-                  className="flex items-baseline justify-between gap-3 rounded-sm px-1 py-1.5"
-                >
-                  <span>{i.label}</span>
-                  <span
-                    className={cx(
-                      'text-meta font-medium',
-                      i.state === 'included'
-                        ? 'text-confirmed'
-                        : i.state === 'excluded'
-                          ? 'text-text'
-                          : 'text-text-subtle',
-                    )}
-                  >
-                    {t(`brief.inclusion.${i.state}`)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Section>
-        )}
-
-        {analysis.points.some((p) => p.status === 'assumption') && (
-          <Section title={heading('assumptions')}>
-            {pointsWith(analysis, 'assumption').map((p) => (
-              <PointCard key={p.id} point={p} analysis={analysis} u={u} compact />
+          <Limited>
+            {confirmedPoints.map((p) => (
+              <PointCard key={p.id} point={p} analysis={analysis} u={u} compact dense />
             ))}
-          </Section>
-        )}
-
+          </Limited>
+        </Section>
+      ),
+    },
+    {
+      id: 'unclear',
+      title: heading('unclear'),
+      count: unclearPoints.length,
+      group: 'requirements',
+      node: (
+        <Section title={heading('unclear')} empty={!unclearPoints.length && t('brief.noneUnclear')}>
+          {unclearPoints.map((p) => (
+            <PointCard key={p.id} point={p} analysis={analysis} u={u} compact dense />
+          ))}
+        </Section>
+      ),
+    },
+    {
+      id: 'missing',
+      title: heading('missing'),
+      count: missingCore.length,
+      group: 'requirements',
+      node: (
+        <Section title={heading('missing')} empty={!missingCore.length && t('brief.noneMissing')}>
+          <div className="grid gap-2 md:grid-cols-2">
+            <Limited limit={8} buttonClassName="md:col-span-2">
+              {missingCore.map((m) => (
+                <div
+                  key={m.id}
+                  className="grid content-start gap-0.5 rounded-md bg-surface/60 px-4 py-2.5"
+                >
+                  <span className="flex items-center gap-2">
+                    <StatusGlyph status="missing" className="text-missing" />
+                    <span className="font-medium">{m.label}</span>
+                  </span>
+                  <span className="text-sm text-text-muted">{m.why}</span>
+                </div>
+              ))}
+            </Limited>
+          </div>
+        </Section>
+      ),
+    },
+    {
+      id: 'checklist',
+      title: heading('checklist'),
+      count: analysis.checklist.length,
+      group: 'scope',
+      node: <ChecklistSection title={heading('checklist')} analysis={analysis} />,
+    },
+    {
+      id: 'questions',
+      title: heading('questions'),
+      count: visibleQuestions,
+      group: 'questions',
+      node: <QuestionsSection title={heading('questions')} analysis={analysis} u={u} />,
+    },
+    ...(analysis.materials.length
+      ? [
+          {
+            id: 'materials',
+            title: heading('materials'),
+            count: analysis.materials.length,
+            group: 'more',
+            node: (
+              <Section title={heading('materials')}>
+                <ul className="grid gap-2 md:grid-cols-2">
+                  {analysis.materials.map((m) => {
+                    const sending = m.state === 'client_will_send';
+                    return (
+                      <li
+                        key={m.id}
+                        className="flex items-center justify-between gap-3 rounded-md bg-surface px-4 py-2"
+                      >
+                        <span className="min-w-0">{m.label}</span>
+                        <button
+                          type="button"
+                          aria-pressed={sending}
+                          onClick={() =>
+                            useBriefStore
+                              .getState()
+                              .setMaterialState(m.id, sending ? 'needed' : 'client_will_send')
+                          }
+                          className={cx(
+                            'min-h-9 shrink-0 rounded-full px-3 text-meta font-semibold transition-colors',
+                            sending
+                              ? 'bg-confirmed-bg text-confirmed'
+                              : 'bg-bg text-text-muted shadow-key',
+                          )}
+                        >
+                          {t(sending ? 'brief.clientWillSend' : 'brief.needed')}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Section>
+            ),
+          },
+        ]
+      : []),
+    ...(analysis.aids.inclusions.length
+      ? [
+          {
+            id: 'inclusions',
+            title: heading('inclusions'),
+            count: analysis.aids.inclusions.length,
+            group: 'more',
+            node: (
+              <Section title={heading('inclusions')}>
+                <ul className="grid gap-1.5 sm:grid-cols-2">
+                  {analysis.aids.inclusions.map((i) => (
+                    <li
+                      key={i.itemId}
+                      className="flex items-baseline justify-between gap-3 rounded-sm px-1 py-1.5"
+                    >
+                      <span>{i.label}</span>
+                      <span
+                        className={cx(
+                          'text-meta font-medium',
+                          i.state === 'included'
+                            ? 'text-confirmed'
+                            : i.state === 'excluded'
+                              ? 'text-text'
+                              : 'text-text-subtle',
+                        )}
+                      >
+                        {t(`brief.inclusion.${i.state}`)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            ),
+          },
+        ]
+      : []),
+    ...(assumptionPoints.length
+      ? [
+          {
+            id: 'assumptions',
+            title: heading('assumptions'),
+            count: assumptionPoints.length,
+            group: 'more',
+            node: (
+              <Section title={heading('assumptions')}>
+                {assumptionPoints.map((p) => (
+                  <PointCard key={p.id} point={p} analysis={analysis} u={u} compact dense />
+                ))}
+              </Section>
+            ),
+          },
+        ]
+      : []),
+    {
+      id: 'notes',
+      title: heading('notes'),
+      group: 'more',
+      node: (
         <Section title={heading('notes')}>
           <NotesField value={analysis.notes ?? ''} label={heading('notes')} />
         </Section>
-      </article>
+      ),
+    },
+  ];
+  const editGroups: BriefGroup[] = [
+    { id: 'overview', label: t('brief.tab.overview') },
+    {
+      id: 'requirements',
+      label: t('brief.tab.requirements'),
+      count: confirmedPoints.length + unclearPoints.length + missingCore.length,
+    },
+    { id: 'scope', label: t('brief.tab.scope'), count: analysis.checklist.length },
+    { id: 'questions', label: t('brief.tab.questions'), count: visibleQuestions },
+    { id: 'more', label: t('brief.tab.more') },
+  ];
+
+  // The client version as the same kind of sections: what the PDF and share link say, in tabs.
+  const clientBlocks: BriefBlock[] = (clientDoc?.sections ?? []).map((section) => ({
+    id: section.id,
+    title: section.heading,
+    ...(section.items?.length ? { count: section.items.length } : {}),
+    group: CLIENT_GROUP[section.id] ?? 'overview',
+    node:
+      section.id === 'nextStep' ? (
+        <section className="grid gap-3">
+          <SectionHeading>{section.heading}</SectionHeading>
+          <EditableParagraph
+            value={analysis.nextStep ?? defaultNextStep(analysis)}
+            edited={analysis.nextStep !== undefined}
+            onCommit={(v) => useBriefStore.getState().setNextStep(v)}
+            onReset={() => useBriefStore.getState().setNextStep(undefined)}
+            label={t('brief.nextStepLabel')}
+          />
+        </section>
+      ) : (
+        <DocSection section={section} />
+      ),
+  }));
+  const clientOpen = clientBlocks.find((b) => b.id === 'open')?.count;
+  const clientGroups: BriefGroup[] = [
+    { id: 'overview', label: t('brief.ctab.overview') },
+    { id: 'scope', label: t('brief.ctab.scope') },
+    {
+      id: 'open',
+      label: t('brief.ctab.open'),
+      ...(clientOpen !== undefined ? { count: clientOpen } : {}),
+    },
+    { id: 'signoff', label: t('brief.ctab.signoff') },
+  ];
+  const blocks = view === 'client' ? clientBlocks : editBlocks;
+  const gauge = (
+    <div className="rounded-lg bg-bg p-5 shadow-card">
+      <ReadinessGauge readiness={analysis.readiness} onDriver={scrollToQuestion} />
+    </div>
+  );
+  const groups = view === 'client' ? clientGroups : editGroups;
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,var(--container-doc))_var(--container-rail)] lg:justify-center">
+      <PageTitle title={u(analysis.title)} />
+      {/* One column that never grows past the screen (the outline's chip bar scrolls inside it). */}
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <SegmentedControl
+            label={t('brief.viewLabel')}
+            value={view}
+            onChange={(next) => {
+              setView(next);
+              setParam('tab', null);
+            }}
+            segments={[
+              { value: 'edit', label: t('brief.viewEdit') },
+              { value: 'client', label: t('brief.viewClient') },
+            ]}
+          />
+          <p className="min-w-0 flex-1 basis-60 text-sm text-text-muted">
+            {t(view === 'client' ? 'brief.clientViewNote' : 'brief.editViewNote')}
+          </p>
+        </div>
+        <article className="grid min-w-0 content-start gap-6 rounded-xl bg-bg p-5 shadow-card sm:p-8 md:p-10">
+          {view === 'client' && clientDoc ? <DocHeader doc={clientDoc} /> : editHeader}
+          <div id="brief-tabs" className="scroll-mt-20">
+            <BriefTabs
+              label={t('brief.sectionsLabel')}
+              groups={groups}
+              blocks={blocks}
+              value={tab}
+              onChange={(next) => setParam('tab', next)}
+            />
+          </div>
+        </article>
+      </div>
 
       {/* Desktop rail: readiness and the actions, then the tools. Scrolls on its own if it outgrows the screen. */}
       <aside className="hidden lg:block">
         <div className="sticky top-24 -m-2 grid max-h-[calc(100dvh-7rem)] gap-4 overflow-y-auto p-2">
-          <div className="rounded-lg bg-bg p-5 shadow-card">
-            <ReadinessGauge readiness={analysis.readiness} onDriver={scrollToQuestion} />
-          </div>
+          {gauge}
           <div className="grid gap-3 rounded-lg bg-bg p-5 shadow-card">
             <div className="flex">
               <Button
@@ -401,14 +676,19 @@ export function BriefPage() {
             >
               {t('share.button')}
             </Button>
-            <Button
-              variant="secondary"
-              leading={<FileDown className="size-4" />}
-              disabled={pdfBusy}
-              onClick={() => void exportAsPdf()}
-            >
-              {pdfBusy ? t('brief.preparingPdf') : t('brief.exportPdf')}
-            </Button>
+            <DropdownMenu
+              actions={pdfMenu}
+              trigger={
+                <Button
+                  variant="secondary"
+                  leading={<FileDown className="size-4" />}
+                  trailing={<ChevronDown className="size-4" />}
+                  disabled={pdfBusy}
+                >
+                  {pdfBusy ? t('brief.preparingPdf') : t('brief.exportPdf')}
+                </Button>
+              }
+            />
             <SaveIndicator state={saveState} sample={Boolean(analysis.isSample)} />
           </div>
           <ReplyCheck analysis={analysis} />
@@ -417,9 +697,11 @@ export function BriefPage() {
       </aside>
 
       {/* Phone: the sticky action bar, with the rail's tools in a sheet. */}
-      <div className="glass fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-text/8 px-(--margin) pt-3 pb-safe lg:hidden">
+      {/* Four actions that fit a 360px phone: tighter padding, and the two side labels become icons on the
+          narrowest screens (their names stay for screen readers). */}
+      <div className="glass fixed inset-x-0 bottom-0 z-40 flex gap-1.5 border-t border-text/8 px-(--margin) pt-3 pb-safe lg:hidden">
         <Button
-          className="flex-1"
+          className="min-w-0 flex-1 px-3!"
           leading={<Copy className="size-4" />}
           onClick={() => copy(copyFormat)}
         >
@@ -427,25 +709,27 @@ export function BriefPage() {
         </Button>
         <Button
           variant="secondary"
+          className="px-3!"
           leading={<Share2 className="size-4" />}
           onClick={() => setShareOpen(true)}
         >
-          {t('share.short')}
+          <span className="max-[370px]:sr-only">{t('share.short')}</span>
         </Button>
         <DropdownMenu
           actions={copyMenu}
           trigger={
-            <Button variant="secondary" aria-label={t('brief.more')} className="px-3">
+            <Button variant="secondary" aria-label={t('brief.more')} className="px-3!">
               <MoreHorizontal className="size-4" />
             </Button>
           }
         />
         <Button
           variant="secondary"
+          className="px-3!"
           leading={<Gauge className="size-4" />}
           onClick={() => setToolsOpen(true)}
         >
-          {t('brief.tools')}
+          <span className="max-[370px]:sr-only">{t('brief.tools')}</span>
         </Button>
       </div>
       {shareUsed && (
@@ -465,11 +749,62 @@ export function BriefPage() {
   );
 }
 
-/** The brief lists core decisions only, like the exported brief; extras stay on the Review screen. */
-const coreMissing = (analysis: Analysis) => analysis.missing.filter((m) => m.tier === 'core');
-
 const pointsWith = (analysis: Analysis, status: 'confirmed' | 'unclear' | 'assumption') =>
   analysis.points.filter((p) => p.status === status);
+
+/** The client version's tabs. */
+const CLIENT_GROUP: Partial<Record<BriefSection['id'], string>> = {
+  understood: 'overview',
+  original: 'overview',
+  scope: 'scope',
+  open: 'open',
+  materials: 'open',
+  signoff: 'signoff',
+  nextStep: 'signoff',
+};
+
+/** "At a glance": a count that opens its tab. */
+function GlanceButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-h-12 items-center justify-between gap-2 rounded-md bg-surface px-4 py-2.5 text-left text-sm font-medium hover:bg-surface-2"
+    >
+      <span>{children}</span>
+      <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-text-muted" />
+    </button>
+  );
+}
+
+/** Long lists show their first few, then "Show all N". */
+function Limited({
+  children,
+  limit = 5,
+  buttonClassName,
+}: {
+  children: ReactNode[];
+  limit?: number;
+  buttonClassName?: string;
+}) {
+  const { t } = useTranslation();
+  const [all, setAll] = useState(false);
+  if (children.length <= limit + 1) return <>{children}</>;
+  return (
+    <>
+      {all ? children : children.slice(0, limit)}
+      <Button
+        size="sm"
+        variant="ghost"
+        className={cx('justify-self-start', buttonClassName)}
+        aria-expanded={all}
+        onClick={() => setAll((v) => !v)}
+      >
+        {all ? t('brief.showFewer') : t('brief.showAll', { count: children.length })}
+      </Button>
+    </>
+  );
+}
 
 function Section({
   title,
@@ -482,7 +817,7 @@ function Section({
 }) {
   return (
     <section className="grid gap-4">
-      <h2 className="font-display-tight text-xl">{title}</h2>
+      <SectionHeading>{title}</SectionHeading>
       {empty ? (
         <p className="text-text-muted">{empty}</p>
       ) : (
@@ -652,8 +987,14 @@ function OriginalSection({ title, text }: { title: string; text: string }) {
   return (
     <section className="grid gap-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display-tight text-xl">{title}</h2>
-        <Button size="sm" variant="ghost" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <SectionHeading>{title}</SectionHeading>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="ml-auto"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
           {t(open ? 'brief.hide' : 'brief.show')}
         </Button>
       </div>
@@ -677,7 +1018,7 @@ function ChecklistSection({ title, analysis }: { title: string; analysis: Analys
   const list = analysis.checklist;
   return (
     <section className="grid gap-4">
-      <h2 className="font-display-tight text-xl">{title}</h2>
+      <SectionHeading>{title}</SectionHeading>
       <ul className="grid gap-1">
         {list.map((item, i) => (
           <li
@@ -744,7 +1085,7 @@ function QuestionsSection({
   const hidden = sorted.filter((q) => !q.visible);
   return (
     <section className="grid gap-4">
-      <h2 className="font-display-tight text-xl">{title}</h2>
+      <SectionHeading>{title}</SectionHeading>
       <ol className="grid gap-3">
         {visible.map((q, i) => (
           <li

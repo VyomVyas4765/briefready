@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import {
   ENGINE_VERSION,
   deriveAll,
+  emptyAids,
   mergeProjectTypes,
   newId,
   rulesPipeline,
@@ -204,12 +205,9 @@ export async function runAnalysis(
       points: verifiedPoints,
       notices: [],
       aids: {
-        loadedWords: [],
+        ...emptyAids(),
         inclusions: verified.inclusions,
-        likeRefs: [],
         contradictions: verified.contradictions,
-        risks: [],
-        agreedPhrases: [],
       },
     };
     delete draft.questions;

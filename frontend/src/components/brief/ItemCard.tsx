@@ -30,6 +30,8 @@ interface ItemCardProps {
   pulse?: boolean;
   id?: string;
   className?: string;
+  /** The Brief's row: badge, statement and actions on one line, the client's words under it, no meta. */
+  dense?: boolean;
 }
 
 /** One point in a pile: badge, statement, the client's words, and its actions. */
@@ -45,9 +47,23 @@ function ItemCardAnimated({
   pulse,
   id,
   className,
+  dense,
 }: ItemCardProps) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
+  const menu = actions && actions.length > 0 && (
+    <DropdownMenu
+      actions={actions}
+      trigger={<IconButton label={t('brief.moreActions')} icon={<MoreHorizontal />} />}
+    />
+  );
+  const statementNode =
+    statement !== undefined &&
+    (onCommit ? (
+      <EditableStatement text={statement} onCommit={onCommit} />
+    ) : (
+      <p className="text-statement leading-snug font-medium">{statement}</p>
+    ));
   return (
     <m.article
       id={id}
@@ -59,28 +75,41 @@ function ItemCardAnimated({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
       className={cx(
-        'grid content-start gap-3 rounded-lg bg-bg p-5 shadow-card focus-visible:outline-2',
+        dense
+          ? 'grid content-start gap-1 rounded-md bg-surface/60 py-2.5 pr-1.5 pl-4 focus-visible:outline-2'
+          : 'grid content-start gap-3 rounded-lg bg-bg p-5 shadow-card focus-visible:outline-2',
         pulse && 'animate-[pulse-ring_0.6s_ease-out_2]',
         className,
       )}
     >
-      <div className="-my-1 -mr-2 flex items-center justify-between gap-3">
-        <StatusBadge status={status} clientMode={clientMode} />
-        {actions && actions.length > 0 && (
-          <DropdownMenu
-            actions={actions}
-            trigger={<IconButton label={t('brief.moreActions')} icon={<MoreHorizontal />} />}
-          />
-        )}
-      </div>
-      {statement !== undefined &&
-        (onCommit ? (
-          <EditableStatement text={statement} onCommit={onCommit} />
-        ) : (
-          <p className="text-statement leading-snug font-medium">{statement}</p>
-        ))}
-      {children}
-      {meta && (
+      {dense ? (
+        // One line: badge, the statement (or the client's words when there's no statement), actions.
+        <>
+          <div className="flex items-start gap-2.5">
+            <StatusBadge
+              status={status}
+              clientMode={clientMode}
+              size="sm"
+              className="mt-1.5 shrink-0"
+            />
+            <div className="grid min-w-0 flex-1 gap-1 pt-0.5">
+              {statement !== undefined ? statementNode : children}
+            </div>
+            {menu}
+          </div>
+          {statement !== undefined && children && <div className="grid gap-1 pr-3">{children}</div>}
+        </>
+      ) : (
+        <>
+          <div className="-my-1 -mr-2 flex items-center justify-between gap-3">
+            <StatusBadge status={status} clientMode={clientMode} />
+            {menu}
+          </div>
+          {statementNode}
+          {children}
+        </>
+      )}
+      {meta && !dense && (
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-meta text-text-muted">
           {meta}
         </div>

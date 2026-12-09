@@ -25,7 +25,6 @@
     "react-i18next": "^18.0.3",
     "react-router": "^8.5.3",
     "sonner": "^2.0.8",
-    "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
@@ -40,7 +39,6 @@
     "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.1",
-    "vite-plugin-pwa": "^2.0.0",
-    "workbox-window": "^7.4.1"
+    "vite-plugin-pwa": "^2.0.0"
   }
 }

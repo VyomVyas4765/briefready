@@ -42,6 +42,7 @@ export function PointCard({
   onPickQuote,
   pulse,
   compact,
+  dense,
 }: {
   point: Point;
   analysis: Analysis;
@@ -54,6 +55,8 @@ export function PointCard({
   pulse?: boolean;
   /** The Brief's shorter version (no readings, no question link). */
   compact?: boolean;
+  /** The Brief's row version: compact, on one line, the client's words as plain text. */
+  dense?: boolean;
 }) {
   const { t } = useTranslation();
   // Actions only: reading them this way keeps cards from re-rendering on every store change.
@@ -106,6 +109,7 @@ export function PointCard({
         onCommit={commit}
         actions={actions}
         pulse={pulse}
+        dense={dense}
         meta={
           point.status !== 'unclear' && point.status !== 'assumption' ? (
             <>
@@ -157,7 +161,15 @@ export function PointCard({
           )
         }
       >
-        {point.status === 'unclear' && (
+        {point.status === 'unclear' && dense && (
+          <>
+            {phraseOf(point) && (
+              <p className="font-display text-quote leading-snug">“{u(phraseOf(point)!.text)}”</p>
+            )}
+            <p className="text-sm text-text-muted">{u(point.statement)}</p>
+          </>
+        )}
+        {point.status === 'unclear' && !dense && (
           <>
             {phraseOf(point) && (
               <QuoteChip
@@ -184,6 +196,14 @@ export function PointCard({
           </>
         )}
         {point.status === 'confirmed' &&
+          dense &&
+          point.quotes.slice(0, 1).map((quote) => (
+            <p key={quote.span.start} className="font-display text-quote text-text-muted">
+              “{u(quote.text)}”
+            </p>
+          ))}
+        {point.status === 'confirmed' &&
+          !dense &&
           point.quotes.map((quote) => (
             <QuoteChip
               key={quote.span.start}

@@ -713,7 +713,7 @@
   "checklist": [
     {
       "id": "chk-ai-deliverable-deliverable-58-84",
-      "label": "The client needs an app for their gym.",
+      "label": "App for their gym",
       "status": "confirmed",
       "done": false,
       "refId": "ai-deliverable-deliverable-58-84",
@@ -721,7 +721,7 @@
     },
     {
       "id": "chk-ai-features-feature-86-124",
-      "label": "Members should be able to book classes.",
+      "label": "Members should be able to book classes",
       "status": "confirmed",
       "done": false,
       "refId": "ai-features-feature-86-124",
@@ -729,7 +729,7 @@
     },
     {
       "id": "chk-ai-features-feature-129-143",
-      "label": "Members should be able to track workouts.",
+      "label": "Members should be able to track workouts",
       "status": "confirmed",
       "done": false,
       "refId": "ai-features-feature-129-143",
@@ -737,7 +737,7 @@
     },
     {
       "id": "chk-ai-accounts_login-feature-382-444",
-      "label": "Needs a trainer login to upload workout plans.",
+      "label": "Trainer login to upload workout plans",
       "status": "confirmed",
       "done": false,
       "refId": "ai-accounts_login-feature-382-444",

@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
-import { routePreload } from './plugins/routePreload';
+import { routePreload } from './plugins/routePreload.ts';
 
 export default defineConfig({
   plugins: [
@@ -61,6 +61,11 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    // Only the PDF renderer (~1.2 MB, ~470 KB gzipped) is above Vite's 500 KB default, and it loads on first
+    // use of Export PDF, never with a page. Anything else this large should still warn.
+    chunkSizeWarningLimit: 1300,
+  },
   // Shown in Settings → About.
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   server: {

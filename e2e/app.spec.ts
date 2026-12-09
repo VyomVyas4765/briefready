@@ -20,8 +20,24 @@ async function expectNoSideScroll(page: Page) {
   const widths = await page.evaluate(() => ({
     page: document.documentElement.scrollWidth,
     screen: document.documentElement.clientWidth,
+    // Fixed bars don't widen the page, but a button running off the edge is just as broken.
+    controls: Math.max(
+      0,
+      ...[...document.querySelectorAll('button, a')]
+        // Controls inside a sideways-scrolling area (a carousel, a tab bar) are meant to sit off-screen.
+        .filter((el) => {
+          for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+            if (getComputedStyle(p).overflowX !== 'visible') return false;
+          }
+          return true;
+        })
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.height > 0)
+        .map((r) => Math.ceil(r.right)),
+    ),
   }));
   expect(widths.page, 'page wider than the screen').toBeLessThanOrEqual(widths.screen);
+  expect(widths.controls, 'a button runs off the screen').toBeLessThanOrEqual(widths.screen);
 }
 
 async function analyse(page: Page, text: string) {
@@ -52,9 +68,12 @@ test('E1 landing → sample → review → brief → copy', async ({ page, conte
   await expect(page.getByText(/Confirmed 1 · Unclear 2 · Missing \d+/)).toBeVisible();
   await visible(page, /^Build brief/).click();
   await expect(page).toHaveURL(/\/app\/brief\/sample-modern-website/);
-  await visible(page, /^Copy( brief)?$/).click();
+  await visible(page, /^Copy( for client)?$/).click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toContain('QUESTIONS');
+  // Copy sends the client version: open questions and a next step, never the freelancer's own notes.
+  expect(copied).toContain('BEFORE I CAN QUOTE');
+  expect(copied).toContain('NEXT STEP');
+  expect(copied).not.toMatch(/MY NOTES|Not ready to quote/);
 });
 
 test('E2 live analysis → edit guard → keep as assumption', async ({ page }) => {
@@ -156,6 +175,9 @@ test('E8 share link: create → read-only page → revoke → expired', async ({
   await reader.goto(url);
   await expect(reader.getByRole('heading', { level: 1 })).toHaveText('Website brief');
   await expect(reader.locator('input, textarea, select')).toHaveCount(0);
+  // Links carry the client version: open questions and a next step, none of the freelancer's working.
+  await expect(reader.getByRole('heading', { name: 'Before I can quote' })).toBeVisible();
+  await expect(reader.getByText(/Not ready to quote|My notes|\d of 4/)).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Revoke link' }).click();
   await expect(page.getByRole('button', { name: 'Create link' })).toBeVisible();
@@ -163,14 +185,40 @@ test('E8 share link: create → read-only page → revoke → expired', async ({
   await expect(reader.getByText('This link has expired.').first()).toBeVisible();
 });
 
-test('E9 PDF export downloads a real file', async ({ page }, info) => {
+test('E9 PDF export asks which copy, and downloads both', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'phones hand the file to the share sheet');
   await page.goto('/app/brief/sample-bakery-hinglish');
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export PDF' }).click();
-  const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^briefready-.+\.pdf$/);
-  expect(statSync(await file.path()).size).toBeGreaterThan(10_000);
+  for (const [choice, name] of [
+    [/^Client copy/, /^briefready-.+-\d{4}-\d{2}-\d{2}\.pdf$/],
+    [/^My copy/, /-my-notes\.pdf$/],
+  ] as const) {
+    await page.getByRole('button', { name: /Export PDF/ }).click();
+    const download = page.waitForEvent('download');
+    await page.getByRole('menuitem', { name: choice }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toMatch(name);
+    expect(statSync(await file.path()).size).toBeGreaterThan(10_000);
+  }
+});
+
+test('E13 client view: what the client gets, with an editable next step', async ({ page }) => {
+  await page.goto('/app/brief/sample-bakery-hinglish');
+  await page.getByText('Client view', { exact: true }).click();
+  const doc = page.locator('main article');
+  await expect(doc.getByText(/Not ready to quote|\d of 4|Assumption/)).toHaveCount(0);
+  await page.getByRole('tab', { name: /^Before I can quote/ }).click();
+  await expect(doc.getByRole('heading', { name: 'Before I can quote' })).toBeVisible();
+  await page.getByRole('tab', { name: /^Sign-off and next step/ }).click();
+  await expect(doc.getByRole('heading', { name: 'Sign-off' })).toBeVisible();
+  const next = page.getByRole('textbox', { name: /Next step/ });
+  await next.fill('Reply by Friday and I will send a quote.');
+  await doc.getByRole('heading', { level: 1 }).click();
+  await page.getByText('Edit brief', { exact: true }).click();
+  await page.getByText('Client view', { exact: true }).click();
+  await page.getByRole('tab', { name: /^Sign-off and next step/ }).click();
+  await expect(page.getByRole('textbox', { name: /Next step/ })).toHaveValue(
+    'Reply by Friday and I will send a quote.',
+  );
 });
 
 test('E10 404 page and keyboard shortcuts', async ({ page }, info) => {

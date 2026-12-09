@@ -692,7 +692,7 @@
   "checklist": [
     {
       "id": "chk-ai-pages-page-38-129",
-      "label": "We need a 5-page website: Home, About the doctors, Treatments, Patient reviews and Contact.",
+      "label": "We need a 5-page website: Home, About the doctors, Treatments, Patient reviews and Contact",
       "status": "confirmed",
       "done": false,
       "refId": "ai-pages-page-38-129",
@@ -700,7 +700,7 @@
     },
     {
       "id": "chk-ai-features-feature-130-206",
-      "label": "Patients should be able to book appointments via a form that emails the clinic.",
+      "label": "Patients should be able to book appointments via a form that emails the clinic",
       "status": "confirmed",
       "done": false,
       "refId": "ai-features-feature-130-206",
@@ -708,7 +708,7 @@
     },
     {
       "id": "chk-ai-integrations-feature-208-243",
-      "label": "The website requires a WhatsApp chat button.",
+      "label": "WhatsApp chat button",
       "status": "confirmed",
       "done": false,
       "refId": "ai-integrations-feature-208-243",
