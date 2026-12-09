@@ -177,7 +177,10 @@
     "trySample": "Or try a sample",
     "moreExamples": "More examples",
     "recent": "Recent briefs",
-    "counts": "Confirmed {{confirmed}} · Unclear {{unclear}} · Missing {{missing}}"
+    "counts": "Confirmed {{confirmed}} · Unclear {{unclear}} · Missing {{missing}}",
+    "aiWaking": "Waking up the AI, usually under a minute. You can start now: quick results show at once and the full analysis follows. Samples open instantly.",
+    "aiReady": "AI ready",
+    "aiUnavailable": "The AI isn't reachable right now. Quick mode still works."
   },
   "notices": {
     "quickMode": "The AI isn't available right now, so these results come from BriefReady's built-in rules. They may miss some nuance.",
@@ -342,6 +345,83 @@
     "analyseAnyway": "Analyse anyway",
     "editText": "Edit text",
     "notFoundTitle": "This brief isn't on this device",
-    "notFoundBody": "Briefs are saved in the browser they were made in. Start a new one, or open a sample."
+    "notFoundBody": "Briefs are saved in the browser they were made in. Start a new one, or open a sample.",
+    "quickForNow": "Quick results for now",
+    "wakingBody": "The AI is waking up, which usually takes under a minute. Its full analysis will replace these automatically, so you can start reading now.",
+    "slowBody": "The AI is taking longer than usual. Its full analysis will replace these automatically when it's ready.",
+    "fullOnItsWay": "Full analysis on its way",
+    "upgradeTitle": "The full analysis is ready",
+    "upgradeBody": "It arrived after you started editing, so your quick results are as you left them. Switch to see the AI's full results; edits made so far won't carry over.",
+    "useUpgrade": "Use full analysis",
+    "pickQuote": "Pick a different quote"
+  },
+  "aids": {
+    "tab": "Aids",
+    "title": "Review aids",
+    "none": "Nothing else to flag in this request.",
+    "gapTitle": "How this could be read",
+    "gapIntro": "Four AI readers read the request on their own. Where they split, the phrase is Unclear; where they agreed, it reads one way.",
+    "readWays_one": "Read {{count}} way by {{readers}} readers",
+    "readWays_other": "Read {{count}} ways by {{readers}} readers",
+    "commonWays_one": "{{count}} common reading",
+    "commonWays_other": "{{count}} common readings",
+    "agreedTitle": "Readers agreed",
+    "risksTitle": "Risks and contradictions",
+    "severity": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "loadedTitle": "Loaded words",
+    "loadedIntro": "Words that sound clear but mean different things to different people.",
+    "ask": "Ask:",
+    "inclusionsTitle": "Included or not",
+    "decidesTitle": "Who decides",
+    "decidesIntro": "Who should settle each point. Shaded items are still open.",
+    "stillOpen": "still open",
+    "likeTitle": "\"Like X\" references",
+    "likeIntro": "\"Like X\" can mean the look, the features or the price. Ask which part.",
+    "whichPart": "Which part?",
+    "seeQuestion": "See the question"
+  },
+  "select": {
+    "toolbar": "Selected words",
+    "addConfirmed": "Add as confirmed point",
+    "markUnclear": "Mark as unclear",
+    "useWords": "Use these words",
+    "unclearStatement": "Could be read more than one way; worth asking what they mean.",
+    "addedConfirmed": "Added as a confirmed point. Edit its wording any time.",
+    "addedUnclear": "Marked as unclear.",
+    "quoteUpdated": "Quote updated. The edit is confirmed by these words.",
+    "stillUnsupported": "These words don't support it either: {{tokens}} isn't in them.",
+    "pickPrompt": "Select the words in the request that support this:",
+    "problem": {
+      "too_short": "Select a few words, not just a letter or a space.",
+      "not_client": "Only the client's own messages can confirm a point. Select words they wrote.",
+      "several_messages": "Select words from one message at a time."
+    }
+  },
+  "mask": {
+    "summary": "Masked before analysis: {{list}}",
+    "PHONE_one": "{{count}} phone",
+    "PHONE_other": "{{count}} phones",
+    "EMAIL_one": "{{count}} email",
+    "EMAIL_other": "{{count}} emails",
+    "UPI_one": "{{count}} UPI id",
+    "UPI_other": "{{count}} UPI ids",
+    "NAME_one": "{{count}} name",
+    "NAME_other": "{{count}} names",
+    "show": "Show",
+    "hide": "Hide"
+  },
+  "tools": {
+    "replyTitle": "Reply check",
+    "replyIntro": "Paste the reply you're about to send. It flags vague words, promises the brief doesn't back, and which key questions you ask. Nothing is saved or sent.",
+    "replyLabel": "Your reply",
+    "replyPlaceholder": "e.g. \"Sure! I can make a modern site in 2 weeks for ₹15k…\"",
+    "vagueWords": "Vague words in your reply",
+    "asked": "Asked",
+    "notAsked": "Not asked yet",
+    "sitemapIntro": "Pages the client named are solid. Dashed pages are common ones they didn't mention: confirm them before quoting."
   }
 }

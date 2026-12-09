@@ -21,6 +21,7 @@ import { FileDrop, openFilePicker } from '../components/ui/FileDrop';
 import { Kbd, modKey } from '../components/ui/Kbd';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { Select } from '../components/ui/Select';
+import { AiStatus } from '../components/AiStatus';
 import { Spinner } from '../components/ui/Spinner';
 import { Banner } from '../components/ui/States';
 import { readChatFile } from '../lib/chatImport';
@@ -181,6 +182,7 @@ export function HomePage() {
         {!canAnalyse && (
           <p className="mt-3 text-sm text-text-muted md:text-right">{t('home.emptyHint')}</p>
         )}
+        <AiStatus className="mt-3" />
         <p className="mt-4 text-sm text-text-muted">{t('pages.home.body')}</p>
       </div>
 

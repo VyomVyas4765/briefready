@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
+import { ReplyCheck, SitemapCard } from '../components/brief/BriefTools';
 import { ReadinessGauge } from '../components/brief/ReadinessGauge';
 import { StatusBadge } from '../components/brief/StatusBadge';
 import { PageTitle } from '../components/PageTitle';
@@ -298,9 +299,9 @@ export function BriefPage() {
         </Section>
       </article>
 
-      {/* Desktop rail: readiness, then the actions. */}
+      {/* Desktop rail: readiness and the actions, then the tools. Scrolls on its own if it outgrows the screen. */}
       <aside className="hidden lg:block">
-        <div className="sticky top-24 grid gap-4">
+        <div className="sticky top-24 -m-2 grid max-h-[calc(100dvh-7rem)] gap-4 overflow-y-auto p-2">
           <div className="rounded-lg bg-bg p-5 shadow-card">
             <ReadinessGauge readiness={analysis.readiness} onDriver={scrollToQuestion} />
           </div>
@@ -327,6 +328,8 @@ export function BriefPage() {
             </div>
             <SaveIndicator state={saveState} sample={Boolean(analysis.isSample)} />
           </div>
+          <ReplyCheck analysis={analysis} />
+          <SitemapCard analysis={analysis} open />
         </div>
       </aside>
 
@@ -355,6 +358,8 @@ export function BriefPage() {
         <div className="grid gap-4 pb-4">
           <ReadinessGauge readiness={analysis.readiness} onDriver={scrollToQuestion} />
           <SaveIndicator state={saveState} sample={Boolean(analysis.isSample)} />
+          <ReplyCheck analysis={analysis} />
+          <SitemapCard analysis={analysis} />
         </div>
       </Sheet>
     </div>

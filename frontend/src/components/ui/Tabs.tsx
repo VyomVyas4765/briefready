@@ -51,8 +51,9 @@ export function Tabs<V extends string>({
               key={tab.value}
               value={tab.value}
               className={cx(
-                'relative inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150',
-                fill && 'flex-1',
+                'relative inline-flex min-h-11 items-center justify-center rounded-full text-sm font-medium whitespace-nowrap transition-colors duration-150',
+                // Filling a phone-width bar, tabs share the space and tighten up so four still fit.
+                fill ? 'min-w-0 flex-1 gap-1.5 px-2' : 'shrink-0 gap-2 px-4',
                 selected ? 'text-text' : 'text-text-muted hover:text-text',
               )}
             >

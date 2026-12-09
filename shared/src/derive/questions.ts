@@ -23,8 +23,10 @@ interface Candidate extends Omit<Question, 'rank' | 'visible'> {
 }
 
 function shortQuote(text: string, maxWords = 6): string {
-  const words = text.trim().split(/\s+/);
-  return words.length <= maxWords ? text.trim() : `${words.slice(0, maxWords).join(' ')}…`;
+  // A statement's closing full stop doesn't belong inside the quotation marks of a question.
+  const clean = text.trim().replace(/[\s.!]+$/, '');
+  const words = clean.split(/\s+/);
+  return words.length <= maxWords ? clean : `${words.slice(0, maxWords).join(' ')}…`;
 }
 
 function likeReferenceOf(point: Point): string | undefined {

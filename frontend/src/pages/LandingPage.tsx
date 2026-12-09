@@ -1,9 +1,7 @@
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PageTitle } from '../components/PageTitle';
 import { Button } from '../components/ui/Button';
-import { pingApi } from '../lib/ping';
 
 /**
  * Placeholder landing page in the final type and spacing. The full page (braided-ribbon hero, feature cards,
@@ -11,13 +9,6 @@ import { pingApi } from '../lib/ping';
  */
 export function LandingPage() {
   const { t } = useTranslation();
-  // Wakes up a sleeping API in the background; failures don't matter here.
-  useEffect(() => {
-    const controller = new AbortController();
-    pingApi(controller.signal);
-    return () => controller.abort();
-  }, []);
-
   return (
     <section className="mx-auto grid min-h-[70dvh] max-w-content content-center gap-8 px-(--margin) py-16">
       <PageTitle />

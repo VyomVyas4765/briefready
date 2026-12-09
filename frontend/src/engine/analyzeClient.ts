@@ -9,7 +9,8 @@ import type {
 import { AnalyzeEventSchema, ENGINE } from '@briefready/shared';
 import { apiUrl } from '../lib/api-url';
 
-export type FallbackReason = 'slow' | 'busy' | 'unreachable' | 'error';
+/** Why quick mode is showing. `waking`: the server was asleep, so quick results came first (set by the store). */
+export type FallbackReason = 'waking' | 'slow' | 'busy' | 'unreachable' | 'error';
 
 export interface AnalyzeHandlers {
   /** Every valid event from the stream, in order. */

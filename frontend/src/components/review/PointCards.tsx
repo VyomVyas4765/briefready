@@ -39,6 +39,7 @@ export function PointCard({
   u,
   onLocate,
   onQuestion,
+  onPickQuote,
   pulse,
   compact,
 }: {
@@ -48,6 +49,8 @@ export function PointCard({
   u: (text: string) => string;
   onLocate?: (span: { start: number; end: number }) => void;
   onQuestion?: (questionId: string) => void;
+  /** Edit guard's "Pick a different quote": the page asks the user to select supporting words. */
+  onPickQuote?: (pointId: string, statement: string) => void;
   pulse?: boolean;
   /** The Brief's shorter version (no readings, no question link). */
   compact?: boolean;
@@ -137,6 +140,18 @@ export function PointCard({
                 <Button size="sm" variant="secondary" onClick={() => setPending(null)}>
                   {t('ui.undo')}
                 </Button>
+                {onPickQuote && (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      onPickQuote(point.id, pending.text);
+                      setPending(null);
+                    }}
+                  >
+                    {t('review.pickQuote')}
+                  </Button>
+                )}
               </div>
             </div>
           )

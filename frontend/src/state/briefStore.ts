@@ -10,6 +10,8 @@ import type {
   Point,
   ProjectTypeId,
   Question,
+  Quote,
+  Span,
 } from '@briefready/shared';
 import {
   applyEdit,
@@ -24,6 +26,7 @@ import { create } from 'zustand';
 import { getBrief, saveBrief } from '../db/db';
 import type { FallbackReason } from '../engine/analyzeClient';
 import { analyzeStream } from '../engine/analyzeClient';
+import { apiIsAwake, markApiAwake, wakeApi } from '../lib/apiWake';
 import { loadSample } from '../lib/samples';
 
 export type RunState = 'idle' | 'streaming' | 'done';
@@ -47,6 +50,8 @@ export interface Run {
   /** Quick mode is showing; `fallbackReason` says why. */
   quick: boolean;
   fallbackReason?: FallbackReason;
+  /** The full result, held back because the user had already started editing the quick one. */
+  upgrade?: Analysis;
 }
 
 const STAGES: AnalyzeStage[] = ['extract', 'verify', 'readers', 'cluster', 'derive'];
@@ -72,6 +77,8 @@ interface BriefStore {
   /** Starts a live analysis and returns its id (the Review URL). */
   analyse: (request: RunRequest) => string;
   cancel: () => void;
+  /** Swaps the quick results (and any edits to them) for the full analysis that arrived later. */
+  applyUpgrade: () => void;
   /** Opens a saved brief or a sample by id. Returns false if it doesn't exist. */
   open: (id: string) => Promise<boolean>;
   /** Shows an analysis that was loaded elsewhere (e.g. a precomputed sample). */
@@ -82,6 +89,21 @@ interface BriefStore {
   /** Returns the problems if the edit adds numbers or names the client didn't give (the edit is not applied). */
   editStatement: (pointId: string, text: string) => EditProblem[];
   keepAsAssumption: (pointId: string, text: string, note?: string) => void;
+  /**
+   * "Pick a different quote": re-grounds an edited statement on words the user selected. Returns the
+   * problems if those words don't support it either (nothing changes then).
+   */
+  requote: (
+    pointId: string,
+    words: { span: Span; messageId?: string },
+    statement: string,
+  ) => EditProblem[];
+  /** Select-to-add: a point from the client's own words. Returns the new point's id. */
+  addPointFromWords: (
+    words: { span: Span; messageId?: string },
+    status: 'confirmed' | 'unclear',
+    statement: string,
+  ) => string;
   setPointStatus: (pointId: string, status: Point['status']) => void;
   deletePoint: (pointId: string) => () => void;
   addAnswer: (missing: MissingItem, text: string, note?: string) => void;
@@ -123,7 +145,19 @@ export function pinAtEndOfVisible(questions: readonly Question[], question: Ques
   ];
 }
 
+/** A quote for words the user picked in the original request (exact by construction). */
+function quoteOf(analysis: Analysis, words: { span: Span; messageId?: string }): Quote {
+  return {
+    text: analysis.input.masked.slice(words.span.start, words.span.end),
+    span: words.span,
+    match: 'exact',
+    ...(words.messageId ? { messageId: words.messageId } : {}),
+  };
+}
+
 let stream: { cancel: () => void } | null = null;
+/** The id of the analysis in progress; a run that is no longer current must not touch the store. */
+let runId: string | null = null;
 let saveTimer: number | undefined;
 
 /** Puts the device-only parts (original text, mask map) back onto a result from the server. */
@@ -188,7 +222,9 @@ export const useBriefStore = create<BriefStore>((set, get) => {
 
     analyse: (request) => {
       stream?.cancel();
+      stream = null;
       const id = newId();
+      runId = id;
       set({
         analysis: null,
         saveState: 'idle',
@@ -204,69 +240,105 @@ export const useBriefStore = create<BriefStore>((set, get) => {
           ...(request.forceRequest ? { forceRequest: true } : {}),
         });
       let editedSinceFallback = false;
+      let fellBack = false;
       const finish = (analysis: Analysis) => {
         set((s) => ({ analysis, run: { ...s.run, live: {} } }));
         scheduleSave();
       };
 
-      stream = analyzeStream(
-        request.input,
-        {
-          mode: request.mode,
-          ...(request.typeHint ? { typeHint: request.typeHint } : {}),
-          ...(request.forceRequest ? { forceRequest: true } : {}),
-        },
-        {
-          onEvent: (event: AnalyzeEvent) => {
-            if (event.type === 'stage') {
-              set((s) => ({
-                run: { ...s.run, stages: { ...s.run.stages, [event.stage]: event.status } },
-              }));
-            } else if (event.type === 'patch') {
-              // Shallow merge by key; arrays replace (docs/02 §6).
-              set((s) => ({ run: { ...s.run, live: { ...s.run.live, ...event.data } } }));
-            }
+      const fallback = (reason: FallbackReason) => {
+        // Quick results show once; a later failure of the same run doesn't replace them (or the user's edits).
+        if (fellBack || runId !== id) return;
+        fellBack = true;
+        const analysis = quickResult();
+        set((s) => ({ run: { ...s.run, quick: true, fallbackReason: reason } }));
+        finish(analysis);
+        // If the user starts editing the quick result, a late full result must not overwrite their work.
+        const unsubscribe = useBriefStore.subscribe((state, prev) => {
+          if (
+            state.analysis !== prev.analysis &&
+            prev.analysis?.id === id &&
+            state.analysis?.id === id
+          ) {
+            editedSinceFallback = true;
+            unsubscribe();
+          }
+        });
+      };
+
+      const startStream = () =>
+        analyzeStream(
+          request.input,
+          {
+            mode: request.mode,
+            ...(request.typeHint ? { typeHint: request.typeHint } : {}),
+            ...(request.forceRequest ? { forceRequest: true } : {}),
           },
-          onFallback: (reason) => {
-            const analysis = quickResult();
-            set((s) => ({ run: { ...s.run, quick: true, fallbackReason: reason } }));
-            finish(analysis);
-            // If the user starts editing the quick result, a late full result must not overwrite their work.
-            const unsubscribe = useBriefStore.subscribe((state, prev) => {
-              if (
-                state.analysis !== prev.analysis &&
-                prev.analysis?.id === id &&
-                state.analysis?.id === id
-              ) {
-                editedSinceFallback = true;
-                unsubscribe();
+          {
+            onEvent: (event: AnalyzeEvent) => {
+              if (event.type === 'stage') {
+                set((s) => ({
+                  run: { ...s.run, stages: { ...s.run.stages, [event.stage]: event.status } },
+                }));
+              } else if (event.type === 'patch') {
+                // Shallow merge by key; arrays replace (docs/02 §6).
+                set((s) => ({ run: { ...s.run, live: { ...s.run.live, ...event.data } } }));
               }
-            });
+            },
+            onFallback: fallback,
+            onDone: (result) => {
+              markApiAwake();
+              if (runId !== id) return;
+              const analysis = withLocalInput({ ...result, id }, request.input);
+              if (get().run.quick && editedSinceFallback) {
+                set((s) => ({ run: { ...s.run, upgrade: analysis } }));
+                return;
+              }
+              set((s) => ({ run: { ...s.run, quick: false } }));
+              finish(analysis);
+            },
+            onSettled: () => {
+              if (runId !== id) return;
+              set((s) => ({ run: { ...s.run, state: 'done' } }));
+              stream = null;
+            },
           },
-          onDone: (result) => {
-            if (get().run.quick && editedSinceFallback) return;
-            const analysis = withLocalInput({ ...result, id }, request.input);
-            set((s) => ({ run: { ...s.run, quick: false } }));
-            finish(analysis);
-          },
-          onSettled: () => {
-            set((s) => ({ run: { ...s.run, state: 'done' } }));
-            stream = null;
-          },
-        },
-      );
+        );
+
+      if (apiIsAwake()) {
+        stream = startStream();
+      } else {
+        // The server is asleep or unchecked: show quick results now, send the request once it answers,
+        // and let the full result replace them when it lands.
+        fallback('waking');
+        void wakeApi().then((awake) => {
+          if (runId !== id) return;
+          if (awake) stream = startStream();
+          else set((s) => ({ run: { ...s.run, state: 'done' } }));
+        });
+      }
       return id;
     },
 
     cancel: () => {
       stream?.cancel();
       stream = null;
+      runId = null;
       set({ run: idleRun(), analysis: null });
+    },
+
+    applyUpgrade: () => {
+      const upgrade = get().run.upgrade;
+      if (!upgrade) return;
+      set((s) => ({ run: { ...s.run, quick: false, upgrade: undefined } }));
+      set({ analysis: { ...upgrade, updatedAt: new Date().toISOString() } });
+      scheduleSave();
     },
 
     open: async (id) => {
       if (get().analysis?.id === id) return true;
-      if (get().run.state === 'streaming') return true;
+      // The analysis in progress has no stored copy yet; Review shows it from the run.
+      if (get().run.state === 'streaming' && runId === id) return true;
       // Samples live as static files; the user's own briefs live on the device.
       const analysis = id.startsWith('sample-')
         ? await loadSample(id.slice('sample-'.length))
@@ -278,6 +350,8 @@ export const useBriefStore = create<BriefStore>((set, get) => {
 
     show: (analysis) => {
       stream?.cancel();
+      stream = null;
+      runId = null;
       set({ analysis, run: idleRun(), saveState: 'saved' });
     },
 
@@ -294,6 +368,43 @@ export const useBriefStore = create<BriefStore>((set, get) => {
     },
     keepAsAssumption: (pointId, text, note) =>
       update(mapPoint(pointId, (p) => keepAsAssumption(p, text, note))),
+    requote: (pointId, words, statement) => {
+      const analysis = get().analysis;
+      const point = analysis?.points.find((p) => p.id === pointId);
+      if (!analysis || !point) return [];
+      const quote = quoteOf(analysis, words);
+      const check = checkEdit({ ...point, quotes: [quote] }, statement);
+      if (!check.ok) return check.problems;
+      update(
+        mapPoint(pointId, (p) => ({
+          ...applyEdit({ ...p, quotes: [quote] }, statement),
+          status: 'confirmed',
+          grounding: 'verified',
+        })),
+      );
+      return [];
+    },
+    addPointFromWords: (words, status, statement) => {
+      const id = `u-point-${newId()}`;
+      update((a) => {
+        const point: Point = {
+          id,
+          statement,
+          status,
+          kind: 'other',
+          slotId: 'other',
+          quotes: [quoteOf(a, words)],
+          origin: 'user',
+          grounding: 'verified',
+          whoDecides: 'client',
+          impact: 3,
+          flags: [],
+          edited: true,
+        };
+        return { ...a, points: [...a.points, point] };
+      });
+      return id;
+    },
     setPointStatus: (pointId, status) =>
       update(mapPoint(pointId, (p) => ({ ...p, status, edited: true }))),
     deletePoint: (pointId) =>
@@ -423,3 +534,8 @@ export const useBriefStore = create<BriefStore>((set, get) => {
     setNotes: (notes) => update((a) => ({ ...a, notes })),
   };
 });
+
+// Development only: lets browser tests and the console inspect the store. Stripped from production builds.
+if (import.meta.env.DEV) {
+  (window as unknown as { __briefStore?: typeof useBriefStore }).__briefStore = useBriefStore;
+}

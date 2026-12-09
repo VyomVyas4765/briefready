@@ -105,6 +105,51 @@ describe('points and Missing', () => {
   });
 });
 
+describe('words picked in the original request', () => {
+  const spanOf = (words: string) => {
+    const start = current().input.masked.indexOf(words);
+    return { start, end: start + words.length };
+  };
+
+  it('adds a confirmed point quoting exactly the selected words', () => {
+    const before = current().points.length;
+    const id = store().addPointFromWords(
+      { span: spanOf('class timings') },
+      'confirmed',
+      'Show class timings',
+    );
+    const point = current().points.find((p) => p.id === id)!;
+    expect(current().points).toHaveLength(before + 1);
+    expect(point).toMatchObject({ status: 'confirmed', grounding: 'verified', origin: 'user' });
+    expect(point.quotes[0]).toMatchObject({ text: 'class timings', match: 'exact' });
+  });
+
+  it('marks selected words as unclear', () => {
+    const id = store().addPointFromWords({ span: spanOf('calmer') }, 'unclear', 'Could mean a lot');
+    expect(current().points.find((p) => p.id === id)?.status).toBe('unclear');
+  });
+
+  it('re-grounds an edit on words that support it, and refuses words that do not', () => {
+    const point = current().points.find(
+      (p) => p.status === 'confirmed' && !/20k/i.test(p.quotes.map((q) => q.text).join(' ')),
+    )!;
+    const edit = `${point.statement}, budget 20k`;
+    expect(store().editStatement(point.id, edit).length).toBeGreaterThan(0);
+
+    // Words without the amount: still refused, nothing changes.
+    expect(
+      store().requote(point.id, { span: spanOf('class timings') }, edit).length,
+    ).toBeGreaterThan(0);
+    expect(current().points.find((p) => p.id === point.id)!.statement).toBe(point.statement);
+
+    // Words with it: the edit stands, confirmed by the new quote.
+    expect(store().requote(point.id, { span: spanOf('Budget around 20k') }, edit)).toEqual([]);
+    const updated = current().points.find((p) => p.id === point.id)!;
+    expect(updated).toMatchObject({ statement: edit, status: 'confirmed', grounding: 'verified' });
+    expect(updated.quotes.map((q) => q.text)).toEqual(['Budget around 20k']);
+  });
+});
+
 describe('checklist', () => {
   it('keeps your items, wording, order and ticks through later edits', () => {
     const [first] = current().checklist;

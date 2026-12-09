@@ -9,22 +9,29 @@ import { PageTitle } from '../components/PageTitle';
 import { QuillWriter } from '../components/progress/QuillWriter';
 import type { StageItem } from '../components/progress/StageProgress';
 import { StageProgress } from '../components/progress/StageProgress';
+import { AidsPanel, GapPanel } from '../components/review/Aids';
 import { Notices } from '../components/review/Notices';
-import { MarkLegend, OriginalRequest } from '../components/review/OriginalRequest';
+import { MarkLegend, MaskedNote, OriginalRequest } from '../components/review/OriginalRequest';
 import { MissingCard, PointCard } from '../components/review/PointCards';
 import { QuestionsPanel } from '../components/review/QuestionsPanel';
+import { SelectionToolbar } from '../components/review/SelectionToolbar';
 import { Button } from '../components/ui/Button';
 import { Select } from '../components/ui/Select';
 import { Sheet } from '../components/ui/Sheet';
 import { EmptyState, ErrorState, SkeletonCard } from '../components/ui/States';
 import { Tabs, TabPanel } from '../components/ui/Tabs';
+import { toast } from '../components/ui/Toaster';
+import { cx } from '../lib/cx';
 import { marksFor, unmasker } from '../lib/display';
+import { clientWords, selectedSpan } from '../lib/selection';
 import { useIsPhone } from '../lib/useOnline';
 import type { Run } from '../state/briefStore';
 import { useBriefStore } from '../state/briefStore';
 
 type Pile = 'confirmed' | 'unclear' | 'missing';
 const PILES: Pile[] = ['confirmed', 'unclear', 'missing'];
+/** On a phone the review aids get a fourth tab; on wider screens they sit below the piles. */
+type View = Pile | 'aids';
 
 /** The five stages the user sees, from the server's stage events (docs/01 F03). */
 function stageItems(stages: Run['stages'], t: (key: string) => string): StageItem[] {
@@ -112,7 +119,11 @@ export function ReviewPage() {
   const analysis = useBriefStore((s) => (s.analysis?.id === id ? s.analysis : null));
   const run = useBriefStore((s) => s.run);
   const [notFound, setNotFound] = useState(false);
-  const [pile, setPile] = useState<Pile>('confirmed');
+  const [pile, setPile] = useState<View>('confirmed');
+  const [selection, setSelection] = useState<{ span: Span; rect: DOMRect } | null>(null);
+  /** "Pick a different quote": the edited point waiting for the user to select supporting words. */
+  const [picking, setPicking] = useState<{ pointId: string; statement: string } | null>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const [pulse, setPulse] = useState<Span | null>(null);
   const [pulsePoint, setPulsePoint] = useState<string | null>(null);
   const [pulseQuestion, setPulseQuestion] = useState<string | null>(null);
@@ -154,6 +165,25 @@ export function ReviewPage() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Words selected in the original request (desktop card or the phone's full-text sheet) get a toolbar.
+  useEffect(() => {
+    let timer = 0;
+    const onChange = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const roots = [originalRef.current, sheetRef.current].filter(Boolean) as HTMLElement[];
+        let found: { span: Span; rect: DOMRect } | null = null;
+        for (const root of roots) found ??= selectedSpan(root);
+        setSelection(found);
+      }, 180);
+    };
+    document.addEventListener('selectionchange', onChange);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('selectionchange', onChange);
+    };
   }, []);
 
   const counts = useMemo(() => {
@@ -228,6 +258,67 @@ export function ReviewPage() {
       .getElementById(`question-${questionId}`)
       ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     window.setTimeout(() => setPulseQuestion(null), 1400);
+  };
+
+  const clearSelection = () => {
+    window.getSelection()?.removeAllRanges();
+    setSelection(null);
+  };
+  /** The words as the client's, or a toast saying why they can't be. */
+  const pickedWords = () => {
+    if (!selection) return null;
+    const words = clientWords(view.input, selection.span);
+    if ('problem' in words) {
+      toast(t(`select.problem.${words.problem}`));
+      return null;
+    }
+    return words;
+  };
+  const showNewPoint = (pointId: string, status: 'confirmed' | 'unclear') => {
+    setPile(status);
+    setFullOpen(false);
+    setPulsePoint(pointId);
+    window.setTimeout(() => {
+      document
+        .getElementById(`point-${pointId}`)
+        ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 80);
+    window.setTimeout(() => setPulsePoint(null), 1400);
+  };
+  const addFromSelection = (status: 'confirmed' | 'unclear') => {
+    const words = pickedWords();
+    if (!words) return;
+    const pointId = store.addPointFromWords(
+      words,
+      status,
+      status === 'confirmed' ? words.text : t('select.unclearStatement'),
+    );
+    clearSelection();
+    toast(t(status === 'confirmed' ? 'select.addedConfirmed' : 'select.addedUnclear'), {
+      action: { label: t('ui.undo'), onClick: () => store.deletePoint(pointId) },
+      duration: 6000,
+    });
+    showNewPoint(pointId, status);
+  };
+  const useSelectionAsQuote = () => {
+    if (!picking) return;
+    const words = pickedWords();
+    if (!words) return;
+    const problems = store.requote(picking.pointId, words, picking.statement);
+    if (problems.length) {
+      const tokens = problems.filter((p) => p.token).map((p) => `“${p.token}”`);
+      toast(t('select.stillUnsupported', { tokens: tokens.join(', ') }));
+      return;
+    }
+    clearSelection();
+    setPicking(null);
+    toast(t('select.quoteUpdated'));
+    showNewPoint(picking.pointId, 'confirmed');
+  };
+  const startPicking = (pointId: string, statement: string) => {
+    setPicking({ pointId, statement });
+    if (phone) setFullOpen(true);
+    else originalRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
 
   // ── Not a project request ────────────────────────────────────────────────
@@ -319,6 +410,7 @@ export function ReviewPage() {
             u={u}
             onLocate={locate}
             onQuestion={focusQuestion}
+            onPickQuote={startPicking}
             pulse={pulsePoint === point.id}
           />
         ))}
@@ -353,6 +445,11 @@ export function ReviewPage() {
                   options={decisionMaps.projectTypes.map((p) => ({ value: p.id, label: p.label }))}
                 />
                 <span>{t('review.counts', counts)}</span>
+                {view.engineMode === 'rules' && !view.isSample && (
+                  <span className="inline-flex items-center rounded-full bg-unclear-bg px-2.5 py-0.5 text-xs font-semibold text-unclear">
+                    {t('review.quickMode')}
+                  </span>
+                )}
               </div>
             )}
           </div>
@@ -382,6 +479,10 @@ export function ReviewPage() {
             notices={view.notices}
             onRetry={() => rerun()}
             onRunLive={view.isSample ? () => rerun() : undefined}
+            {...(run.state === 'streaming' && run.quick
+              ? { waiting: run.fallbackReason === 'waking' ? 'waking' : 'slow' }
+              : {})}
+            {...(run.upgrade ? { onUpgrade: () => useBriefStore.getState().applyUpgrade() } : {})}
           />
         )}
       </header>
@@ -391,7 +492,10 @@ export function ReviewPage() {
         <aside aria-labelledby="original-title" className="lg:sticky lg:top-24 lg:self-start">
           <div
             ref={originalRef}
-            className="grid gap-4 rounded-lg bg-bg p-5 shadow-card md:p-6 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto"
+            className={cx(
+              'grid gap-4 rounded-lg bg-bg p-5 shadow-card transition-shadow md:p-6 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto',
+              picking && !phone && 'shadow-focus',
+            )}
           >
             <div className="flex items-center justify-between gap-3">
               <h2 id="original-title" className="text-sm font-semibold text-text-muted">
@@ -405,6 +509,9 @@ export function ReviewPage() {
                 <Maximize2 aria-hidden="true" className="size-4" /> {t('review.viewFull')}
               </button>
             </div>
+            {picking && !phone && (
+              <PickPrompt statement={u(picking.statement)} onCancel={() => setPicking(null)} />
+            )}
             <OriginalRequest
               input={view.input}
               marks={marks}
@@ -413,32 +520,52 @@ export function ReviewPage() {
               clamp={phone}
             />
             <MarkLegend />
+            {!phone && <MaskedNote input={view.input} />}
           </div>
         </aside>
 
         {/* The piles and the questions */}
         <div className="grid min-w-0 content-start gap-6">
-          <Tabs
+          <Tabs<View>
             label={t('review.piles')}
-            value={pile}
+            value={!phone && pile === 'aids' ? 'confirmed' : pile}
             onChange={setPile}
             fill={phone}
-            tabs={PILES.map((p) => ({
-              value: p,
-              label: pileLabel(p),
-              count: streaming && !run.live.points ? undefined : counts[p],
-            }))}
+            tabs={[
+              ...PILES.map((p) => ({
+                value: p,
+                label: pileLabel(p),
+                count: streaming && !run.live.points ? undefined : counts[p],
+              })),
+              ...(phone && !streaming ? [{ value: 'aids' as const, label: t('aids.tab') }] : []),
+            ]}
           >
             {PILES.map((p) => (
               <TabPanel key={p} value={p} className="pt-4">
                 {pileBody(p)}
               </TabPanel>
             ))}
+            {phone && !streaming && (
+              <TabPanel value="aids" className="grid gap-4 pt-4">
+                <GapPanel analysis={view} u={u} onPoint={focusPoint} open />
+                <AidsPanel
+                  analysis={view}
+                  u={u}
+                  onLocate={locate}
+                  onQuestion={focusQuestion}
+                  open
+                />
+              </TabPanel>
+            )}
           </Tabs>
+          {!phone && !streaming && <GapPanel analysis={view} u={u} onPoint={focusPoint} />}
           {!streaming || run.live.questions ? (
             <QuestionsPanel analysis={view} u={u} highlight={pulseQuestion} />
           ) : (
             <SkeletonCard />
+          )}
+          {!phone && !streaming && (
+            <AidsPanel analysis={view} u={u} onLocate={locate} onQuestion={focusQuestion} />
           )}
           {!streaming && (
             <div className="sticky bottom-4 z-10 hidden justify-end md:flex">
@@ -468,12 +595,44 @@ export function ReviewPage() {
         </div>
       )}
 
+      {selection && !streaming && (
+        <SelectionToolbar
+          rect={selection.rect}
+          picking={Boolean(picking)}
+          onAdd={addFromSelection}
+          onUse={useSelectionAsQuote}
+          onClose={clearSelection}
+        />
+      )}
+
       <Sheet open={fullOpen} onOpenChange={setFullOpen} title={t('review.original')} height="tall">
-        <div className="grid gap-4 pb-6">
+        <div ref={sheetRef} className="grid gap-4 pb-6">
+          {picking && (
+            <PickPrompt statement={u(picking.statement)} onCancel={() => setPicking(null)} />
+          )}
           <OriginalRequest input={view.input} marks={marks} onPoint={focusPoint} pulse={pulse} />
           <MarkLegend />
+          <MaskedNote input={view.input} />
         </div>
       </Sheet>
+    </div>
+  );
+}
+
+/** Shown on the original request while "Pick a different quote" waits for the user's selection. */
+function PickPrompt({ statement, onCancel }: { statement: string; onCancel: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div role="status" className="grid gap-2 rounded-md bg-accent-soft p-3.5 text-sm">
+      <p className="font-medium">{t('select.pickPrompt')}</p>
+      <p className="text-text-muted">“{statement}”</p>
+      <button
+        type="button"
+        onClick={onCancel}
+        className="min-h-9 justify-self-start font-medium text-accent hover:underline"
+      >
+        {t('ui.cancel')}
+      </button>
     </div>
   );
 }

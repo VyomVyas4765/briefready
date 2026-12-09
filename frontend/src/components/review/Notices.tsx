@@ -2,6 +2,7 @@ import type { Notice } from '@briefready/shared';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BannerTone } from '../ui/States';
+import { Spinner } from '../ui/Spinner';
 import { Banner } from '../ui/States';
 
 const TONE: Record<Notice['kind'], BannerTone> = {
@@ -22,10 +23,16 @@ export function Notices({
   notices,
   onRetry,
   onRunLive,
+  waiting,
+  onUpgrade,
 }: {
   notices: readonly Notice[];
   onRetry?: () => void;
   onRunLive?: () => void;
+  /** Quick results are showing and the full analysis is still coming: why it's late. */
+  waiting?: 'waking' | 'slow';
+  /** The full analysis arrived after the user started editing the quick one: offer to switch. */
+  onUpgrade?: () => void;
 }) {
   const { t } = useTranslation();
   const shown = notices.filter((n) => n.kind !== 'not_a_request');
@@ -33,6 +40,34 @@ export function Notices({
   return (
     <div className="grid gap-2.5">
       {shown.map((notice) => {
+        if (notice.kind === 'rules_mode' && onUpgrade) {
+          return (
+            <Banner
+              key={notice.id}
+              tone="success"
+              title={t('review.upgradeTitle')}
+              action={<ActionButton onClick={onUpgrade}>{t('review.useUpgrade')}</ActionButton>}
+            >
+              {t('review.upgradeBody')}
+            </Banner>
+          );
+        }
+        if (notice.kind === 'rules_mode' && waiting) {
+          return (
+            <Banner
+              key={notice.id}
+              tone="quick"
+              title={t('review.quickForNow')}
+              action={
+                <span className="inline-flex items-center gap-2 text-sm text-text-muted">
+                  <Spinner className="size-4" /> {t('review.fullOnItsWay')}
+                </span>
+              }
+            >
+              {t(waiting === 'waking' ? 'review.wakingBody' : 'review.slowBody')}
+            </Banner>
+          );
+        }
         let action: ReactNode;
         if (notice.kind === 'rules_mode' && onRetry)
           action = <ActionButton onClick={onRetry}>{t('review.tryAgain')}</ActionButton>;

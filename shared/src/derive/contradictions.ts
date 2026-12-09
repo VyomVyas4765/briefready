@@ -64,7 +64,12 @@ function valueOf(point: Point, ctx: DeriveContext): Valued | undefined {
   }
   const value = parseValue(statement.replace(/^[^:]*:\s*/, ''), ctx.lex.lexicon);
   if (!value) return undefined;
-  return { point, ...value, category: 'amount', phrase: statement.replace(/^Budget:\s*/i, '') };
+  return {
+    point,
+    ...value,
+    category: 'amount',
+    phrase: statement.replace(/^Budget:\s*/i, '').replace(/[\s.!]+$/, ''),
+  };
 }
 
 function messageOrder(point: Point): number {

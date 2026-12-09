@@ -13,6 +13,9 @@ export function Toaster() {
       offset={24}
       mobileOffset={{ bottom: 'calc(84px + env(safe-area-inset-bottom))' }}
       gap={8}
+      // Undo toasts can follow each other quickly: show them all at full size, so each Undo stays usable.
+      expand
+      visibleToasts={3}
       toastOptions={{
         unstyled: true,
         classNames: {
@@ -21,7 +24,7 @@ export function Toaster() {
           title: 'font-medium',
           description: 'text-white/70',
           actionButton:
-            'ml-auto min-h-9 rounded-sm bg-white/12 px-3 text-sm font-semibold text-white hover:bg-white/20',
+            'ml-auto min-h-9 shrink-0 rounded-sm bg-white/12 px-3 text-sm font-semibold whitespace-nowrap text-white hover:bg-white/20',
           cancelButton: 'min-h-9 rounded-sm px-3 text-sm text-white/70',
           icon: 'text-white/80',
         },

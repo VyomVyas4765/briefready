@@ -1,9 +1,12 @@
 import type { AnalysisInput } from '@briefready/shared';
 import { unmask } from '@briefready/shared';
+import { ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '../../lib/cx';
 import type { Mark, MarkKind } from '../../lib/display';
 import { markRuns } from '../../lib/display';
+import { maskedCounts } from '../../lib/selection';
 
 const MARK_STYLE: Record<MarkKind, string> = {
   confirmed: 'decoration-solid decoration-confirmed decoration-2',
@@ -42,7 +45,20 @@ export function OriginalRequest({
 
   const renderText = (text: string, offset: number) =>
     markRuns(text, marks, offset).map((run) => {
-      if (!run.mark) return <span key={run.start}>{u(run.text)}</span>;
+      // Each run carries its position in the masked text, so a text selection can be mapped back to it
+      // (lib/selection.ts). Runs holding a masked value show different text, so their edges snap.
+      const shown = u(run.text);
+      const position = {
+        'data-start': run.start,
+        'data-len': run.text.length,
+        'data-exact': shown === run.text ? '1' : '0',
+      };
+      if (!run.mark)
+        return (
+          <span key={run.start} {...position}>
+            {shown}
+          </span>
+        );
       const pulsing = pulse && run.start < pulse.end && pulse.start < run.start + run.text.length;
       const mark = run.mark;
       const className = cx(
@@ -56,10 +72,15 @@ export function OriginalRequest({
             key={run.start}
             type="button"
             data-span={run.start}
-            onClick={() => onPoint(mark.pointId!)}
-            className={cx(className, 'cursor-pointer text-left hover:bg-surface-2')}
+            {...position}
+            onClick={() => {
+              // A drag that selects words shouldn't also count as a tap on them.
+              if (!window.getSelection()?.isCollapsed) return;
+              onPoint(mark.pointId!);
+            }}
+            className={cx(className, 'cursor-pointer text-left select-text hover:bg-surface-2')}
           >
-            {u(run.text)}
+            {shown}
           </button>
         );
       }
@@ -67,9 +88,10 @@ export function OriginalRequest({
         <mark
           key={run.start}
           data-span={run.start}
+          {...position}
           className={cx(className, 'bg-transparent text-inherit')}
         >
-          {u(run.text)}
+          {shown}
         </mark>
       );
     });
@@ -140,5 +162,49 @@ export function MarkLegend() {
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * "Masked before analysis: 1 phone, 1 email", with a toggle to see what was hidden. The real values never
+ * left this device; they are shown here only from the device's own copy.
+ */
+export function MaskedNote({ input }: { input: AnalysisInput }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const counts = maskedCounts(input);
+  const parts = (['PHONE', 'EMAIL', 'UPI', 'NAME'] as const)
+    .filter((kind) => counts[kind] > 0)
+    .map((kind) => t(`mask.${kind}`, { count: counts[kind] }));
+  if (!parts.length) return null;
+  const entries = Object.entries(input.maskMap ?? {});
+  return (
+    <div className="grid gap-2 border-t border-text/8 pt-3 text-xs text-text-muted">
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <ShieldCheck aria-hidden="true" className="size-3.5 text-confirmed" />
+        <span>{t('mask.summary', { list: parts.join(', ') })}</span>
+        {entries.length > 0 && (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className="min-h-8 font-medium text-accent hover:underline"
+          >
+            {open ? t('mask.hide') : t('mask.show')}
+          </button>
+        )}
+      </p>
+      {open && (
+        <ul className="grid gap-1 rounded-md bg-surface p-3">
+          {entries.map(([token, value]) => (
+            <li key={token} className="flex flex-wrap gap-x-2">
+              <code className="text-text-subtle">{token}</code>
+              <span aria-hidden="true">→</span>
+              <span className="text-text">{value}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

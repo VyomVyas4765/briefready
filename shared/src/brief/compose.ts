@@ -89,6 +89,20 @@ function joinNatural(parts: readonly string[]): string {
 }
 
 /** "A website" → "a website" for use mid-sentence (names like "Instagram" inside are left alone). */
+/**
+ * A deliverable statement as the object of "The client wants …": drops a leading "Need"/"We want"/"Looking
+ * for" (statements often start that way) and the closing full stop.
+ */
+function asThing(statement: string): string {
+  return statement
+    .trim()
+    .replace(
+      /^(?:(?:i|we|they|the client)\s+)?(?:really\s+)?(?:needs?|wants?|would like|(?:is |are )?looking for|requires?)\s+(?:to have\s+)?/i,
+      '',
+    )
+    .replace(/[\s.!]+$/, '');
+}
+
 function lowerFirst(text: string): string {
   return /^(?:An?\s|\p{Lu}\p{Ll})/u.test(text) ? text[0]!.toLowerCase() + text.slice(1) : text;
 }
@@ -109,7 +123,7 @@ export function composeSummary(analysis: Analysis, u: (text: string) => string =
     return "This doesn't look like a project request.";
   const deliverables = analysis.points
     .filter((point) => point.status === 'confirmed' && point.kind === 'deliverable')
-    .map((point) => lowerFirst(u(point.statement)));
+    .map((point) => lowerFirst(asThing(u(point.statement))));
   const confirmed = analysis.points.filter((point) => point.status === 'confirmed').length;
   const unclear = analysis.points.filter((point) => point.status === 'unclear').length;
   const missing = analysis.missing.filter((item) => item.tier === 'core').length;

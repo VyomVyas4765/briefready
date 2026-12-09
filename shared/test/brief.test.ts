@@ -45,6 +45,21 @@ describe('composeBrief', () => {
     );
   });
 
+  it('reads naturally when a deliverable is phrased as "Need a …."', () => {
+    const base = sample('modern-website');
+    const point = base.points.find((p) => p.status === 'confirmed' && p.kind === 'deliverable')!;
+    const analysis = deriveAll({
+      ...base,
+      points: base.points.map((p) =>
+        p.id === point.id ? { ...p, statement: 'Need a website like Zomato, with ordering.' } : p,
+      ),
+    });
+    const doc = composeBrief(analysis);
+    const summary = doc.sections.find((s) => s.id === 'summary')!.text!;
+    expect(summary).toMatch(/^The client wants a website like Zomato, with ordering\. /);
+    expect(summary).not.toMatch(/wants need|\.\./);
+  });
+
   it('uses client wording in client mode', () => {
     const doc = composeBrief(sample('client-yoga'));
     expect(doc.sections[0]?.text).toMatch(/^Your request asks for a website\./);

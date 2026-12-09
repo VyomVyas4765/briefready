@@ -4,6 +4,12 @@
 
 > 🚧 Under construction: the Round 2 build for CodeAstra India 2026.
 
+**Live:** https://briefready-five-jade.vercel.app
+
+> The API runs on a free plan that sleeps when idle and takes up to a minute to wake. The app starts waking it
+> as soon as any page opens. The samples open instantly, and an analysis started meanwhile shows quick results
+> at once and switches to the full AI analysis when it arrives.
+
 Freelancers often get project requests like _"Build a modern website quickly"_. BriefReady reads a
 request like that and sorts it into three piles:
 
@@ -69,9 +75,14 @@ Open http://localhost:5173/app:
    the client. Or open one of the samples, which load instantly because they were analysed ahead of time.
 2. **Review:** results stream in stage by stage. Tap a quote to find it in the original message. You can
    edit, move or delete points, add an answer you already know (kept as your assumption), or mark a missing
-   decision as not needed. Every delete can be undone.
+   decision as not needed. Every delete can be undone. Select words in the original message to add them as
+   a confirmed point or mark them unclear. Below the piles: **How this could be read** (where the four AI
+   readers split or agreed) and the **review aids** (loaded words, included or not, who decides, "like X"
+   references, risks and contradictions).
 3. **Brief:** edit the title, summary, checklist and questions, then copy the brief as plain text, for
-   WhatsApp or as Markdown, or download it as a `.md` file.
+   WhatsApp or as Markdown, or download it as a `.md` file. The side rail has the **Reply check** (paste
+   the reply you're about to send: it flags vague words, promises the brief doesn't back and which key
+   questions you ask) and the **draft sitemap** for websites.
 
 Briefs are saved in the browser's own storage (IndexedDB) as you edit; nothing is stored on a server.
 Editing a confirmed point so it says more than the client did (a new amount, for example) turns it into an
