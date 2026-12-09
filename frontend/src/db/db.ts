@@ -19,6 +19,8 @@ export interface ShareRow {
   briefId: string;
   deleteToken: string;
   expiresAt: string;
+  url: string;
+  title: string;
 }
 
 export interface KvRow {
@@ -34,6 +36,7 @@ type BriefReadyDb = Dexie & {
 
 /** Used when IndexedDB is unavailable (some private-browsing modes): briefs last for the session only. */
 const memory = new Map<string, BriefRow>();
+const memoryShares = new Map<string, ShareRow>();
 let opening: Promise<BriefReadyDb | null> | null = null;
 
 /**
@@ -93,16 +96,56 @@ export async function getBrief(id: string): Promise<Analysis | null> {
 }
 
 /** The most recently changed briefs, newest first, without the full documents' validation cost. */
-export async function recentBriefs(limit: number): Promise<BriefRow[]> {
+export async function recentBriefs(limit?: number): Promise<BriefRow[]> {
   const store = await open();
-  const rows = store
-    ? await store.briefs.orderBy('updatedAt').reverse().limit(limit).toArray()
-    : [...memory.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, limit);
-  return rows;
+  if (!store) {
+    const rows = [...memory.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return limit === undefined ? rows : rows.slice(0, limit);
+  }
+  const newest = store.briefs.orderBy('updatedAt').reverse();
+  // No limit means all of them (IndexedDB rejects a huge numeric limit).
+  return limit === undefined ? newest.toArray() : newest.limit(limit).toArray();
 }
 
 export async function deleteBrief(id: string): Promise<void> {
   const store = await open();
   if (store) await store.briefs.delete(id);
   else memory.delete(id);
+}
+
+/** Every saved brief, newest first (My briefs filters and sorts these in memory: a device holds few). */
+export async function allBriefs(): Promise<BriefRow[]> {
+  return recentBriefs();
+}
+
+// ── Share links this device created ─────────────────────────────────────────
+
+export async function saveShare(row: ShareRow): Promise<void> {
+  const store = await open();
+  if (store) await store.shares.put(row);
+  else memoryShares.set(row.shareId, row);
+}
+
+/** Links still valid, newest expiry first; optionally only one brief's. */
+export async function activeShares(briefId?: string): Promise<ShareRow[]> {
+  const store = await open();
+  const rows = store ? await store.shares.toArray() : [...memoryShares.values()];
+  const now = new Date().toISOString();
+  return rows
+    .filter((row) => row.expiresAt > now && (!briefId || row.briefId === briefId))
+    .sort((a, b) => b.expiresAt.localeCompare(a.expiresAt));
+}
+
+export async function forgetShare(shareId: string): Promise<void> {
+  const store = await open();
+  if (store) await store.shares.delete(shareId);
+  else memoryShares.delete(shareId);
+}
+
+/** "Delete all my data": every brief, link record and stored value on this device. */
+export async function clearAllData(): Promise<void> {
+  const store = await open();
+  if (store) await Promise.all([store.briefs.clear(), store.shares.clear(), store.kv.clear()]);
+  memory.clear();
+  memoryShares.clear();
 }

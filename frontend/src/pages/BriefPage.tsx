@@ -7,13 +7,25 @@ import {
   toPlainText,
   toWhatsApp,
 } from '@briefready/shared';
-import { ArrowDown, ArrowUp, ChevronDown, Copy, Download, Gauge, Plus, Trash2 } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  Copy,
+  Download,
+  Gauge,
+  MoreHorizontal,
+  Plus,
+  Share2,
+  Trash2,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { ReplyCheck, SitemapCard } from '../components/brief/BriefTools';
 import { ReadinessGauge } from '../components/brief/ReadinessGauge';
+import { ShareDialog } from '../components/brief/ShareDialog';
 import { StatusBadge } from '../components/brief/StatusBadge';
 import { PageTitle } from '../components/PageTitle';
 import { PointCard } from '../components/review/PointCards';
@@ -29,13 +41,21 @@ import { Checkbox } from '../components/ui/Toggles';
 import { cx } from '../lib/cx';
 import { unmasker } from '../lib/display';
 import { useBriefStore } from '../state/briefStore';
+import { composeProfile, useSettings } from '../state/settings';
+import { ImproveRequest } from './ImproveRequest';
 
 const UNDO_MS = 6000;
 type Format = 'text' | 'whatsapp' | 'markdown';
 
 /** The brief as exported: composed by the engine, contact details put back on this device. */
+/** The brief as text, with the user's name and "include the original request" preference (Settings). */
 function exportBrief(analysis: Analysis, format: Format): string {
-  const doc = composeBrief(analysis, { unmask: true, includeOriginal: true });
+  const { profile, includeOriginal } = useSettings.getState();
+  const doc = composeBrief(analysis, {
+    unmask: true,
+    includeOriginal,
+    profile: composeProfile(profile),
+  });
   return format === 'whatsapp'
     ? toWhatsApp(doc)
     : format === 'markdown'
@@ -74,6 +94,9 @@ export function BriefPage() {
   const saveState = useBriefStore((s) => s.saveState);
   const [notFound, setNotFound] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const profile = useSettings((s) => s.profile);
+  const copyFormat = useSettings((s) => s.copyFormat);
 
   useEffect(() => {
     if (useBriefStore.getState().analysis?.id === id) return;
@@ -94,7 +117,11 @@ export function BriefPage() {
         const current = useBriefStore.getState().analysis;
         if (!current) return;
         event.preventDefault();
-        void copyText(exportBrief(current, 'text'), t('ui.copied'), t('ui.copyFailed'));
+        void copyText(
+          exportBrief(current, useSettings.getState().copyFormat),
+          t('ui.copied'),
+          t('ui.copyFailed'),
+        );
       }
     };
     window.addEventListener('keydown', onKey);
@@ -102,8 +129,9 @@ export function BriefPage() {
   }, [t]);
 
   const doc = useMemo<BriefDoc | null>(
-    () => (analysis ? composeBrief(analysis, { unmask: true }) : null),
-    [analysis],
+    () =>
+      analysis ? composeBrief(analysis, { unmask: true, profile: composeProfile(profile) }) : null,
+    [analysis, profile],
   );
 
   if (notFound && !analysis) {
@@ -128,6 +156,9 @@ export function BriefPage() {
       </div>
     );
 
+  // Client mode: step 3 is "Improve my request", not a freelancer's brief (docs/04 §5.4).
+  if (analysis.mode === 'client') return <ImproveRequest analysis={analysis} />;
+
   const u = unmasker(analysis);
   const heading = (sectionId: string) =>
     doc.sections.find((s) => s.id === sectionId)?.heading ?? '';
@@ -140,9 +171,16 @@ export function BriefPage() {
       ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   };
 
+  // The main Copy uses the format chosen in Settings; the menu offers the other two and the download.
+  const formatLabel: Record<Format, string> = {
+    text: t('brief.copyPlain'),
+    whatsapp: t('brief.copyWhatsApp'),
+    markdown: t('brief.copyMarkdown'),
+  };
   const copyMenu = [
-    { label: t('brief.copyWhatsApp'), onSelect: () => copy('whatsapp') },
-    { label: t('brief.copyMarkdown'), onSelect: () => copy('markdown') },
+    ...(['text', 'whatsapp', 'markdown'] as const)
+      .filter((format) => format !== copyFormat)
+      .map((format) => ({ label: formatLabel[format], onSelect: () => copy(format) })),
     { label: t('brief.downloadMd'), icon: <Download />, onSelect: () => download(analysis) },
   ];
 
@@ -163,9 +201,13 @@ export function BriefPage() {
             <span>{doc.statusLine.split(' · ').slice(1).join(' · ')}</span>
           </p>
           <p className="text-sm text-text-muted">
-            <Link to="/app/settings" className="font-medium text-accent hover:underline">
-              {t('brief.addName')}
-            </Link>{' '}
+            {doc.preparedBy ? (
+              <span>{doc.preparedBy}</span>
+            ) : (
+              <Link to="/app/settings" className="font-medium text-accent hover:underline">
+                {t('brief.addName')}
+              </Link>
+            )}{' '}
             · {formatBriefDate(new Date())}
           </p>
         </header>
@@ -224,7 +266,7 @@ export function BriefPage() {
         <ChecklistSection title={heading('checklist')} analysis={analysis} />
         <QuestionsSection title={heading('questions')} analysis={analysis} u={u} />
 
-        {analysis.mode !== 'client' && analysis.materials.length > 0 && (
+        {analysis.materials.length > 0 && (
           <Section title={heading('materials')}>
             <ul className="grid gap-2">
               {analysis.materials.map((m) => {
@@ -310,7 +352,7 @@ export function BriefPage() {
               <Button
                 className="flex-1 rounded-r-none"
                 leading={<Copy className="size-4" />}
-                onClick={() => copy('text')}
+                onClick={() => copy(copyFormat)}
               >
                 {t('brief.copyText')}
               </Button>
@@ -326,6 +368,13 @@ export function BriefPage() {
                 }
               />
             </div>
+            <Button
+              variant="secondary"
+              leading={<Share2 className="size-4" />}
+              onClick={() => setShareOpen(true)}
+            >
+              {t('share.button')}
+            </Button>
             <SaveIndicator state={saveState} sample={Boolean(analysis.isSample)} />
           </div>
           <ReplyCheck analysis={analysis} />
@@ -338,13 +387,24 @@ export function BriefPage() {
         <Button
           className="flex-1"
           leading={<Copy className="size-4" />}
-          onClick={() => copy('text')}
+          onClick={() => copy(copyFormat)}
         >
           {t('brief.copy')}
         </Button>
+        <Button
+          variant="secondary"
+          leading={<Share2 className="size-4" />}
+          onClick={() => setShareOpen(true)}
+        >
+          {t('share.short')}
+        </Button>
         <DropdownMenu
           actions={copyMenu}
-          trigger={<Button variant="secondary">{t('brief.more')}</Button>}
+          trigger={
+            <Button variant="secondary" aria-label={t('brief.more')} className="px-3">
+              <MoreHorizontal className="size-4" />
+            </Button>
+          }
         />
         <Button
           variant="secondary"
@@ -354,6 +414,7 @@ export function BriefPage() {
           {t('brief.tools')}
         </Button>
       </div>
+      <ShareDialog analysis={analysis} open={shareOpen} onOpenChange={setShareOpen} />
       <Sheet open={toolsOpen} onOpenChange={setToolsOpen} title={t('brief.tools')}>
         <div className="grid gap-4 pb-4">
           <ReadinessGauge readiness={analysis.readiness} onDriver={scrollToQuestion} />

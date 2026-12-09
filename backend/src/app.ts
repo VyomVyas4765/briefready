@@ -12,6 +12,8 @@ import { createLlmFromEnv } from './llm';
 import type { LlmAdapter } from './llm/LlmAdapter';
 import { analyzeRouter } from './routes/analyze';
 import { healthRouter } from './routes/health';
+import { sharesRouter } from './routes/shares';
+import { mongoShareStore, type ShareStore } from './shares/store';
 
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
 
@@ -78,6 +80,8 @@ export interface AppOptions {
   llm?: LlmAdapter | null;
   caches?: Caches;
   timeouts?: Partial<EngineTimeouts>;
+  /** Where share links are stored (defaults to MongoDB from MONGODB_URI; null = sharing unavailable). */
+  shares?: ShareStore | null;
 }
 
 export function createApp(env: Env, logger: Logger, options: AppOptions = {}): Express {
@@ -98,6 +102,14 @@ export function createApp(env: Env, logger: Logger, options: AppOptions = {}): E
       maxAge: 600,
     }),
   );
+  // Share links carry a whole brief (up to 200 KB), so they parse their own bodies, before the 64 KB default.
+  const shares =
+    options.shares !== undefined
+      ? options.shares
+      : env.MONGODB_URI
+        ? mongoShareStore(env.MONGODB_URI, logger)
+        : null;
+  app.use('/api', sharesRouter(env, logger, shares));
   app.use(express.json({ limit: '64kb' }));
 
   app.use('/api', healthRouter(env));

@@ -29,6 +29,7 @@ import { useOnline } from '../lib/useOnline';
 import type { SampleInfo } from '../lib/samples';
 import { loadSampleIndex, sampleAnalysisId } from '../lib/samples';
 import { useBriefStore } from '../state/briefStore';
+import { useSettings } from '../state/settings';
 
 interface ChatState {
   parsed: ParsedChat;
@@ -45,7 +46,7 @@ export function HomePage() {
   const setText = useBriefStore((s) => s.setDraftText);
   const online = useOnline();
 
-  const [mode, setMode] = useState<Mode>('freelancer');
+  const [mode, setMode] = useState<Mode>(() => useSettings.getState().defaultMode);
   const [type, setType] = useState<'auto' | ProjectTypeId>('auto');
   const [chat, setChat] = useState<ChatState | null>(null);
   const [picking, setPicking] = useState<ChatState | null>(null);

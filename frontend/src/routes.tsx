@@ -26,9 +26,27 @@ const routes: RouteObject[] = [
         path: '/',
         lazy: async () => ({ Component: (await import('./pages/LandingPage')).LandingPage }),
       },
-      { path: '/privacy', lazy: placeholder('privacy') },
-      { path: '/terms', lazy: placeholder('terms') },
-      { path: '/about', lazy: placeholder('about') },
+      {
+        path: '/privacy',
+        lazy: async () => {
+          const { LegalPage } = await import('./pages/LegalPage');
+          return { Component: () => <LegalPage page="privacy" /> };
+        },
+      },
+      {
+        path: '/terms',
+        lazy: async () => {
+          const { LegalPage } = await import('./pages/LegalPage');
+          return { Component: () => <LegalPage page="terms" /> };
+        },
+      },
+      {
+        path: '/about',
+        lazy: async () => {
+          const { LegalPage } = await import('./pages/LegalPage');
+          return { Component: () => <LegalPage page="about" /> };
+        },
+      },
       {
         path: '*',
         lazy: async () => ({ Component: (await import('./pages/NotFoundPage')).NotFoundPage }),
@@ -55,16 +73,32 @@ const routes: RouteObject[] = [
         handle: { step: 'brief', actionBar: true } satisfies AppRouteHandle,
         lazy: async () => ({ Component: (await import('./pages/BriefPage')).BriefPage }),
       },
-      { path: 'briefs', lazy: placeholder('briefs') },
-      { path: 'examples', lazy: placeholder('examples') },
-      { path: 'settings', lazy: placeholder('settings') },
+      {
+        path: 'briefs',
+        lazy: async () => ({ Component: (await import('./pages/MyBriefsPage')).MyBriefsPage }),
+      },
+      {
+        path: 'examples',
+        lazy: async () => ({ Component: (await import('./pages/ExamplesPage')).ExamplesPage }),
+      },
+      {
+        path: 'settings',
+        lazy: async () => ({ Component: (await import('./pages/SettingsPage')).SettingsPage }),
+      },
     ],
   },
   {
     path: '/s/:shareId',
     HydrateFallback: Blank,
     lazy: async () => ({ Component: (await import('./shells/DocumentShell')).DocumentShell }),
-    children: [{ index: true, lazy: placeholder('shared') }],
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('./pages/SharedBriefPage')).SharedBriefPage,
+        }),
+      },
+    ],
   },
   {
     // PWA share target: will read ?text&title&url and open Home pre-filled.

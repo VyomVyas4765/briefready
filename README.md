@@ -84,7 +84,15 @@ Open http://localhost:5173/app:
    the reply you're about to send: it flags vague words, promises the brief doesn't back and which key
    questions you ask) and the **draft sitemap** for websites.
 
-Briefs are saved in the browser's own storage (IndexedDB) as you edit; nothing is stored on a server.
+Also in the app: **My briefs** (search, filter, duplicate, delete with undo), **Examples**, **Settings** (your
+name for exports, default copy format and mode, privacy and data, "Delete all my data") and **share links**: a
+read-only copy of a brief at `/s/<id>` that anyone with the link can open for 7 days, with contact details
+hidden by default and revocable at any time. In client mode ("Checking my own request") step 3 is **Improve
+my request**: answer the questions and copy the improved request, or check it again.
+
+Briefs are saved in the browser's own storage (IndexedDB) as you edit; only share links are stored on a
+server (MongoDB Atlas, deleted after 7 days). Share links need `MONGODB_URI` in `backend/.env`; without it
+everything else works and sharing says it's unavailable.
 Editing a confirmed point so it says more than the client did (a new amount, for example) turns it into an
 assumption instead of silently changing what the client "said".
 

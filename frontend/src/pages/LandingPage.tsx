@@ -1,28 +1,35 @@
-import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { useEffect, useRef } from 'react';
 import { PageTitle } from '../components/PageTitle';
-import { Button } from '../components/ui/Button';
+import { useSettings } from '../state/settings';
+import { Features } from './landing/Features';
+import './landing/landing.css';
+import { More } from './landing/More';
+import { startLanding } from './landing/motion';
+import { Proof } from './landing/Proof';
+import { Story } from './landing/Story';
 
 /**
- * Placeholder landing page in the final type and spacing. The full page (braided-ribbon hero, feature cards,
- * diagram) is Stage 8; the design is fixed in docs/05 and the specimen.
+ * The landing page (docs/04 §5.1 and docs/05): the pinned story with the braided ribbons, "There's a check for
+ * that.", the four readers, the honesty diagram, privacy, FAQ and the final call to action. The markup is
+ * static; ./landing/motion.ts brings it to life and cleans up when the page is left.
  */
 export function LandingPage() {
-  const { t } = useTranslation();
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!root.current) return;
+    const reduced =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      useSettings.getState().motion === 'reduced';
+    return startLanding(root.current, reduced);
+  }, []);
+  // Starts with "js" so entrances are hidden from the first paint (no flash before they rise in).
   return (
-    <section className="mx-auto grid min-h-[70dvh] max-w-content content-center gap-8 px-(--margin) py-16">
+    <div ref={root} className="landing js">
       <PageTitle />
-      <h1 className="max-w-[12ch] font-display-tight text-hero">{t('pages.landing.title')}</h1>
-      <p className="max-w-[36ch] text-lg">{t('pages.landing.body')}</p>
-      <div className="flex flex-wrap gap-3">
-        <Button asChild size="lg">
-          <Link to="/app">{t('pages.landing.cta')}</Link>
-        </Button>
-        <Button asChild size="lg" variant="secondary">
-          <Link to="/app/examples">{t('pages.landing.example')}</Link>
-        </Button>
-      </div>
-      <p className="text-sm text-text-muted">{t('pages.landing.fine')}</p>
-    </section>
+      <Story />
+      <Features />
+      <Proof />
+      <More />
+    </div>
   );
 }

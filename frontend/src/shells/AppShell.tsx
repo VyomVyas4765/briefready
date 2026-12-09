@@ -14,6 +14,8 @@ import {
 import { Brand } from '../components/Brand';
 import type { FlowStep } from '../components/progress/StepIndicator';
 import { StepIndicator } from '../components/progress/StepIndicator';
+import { useBriefStore } from '../state/briefStore';
+import { useSettings } from '../state/settings';
 import { MAIN_CONTENT_ID, SkipLink } from '../components/SkipLink';
 import { Button } from '../components/ui/Button';
 import { IconButton } from '../components/ui/IconButton';
@@ -51,17 +53,25 @@ export function AppShell() {
   const location = useLocation();
   const reduced = useReducedMotion();
   const hrefs = useStepHrefs();
+  // Settings → Motion: "Reduced" turns animations down even when the system setting doesn't.
+  const motionPref = useSettings((s) => s.motion);
+  // Client mode names the steps Paste → Check → Improve.
+  const clientMode = useBriefStore((s) => (s.analysis?.mode ?? s.run.request?.mode) === 'client');
 
   return (
     // "user": every Motion animation in the app follows the device's reduced-motion setting.
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={motionPref === 'reduced' ? 'always' : 'user'}>
       <div className="flex min-h-dvh flex-col bg-bg">
         <ScrollRestoration />
         <SkipLink />
         <NavBar
           label={t('nav.primary')}
           left={<Brand to="/" />}
-          center={step ? <StepIndicator current={step} hrefs={hrefs} /> : undefined}
+          center={
+            step ? (
+              <StepIndicator current={step} hrefs={hrefs} clientMode={clientMode} />
+            ) : undefined
+          }
           right={
             <>
               <div className="hidden items-center gap-0.5 md:flex">
@@ -87,7 +97,7 @@ export function AppShell() {
             </>
           }
         />
-        {step && <PhoneFlowBar step={step} hrefs={hrefs} />}
+        {step && <PhoneFlowBar step={step} hrefs={hrefs} clientMode={clientMode} />}
 
         <main
           id={MAIN_CONTENT_ID}
@@ -125,9 +135,11 @@ function useStepHrefs(): Partial<Record<FlowStep, string>> {
 function PhoneFlowBar({
   step,
   hrefs,
+  clientMode,
 }: {
   step: FlowStep;
   hrefs: Partial<Record<FlowStep, string>>;
+  clientMode: boolean;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -137,6 +149,7 @@ function PhoneFlowBar({
       <StepIndicator
         current={step}
         hrefs={hrefs}
+        clientMode={clientMode}
         className="min-w-0 overflow-x-auto scrollbar-none"
       />
     </div>

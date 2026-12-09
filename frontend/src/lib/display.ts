@@ -117,3 +117,12 @@ export function relativeDate(iso: string, now = new Date()): string {
   if (seconds < 7 * 86_400) return rtf.format(-Math.round(seconds / 86_400), 'day');
   return then.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
+
+/** "in 7 days", "in 3 hours", "tomorrow" for a moment ahead (share link expiry). */
+export function timeUntil(iso: string, now = new Date()): string {
+  const seconds = Math.max(0, Math.round((new Date(iso).getTime() - now.getTime()) / 1000));
+  const rtf = new Intl.RelativeTimeFormat('en-IN', { numeric: 'auto' });
+  if (seconds < 3600) return rtf.format(Math.max(1, Math.round(seconds / 60)), 'minute');
+  if (seconds < 86_400) return rtf.format(Math.round(seconds / 3600), 'hour');
+  return rtf.format(Math.round(seconds / 86_400), 'day');
+}

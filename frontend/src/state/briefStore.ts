@@ -109,6 +109,8 @@ interface BriefStore {
   addAnswer: (missing: MissingItem, text: string, note?: string) => void;
   dismissSlot: (slotId: string) => () => void;
   editQuestion: (id: string, text: string) => void;
+  /** Client mode: the client's own answer to a question (empty clears it). */
+  answerQuestion: (id: string, answer: string) => void;
   moveQuestion: (id: string, direction: -1 | 1) => void;
   deleteQuestion: (id: string) => () => void;
   addQuestion: (text: string) => void;
@@ -434,6 +436,15 @@ export const useBriefStore = create<BriefStore>((set, get) => {
         dismissedSlots: [...new Set([...(a.dismissedSlots ?? []), slotId])],
       })),
 
+    answerQuestion: (id, answer) =>
+      update((a) => ({
+        ...a,
+        questions: a.questions.map((q) => {
+          if (q.id !== id) return q;
+          const { answer: _previous, ...rest } = q;
+          return answer.trim() ? { ...rest, answer } : rest;
+        }),
+      })),
     editQuestion: (id, text) =>
       update((a) => ({
         ...a,

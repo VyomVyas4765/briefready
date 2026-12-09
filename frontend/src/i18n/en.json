@@ -21,7 +21,9 @@
     "features": "Features",
     "faq": "FAQ",
     "menu": "Menu",
-    "back": "Back"
+    "back": "Back",
+    "github": "GitHub",
+    "contact": "Contact"
   },
   "ui": {
     "close": "Close",
@@ -101,7 +103,8 @@
     "saving": "Saving…",
     "saved": "Saved on this device",
     "saveFailed": "Couldn't save. Your changes are kept while this tab is open.",
-    "sampleNotSaved": "Sample: changes aren't saved"
+    "sampleNotSaved": "Sample: changes aren't saved",
+    "copyPlain": "Copy as plain text"
   },
   "readiness": {
     "not_ready": "Not ready to quote",
@@ -191,7 +194,25 @@
   },
   "briefs": {
     "emptyTitle": "No briefs yet",
-    "emptyBody": "Paste a request to make your first one."
+    "emptyBody": "Paste a request to make your first one, or open a sample.",
+    "search": "Search briefs",
+    "searchPlaceholder": "Search titles and requests",
+    "allReadiness": "All",
+    "type": "Type",
+    "allTypes": "All types",
+    "sort": "Sort",
+    "newest": "Newest",
+    "oldest": "Oldest",
+    "byReadiness": "Readiness",
+    "noMatch": "No briefs match.",
+    "footer": "Saved on this device only. Clearing your browser data removes them.",
+    "menu": "Actions for {{title}}",
+    "open": "Open",
+    "duplicate": "Duplicate",
+    "duplicated": "Duplicated",
+    "deleted": "Brief deleted",
+    "copyTitle": "{{title}} (copy)",
+    "clientMode": "Checking my own request"
   },
   "errors": {
     "networkTitle": "Something went wrong on our side",
@@ -423,5 +444,129 @@
     "asked": "Asked",
     "notAsked": "Not asked yet",
     "sitemapIntro": "Pages the client named are solid. Dashed pages are common ones they didn't mention: confirm them before quoting."
+  },
+  "share": {
+    "button": "Share link",
+    "short": "Share",
+    "title": "Share this brief",
+    "body": "Create a link anyone can open for 7 days. They see the brief only, never your original message.",
+    "readyBody": "Anyone with this link can read the brief.",
+    "hideContacts": "Hide contact details",
+    "hideContactsHint": "Phone numbers, emails and names stay as [PHONE_1] and so on.",
+    "create": "Create link",
+    "creating": "Creating…",
+    "failed": "Couldn't create a link right now. Your brief is safe on this device; try again in a moment.",
+    "linkLabel": "Share link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "native": "Share…",
+    "revoke": "Revoke link",
+    "revoked": "Link revoked",
+    "revokeFailed": "Couldn't revoke the link. Try again.",
+    "expires": "Expires {{when}}"
+  },
+  "improve": {
+    "title": "Improve your request",
+    "intro": "Answer what a freelancer would ask. Your answers are added under \"More details\"; nothing else is changed or made up.",
+    "nothing": "Nothing to add: your request already covers the key decisions.",
+    "previewTitle": "Your improved request",
+    "answered": "{{count}} of {{total}} answered",
+    "copy": "Copy request",
+    "checkAgain": "Check again",
+    "other": "Other…",
+    "otherLabel": "Your answer: {{question}}",
+    "otherPlaceholder": "In your own words"
+  },
+  "examples": {
+    "chat": "WhatsApp chat",
+    "clientMode": "Client mode"
+  },
+  "sharedPage": {
+    "expires": "This link expires {{when}}.",
+    "expiredTitle": "This link has expired.",
+    "expiredBody": "Briefs shared with BriefReady are available for 7 days, or until the person who shared them revokes the link.",
+    "errorTitle": "This brief couldn't be loaded.",
+    "errorBody": "Check your connection and try again in a moment.",
+    "done": "Done"
+  },
+  "settings": {
+    "sections": "Settings sections",
+    "tab": {
+      "profile": "Profile",
+      "preferences": "Preferences",
+      "privacy": "Privacy and data",
+      "about": "About"
+    },
+    "profile": {
+      "helper": "Shown on briefs you export or share. Stored on this device only.",
+      "name": "Name",
+      "namePlaceholder": "Riya Sharma",
+      "role": "Role or title",
+      "rolePlaceholder": "Freelance web developer",
+      "businessName": "Business name",
+      "businessNamePlaceholder": "Riya Designs",
+      "email": "Email",
+      "emailPlaceholder": "you@example.com",
+      "phone": "Phone",
+      "phonePlaceholder": "+91 …"
+    },
+    "prefs": {
+      "defaultMode": "Start new briefs in",
+      "copyFormat": "Copy brief as",
+      "text": "Plain text",
+      "whatsapp": "WhatsApp",
+      "markdown": "Markdown",
+      "includeOriginal": "Include the original request in exports",
+      "hideContacts": "Hide contact details in share links",
+      "hideContactsHint": "The default for new links; you can change it each time.",
+      "motion": "Motion",
+      "motionSystem": "Follow my device",
+      "motionReduced": "Reduced"
+    },
+    "privacy": {
+      "title": "Where your data lives",
+      "original": {
+        "what": "Your original message",
+        "where": "This device only. Never sent anywhere."
+      },
+      "masked": {
+        "what": "Masked text",
+        "where": "Sent for analysis with contact details replaced; kept in server memory for up to 24 hours, never on disk."
+      },
+      "briefs": {
+        "what": "Your briefs",
+        "where": "This device only (browser storage)."
+      },
+      "shares": {
+        "what": "Share links",
+        "where": "Only when you create one: the brief is stored for 7 days, then deleted."
+      },
+      "profile": {
+        "what": "Profile and preferences",
+        "where": "This device only."
+      },
+      "tracking": {
+        "what": "Analytics and tracking",
+        "where": "None."
+      },
+      "readPolicy": "Read the privacy policy",
+      "linksTitle": "Your active share links",
+      "noLinks": "You haven't shared any briefs from this device.",
+      "dangerTitle": "Delete all my data",
+      "dangerBody": "Removes every brief and setting on this device and revokes the share links it created. This can't be undone.",
+      "deleteAll": "Delete all my data",
+      "confirmTitle": "Delete everything?",
+      "confirmBody": "Type DELETE to confirm. Your briefs, settings and share links will be gone.",
+      "typeDelete": "Type DELETE",
+      "deleted": "All your data on this device was deleted."
+    },
+    "about": {
+      "appVersion": "App version",
+      "engineVersion": "Engine version",
+      "credit": "Made by Team Oasis for CodeAstra India 2026.",
+      "github": "Source code on GitHub",
+      "contact": "About and contact",
+      "shortcuts": "Keyboard shortcuts"
+    }
   }
 }

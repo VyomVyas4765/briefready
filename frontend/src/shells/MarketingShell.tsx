@@ -93,6 +93,17 @@ export function MarketingShell() {
             <Link to="/terms" className="hover:text-text">
               {t('nav.terms')}
             </Link>
+            <a
+              href="https://github.com/VyomVyas4765/briefready"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-text"
+            >
+              {t('nav.github')}
+            </a>
+            <Link to="/about" className="hover:text-text">
+              {t('nav.contact')}
+            </Link>
           </nav>
         </div>
       </footer>
