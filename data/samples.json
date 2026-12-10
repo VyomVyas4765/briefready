@@ -498,6 +498,34 @@
           "soon"
         ]
       }
+    },
+    {
+      "id": "voice-candles",
+      "title": "Voice note: candle store (Hinglish)",
+      "chipLabel": "Voice note in Hinglish",
+      "featured": true,
+      "mode": "freelancer",
+      "kind": "voice",
+      "tags": [
+        "Voice note",
+        "Hinglish",
+        "Festival deadline",
+        "Like X"
+      ],
+      "transcriptFile": "voice-candles.json",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "website",
+        "likeRefs": [
+          "Naika"
+        ]
+      },
+      "rulesExpect": {
+        "primaryType": "website",
+        "likeRefs": [
+          "Naika"
+        ]
+      }
     }
   ]
 }

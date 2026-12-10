@@ -7,7 +7,7 @@ export interface SampleInfo {
   chipLabel: string;
   featured: boolean;
   mode: 'freelancer' | 'client';
-  kind: 'text' | 'chat';
+  kind: 'text' | 'chat' | 'voice';
   tags: string[];
   excerpt: string;
 }

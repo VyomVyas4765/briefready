@@ -1,4 +1,4 @@
-import { MessagesSquare } from 'lucide-react';
+import { MessagesSquare, Mic } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -37,6 +37,12 @@ export function ExamplesPage() {
               >
                 <span className="flex items-start justify-between gap-3">
                   <span className="font-medium">{sample.title}</span>
+                  {sample.kind === 'voice' && (
+                    <Mic
+                      aria-label={t('examples.voice')}
+                      className="size-4 shrink-0 text-confirmed"
+                    />
+                  )}
                   {sample.kind === 'chat' && (
                     <MessagesSquare
                       aria-label={t('examples.chat')}

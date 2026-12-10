@@ -202,8 +202,59 @@ describe('Groq media adapter', () => {
     expect(sent!.get('response_format')).toBe('verbose_json');
     expect(sent!.getAll('timestamp_granularities[]')).toEqual(['segment', 'word']);
     expect(String(sent!.get('prompt'))).toMatch(/Hinglish/);
+    expect(sent!.get('language')).toBeNull();
     expect((sent!.get('file') as File).name).toBe('voice.ogg');
     expect(groq.readImage).toBeUndefined();
+  });
+
+  it('asks again in Latin script when Whisper writes Hinglish in Devanagari, and refuses a translation', async () => {
+    const whisper = (text: string) => ({
+      duration: 5,
+      segments: [{ start: 0, end: 5, text, no_speech_prob: 0.01 }],
+    });
+    const groqWith = (latin: string) => {
+      const languages: (string | null)[] = [];
+      const groq = new GroqMedia({
+        apiKey: 'test',
+        baseUrl: 'https://groq.example',
+        transcribeModel: 'w',
+        fetch: (async (_url: string, init: RequestInit) => {
+          const language = (init.body as FormData).get('language') as string | null;
+          languages.push(language);
+          return Response.json(
+            whisper(language === 'en' ? latin : 'मुझे एक website चाहिए, दिवारी से पहले'),
+          );
+        }) as typeof fetch,
+      });
+      return { groq, languages };
+    };
+    const hinglish = groqWith('Mujhe ek website chahiye, Diwali se pehle ho jaye.');
+    const result = await hinglish.groq.transcribe!({
+      audio,
+      mimeType: 'audio/ogg',
+      timeoutMs: 1000,
+    });
+    expect(hinglish.languages).toEqual([null, 'en']);
+    expect(result.segments[0]?.text).toBe('Mujhe ek website chahiye, Diwali se pehle ho jaye.');
+
+    const translated = groqWith('I need a website before Diwali.');
+    await expect(
+      translated.groq.transcribe!({ audio, mimeType: 'audio/ogg', timeoutMs: 1000 }),
+    ).rejects.toMatchObject({ kind: 'invalid_output' });
+  });
+
+  it('keeps the last words when their times run past the end of the recording', () => {
+    expect(
+      sentenceParts({
+        duration: 21.5,
+        segments: [{ start: 0, end: 21.5, text: ' toh best hoga.', no_speech_prob: 0.03 }],
+        words: [
+          { word: 'toh', start: 19.1, end: 19.4 },
+          { word: 'best', start: 19.4, end: 28.4 },
+          { word: 'hoga.', start: 28.4, end: 29.9 },
+        ],
+      }),
+    ).toEqual([{ startMs: 19_100, endMs: 21_500, text: 'toh best hoga.' }]);
   });
 
   it('reads screenshots without boxes, and reports failures without echoing the body', async () => {

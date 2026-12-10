@@ -137,3 +137,14 @@ describe('prepareChatInput', () => {
     expect(limited.truncated?.keptMessages).toBe(5);
   });
 });
+
+describe('places are not names', () => {
+  it('masks "main Priya hoon" but leaves "main Jaipur mein" alone', async () => {
+    const { mask } = await import('../src');
+    expect(mask('Hi, main Priya hoon, ek website chahiye').masked).toContain('[NAME_1]');
+    expect(mask('main Jaipur mein ek candle business chalati hu').masked).toBe(
+      'main Jaipur mein ek candle business chalati hu',
+    );
+    expect(mask('I am Delhi based, need a logo').masked).toContain('Delhi');
+  });
+});

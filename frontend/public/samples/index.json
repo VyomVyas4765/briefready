@@ -120,6 +120,16 @@
       "kind": "text",
       "tags": ["Client mode"],
       "excerpt": "I want a website for my yoga classes. It should look peaceful and show the class timings. Need it soon."
+    },
+    {
+      "id": "voice-candles",
+      "title": "Voice note: candle store (Hinglish)",
+      "chipLabel": "Voice note in Hinglish",
+      "featured": true,
+      "mode": "freelancer",
+      "kind": "voice",
+      "tags": ["Voice note", "Hinglish", "Festival deadline", "Like X"],
+      "excerpt": "Hi bhaiya, main Jaipur mein ek chota sa candle business chalati hu, mujhe ek website chahiye jaha log candles dekh sakhe aur order kar sakhe, kuch Naika jaisa. "
     }
   ]
 }

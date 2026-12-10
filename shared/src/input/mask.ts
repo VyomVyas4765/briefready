@@ -26,6 +26,8 @@ const PHONE_ANY =
 const SELF_INTRO =
   /(?<![\p{L}])([Mm]y name is|[Ii] am|[Ii]['’]m|[Tt]his is|[Mm]era naam|[Mm]ain)\s+(\p{Lu}\p{Ll}+(?:\s\p{Lu}\p{Ll}+)?)/gu;
 const TOKEN = /\[(EMAIL|PHONE|UPI|NAME)_\d+\]/g;
+/** Words after a place, not a person: "Jaipur mein", "Delhi se", "Pune ka", "Indore based". */
+const PLACE_AFTER = /^\s+(?:mein|me|se|ka|ki|ke|tak|par|pe|wala|wali|waale|based)(?![\p{L}])/iu;
 
 const CALENDAR_WORDS = [
   'january',
@@ -128,11 +130,16 @@ export function createMasker(
       for (const { name, regex } of senderPatterns) {
         out = out.replace(regex, () => tokenFor('NAME', name));
       }
-      out = out.replace(SELF_INTRO, (match: string, _intro: string, name: string) => {
-        const first = name.split(/\s/)[0]?.toLowerCase() ?? '';
-        if (skip.has(first)) return match;
-        return match.slice(0, match.length - name.length) + tokenFor('NAME', name);
-      });
+      out = out.replace(
+        SELF_INTRO,
+        (match: string, _intro: string, name: string, offset: number, whole: string) => {
+          const first = name.split(/\s/)[0]?.toLowerCase() ?? '';
+          if (skip.has(first)) return match;
+          // "Main Jaipur mein…" is "in Jaipur", not "I am Jaipur": a place, followed by a postposition.
+          if (PLACE_AFTER.test(whole.slice(offset + match.length))) return match;
+          return match.slice(0, match.length - name.length) + tokenFor('NAME', name);
+        },
+      );
       return out;
     },
   };

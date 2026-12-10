@@ -308,6 +308,21 @@ test('E15 voice note: consent first → transcript → quotes play their moment'
   }
 });
 
+test('E17 the voice-note example plays from its moments', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'the player sits beside the text on desktop');
+  await page.goto('/app/examples');
+  await page.getByRole('link', { name: /Voice note: candle store/ }).click();
+  await expect(page.getByText(COUNTS)).toBeVisible();
+  const player = page.locator('aside audio');
+  await expect
+    .poll(() => player.evaluate((a: HTMLAudioElement) => Math.round(a.duration || 0)))
+    .toBe(22);
+  await page.getByRole('button', { name: 'Play from 0:14' }).click();
+  await expect
+    .poll(() => player.evaluate((a: HTMLAudioElement) => Math.floor(a.currentTime)))
+    .toBeGreaterThanOrEqual(14);
+});
+
 test('E16 screenshots: consent → which side is the client → bubbles outlined from quotes', async ({
   page,
 }, info) => {

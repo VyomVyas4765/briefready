@@ -1,0 +1,21 @@
+{
+  "notes": "A fictional client's WhatsApp voice note (recorded for BriefReady), transcribed once with Groq Whisper; the audio is frontend/public/samples/voice-candles.ogg.",
+  "durationMs": 21514,
+  "segments": [
+    {
+      "startMs": 0,
+      "endMs": 11640,
+      "text": "Hi bhaiya, main Jaipur mein ek chota sa candle business chalati hu, mujhe ek website chahiye jaha log candles dekh sakhe aur order kar sakhe,"
+    },
+    {
+      "startMs": 11640,
+      "endMs": 14720,
+      "text": "kuch Naika jaisa."
+    },
+    {
+      "startMs": 14720,
+      "endMs": 21514,
+      "text": "Budget around 15-20k hai, Diwali se pehle live ho jaye toh best hoga."
+    }
+  ]
+}

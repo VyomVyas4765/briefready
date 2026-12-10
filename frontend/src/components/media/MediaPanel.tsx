@@ -69,9 +69,22 @@ export function MediaPanel({ analysis }: { analysis: Pick<Analysis, 'id' | 'inpu
   useEffect(() => {
     if (!kind) return;
     let alive = true;
-    void getMedia(analysis.id)
-      .catch(() => undefined)
-      .then((found) => alive && setRow(found ?? null));
+    // Samples ship their voice note with the app; the user's own files are on this device.
+    const sample = /^sample-(.+)$/.exec(analysis.id)?.[1];
+    const load: Promise<MediaRow | undefined> = sample
+      ? fetch(`/samples/${encodeURIComponent(sample)}.ogg`)
+          .then((r) => (r.ok ? r.blob() : undefined))
+          .then((blob) =>
+            blob
+              ? {
+                  id: analysis.id,
+                  kind: 'audio',
+                  files: [{ blob, type: 'audio/ogg', name: 'voice' }],
+                }
+              : undefined,
+          )
+      : getMedia(analysis.id);
+    void load.catch(() => undefined).then((found) => alive && setRow(found ?? null));
     return () => {
       alive = false;
     };

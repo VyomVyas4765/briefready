@@ -486,6 +486,7 @@
   },
   "examples": {
     "chat": "WhatsApp chat",
+    "voice": "Voice note",
     "clientMode": "Client mode"
   },
   "sharedPage": {

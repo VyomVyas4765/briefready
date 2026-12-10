@@ -29,6 +29,7 @@ export {
   mergeScreenshots,
   messageAt,
   formatClock,
+  withLocalInput,
 } from './input/media';
 export { resolveRelativeDate, describeRelativeDate, type RelativeDate } from './text/relativeDates';
 export {

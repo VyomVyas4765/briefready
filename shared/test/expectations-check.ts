@@ -31,9 +31,10 @@ export interface Sample {
   id: string;
   title: string;
   mode: Mode;
-  kind: 'text' | 'chat';
+  kind: 'text' | 'chat' | 'voice';
   text?: string;
   chatFile?: string;
+  transcriptFile?: string;
   clientSender?: string;
   expect?: Expectations;
   rulesExpect?: Expectations;

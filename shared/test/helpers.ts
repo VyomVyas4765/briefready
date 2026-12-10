@@ -1,7 +1,14 @@
 /** Test helpers: load the data-file samples and edge cases, and check `expect`/`rulesExpect` objects. */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseWhatsApp, prepareChatInput, prepareTextInput, type AnalysisInput } from '../src';
+import {
+  parseWhatsApp,
+  prepareChatInput,
+  prepareTextInput,
+  prepareVoiceInput,
+  type AnalysisInput,
+  type TranscriptSegment,
+} from '../src';
 import type { EdgeCase, Sample } from './expectations-check';
 
 export * from './expectations-check';
@@ -22,6 +29,13 @@ export interface PreparedInput {
 }
 
 export function prepareSample(sample: Sample): PreparedInput {
+  if (sample.kind === 'voice' && sample.transcriptFile) {
+    const { segments, durationMs } = JSON.parse(readData(sample.transcriptFile)) as {
+      segments: TranscriptSegment[];
+      durationMs: number;
+    };
+    return { input: prepareVoiceInput(segments, durationMs) };
+  }
   if (sample.kind === 'chat' && sample.chatFile) {
     const chat = parseWhatsApp(readData(sample.chatFile));
     const prepared = prepareChatInput(chat, sample.clientSender ?? chat.suggestedClient ?? '');

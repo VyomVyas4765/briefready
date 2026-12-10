@@ -21,6 +21,7 @@ import {
   keepAsAssumption,
   newId,
   rulesPipeline,
+  withLocalInput,
 } from '@briefready/shared';
 import { create } from 'zustand';
 import { getBrief, saveBrief } from '../db/db';
@@ -171,38 +172,6 @@ let stream: { cancel: () => void } | null = null;
 /** The id of the analysis in progress; a run that is no longer current must not touch the store. */
 let runId: string | null = null;
 let saveTimer: number | undefined;
-
-/**
- * Puts the device-only parts back onto a result from the server: the original text, the mask map, and what
- * only the browser knows about each message (its time, its moment in a voice note, its bubble in a
- * screenshot).
- */
-export function withLocalInput(analysis: Analysis, local: AnalysisInput): Analysis {
-  const byId = new Map((local.messages ?? []).map((m) => [m.id, m]));
-  const messages = analysis.input.messages?.map((message) => {
-    const mine = byId.get(message.id);
-    if (!mine) return message;
-    const { at, startMs, endMs, image, box } = mine;
-    return {
-      ...message,
-      ...(at !== undefined ? { at } : {}),
-      ...(startMs !== undefined ? { startMs } : {}),
-      ...(endMs !== undefined ? { endMs } : {}),
-      ...(image !== undefined ? { image } : {}),
-      ...(box ? { box } : {}),
-    };
-  });
-  return {
-    ...analysis,
-    input: {
-      ...analysis.input,
-      ...(local.raw !== undefined ? { raw: local.raw } : {}),
-      ...(local.maskMap ? { maskMap: local.maskMap } : {}),
-      ...(messages ? { messages } : {}),
-      ...(local.media ? { media: local.media } : {}),
-    },
-  };
-}
 
 export const useBriefStore = create<BriefStore>((set, get) => {
   /** Applies a change to the open brief, re-derives, and schedules a save. */

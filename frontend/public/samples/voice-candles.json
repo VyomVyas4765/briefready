@@ -1,0 +1,922 @@
+{
+  "id": "sample-voice-candles",
+  "createdAt": "2026-12-10T09:42:21.357Z",
+  "updatedAt": "2026-12-10T09:42:21.357Z",
+  "engineVersion": "0.2.0",
+  "engineMode": "full",
+  "mode": "freelancer",
+  "title": "Online store brief",
+  "input": {
+    "kind": "chat",
+    "masked": "[m1] Client: Hi bhaiya, main Jaipur mein ek chota sa candle business chalati hu, mujhe ek website chahiye jaha log candles dekh sakhe aur order kar sakhe,\n[m2] Client: kuch Naika jaisa.\n[m3] Client: Budget around 15-20k hai, Diwali se pehle live ho jaye toh best hoga.",
+    "raw": "[m1] Client: Hi bhaiya, main Jaipur mein ek chota sa candle business chalati hu, mujhe ek website chahiye jaha log candles dekh sakhe aur order kar sakhe,\n[m2] Client: kuch Naika jaisa.\n[m3] Client: Budget around 15-20k hai, Diwali se pehle live ho jaye toh best hoga.",
+    "maskMap": {},
+    "messages": [
+      {
+        "id": "m1",
+        "sender": "Client",
+        "role": "client",
+        "at": "0:00",
+        "text": "Hi bhaiya, main Jaipur mein ek chota sa candle business chalati hu, mujhe ek website chahiye jaha log candles dekh sakhe aur order kar sakhe,",
+        "span": { "start": 13, "end": 154 },
+        "startMs": 0,
+        "endMs": 11640
+      },
+      {
+        "id": "m2",
+        "sender": "Client",
+        "role": "client",
+        "at": "0:11",
+        "text": "kuch Naika jaisa.",
+        "span": { "start": 168, "end": 185 },
+        "startMs": 11640,
+        "endMs": 14720
+      },
+      {
+        "id": "m3",
+        "sender": "Client",
+        "role": "client",
+        "at": "0:14",
+        "text": "Budget around 15-20k hai, Diwali se pehle live ho jaye toh best hoga.",
+        "span": { "start": 199, "end": 268 },
+        "startMs": 14720,
+        "endMs": 21514
+      }
+    ],
+    "media": { "kind": "audio", "count": 1, "durationMs": 21514 }
+  },
+  "projectTypes": [
+    { "id": "ecommerce", "confidence": 0.95, "source": "ai" },
+    { "id": "website", "confidence": 0.9, "source": "ai" }
+  ],
+  "isProjectRequest": true,
+  "injectionDetected": false,
+  "highlights": [
+    { "span": { "start": 168, "end": 172 }, "kind": "quantity" },
+    { "span": { "start": 173, "end": 184 }, "kind": "like_ref" },
+    { "span": { "start": 213, "end": 219 }, "kind": "money" },
+    { "span": { "start": 225, "end": 231 }, "kind": "date" }
+  ],
+  "points": [
+    {
+      "id": "ai-other-other-29-79",
+      "statement": "The client runs a small candle business in Jaipur.",
+      "status": "confirmed",
+      "kind": "other",
+      "slotId": "other",
+      "quotes": [
+        {
+          "text": "Jaipur mein ek chota sa candle business chalati hu",
+          "span": { "start": 29, "end": 79 },
+          "messageId": "m1",
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "both",
+      "impact": 2,
+      "flags": []
+    },
+    {
+      "id": "ai-deliverable-deliverable-81-153",
+      "statement": "The client wants a website where people can view and order candles.",
+      "status": "confirmed",
+      "kind": "deliverable",
+      "slotId": "deliverable",
+      "quotes": [
+        {
+          "text": "mujhe ek website chahiye jaha log candles dekh sakhe aur order kar sakhe",
+          "span": { "start": 81, "end": 153 },
+          "messageId": "m1",
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 3,
+      "flags": []
+    },
+    {
+      "id": "ai-reference_sites-reference-168-185",
+      "statement": "kuch Naika jaisa.",
+      "originalStatement": "The client wants something like Nykaa.",
+      "status": "unclear",
+      "kind": "reference",
+      "slotId": "reference_sites",
+      "quotes": [
+        {
+          "text": "kuch Naika jaisa.",
+          "span": { "start": 168, "end": 185 },
+          "messageId": "m2",
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "quote-as-statement",
+      "vague": true,
+      "ambiguity": {
+        "phrase": "kuch Naika jaisa.",
+        "readers": 4,
+        "readings": [
+          { "text": "Clean design with smooth shopping and filtering features", "count": 4 },
+          { "text": "The look and feel", "count": 0 },
+          { "text": "The features", "count": 0 },
+          { "text": "How it works, step by step", "count": 0 }
+        ],
+        "clusters": 4,
+        "entropy": 0,
+        "normalizedEntropy": 0,
+        "method": "embedding",
+        "severity": "medium"
+      },
+      "whoDecides": "client",
+      "impact": 2,
+      "flags": []
+    },
+    {
+      "id": "ai-budget-budget-199-223",
+      "statement": "The budget is around 15-20k.",
+      "status": "confirmed",
+      "kind": "budget",
+      "slotId": "budget",
+      "quotes": [
+        {
+          "text": "Budget around 15-20k hai",
+          "span": { "start": 199, "end": 223 },
+          "messageId": "m3",
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "whoDecides": "client",
+      "impact": 5,
+      "flags": []
+    },
+    {
+      "id": "ai-deadline-deadline-225-268",
+      "statement": "The client wants it live before Diwali.",
+      "status": "unclear",
+      "kind": "deadline",
+      "slotId": "deadline",
+      "quotes": [
+        {
+          "text": "Diwali se pehle live ho jaye toh best hoga.",
+          "span": { "start": 225, "end": 268 },
+          "messageId": "m3",
+          "match": "exact"
+        }
+      ],
+      "origin": "ai",
+      "grounding": "verified",
+      "vague": true,
+      "whoDecides": "both",
+      "impact": 5,
+      "flags": ["no_date"]
+    }
+  ],
+  "missing": [
+    {
+      "id": "miss-payments",
+      "slotId": "payments",
+      "label": "Payments",
+      "why": "Which payment options customers need.",
+      "whoDecides": "both",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-pages",
+      "slotId": "pages",
+      "label": "Pages",
+      "why": "Which pages or sections are needed.",
+      "whoDecides": "both",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-features",
+      "slotId": "features",
+      "label": "Features",
+      "why": "What people should be able to do: forms, booking, ordering, login and so on.",
+      "whoDecides": "client",
+      "impact": 5,
+      "tier": "core"
+    },
+    {
+      "id": "miss-product_count",
+      "slotId": "product_count",
+      "label": "Number of products",
+      "why": "Roughly how many products will be listed.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-shipping",
+      "slotId": "shipping",
+      "label": "Shipping and delivery",
+      "why": "How orders reach customers, and where.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-product_content",
+      "slotId": "product_content",
+      "label": "Product photos and details",
+      "why": "Photos, descriptions and prices for each product.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-store_platform",
+      "slotId": "store_platform",
+      "label": "Store platform",
+      "why": "A ready platform such as Shopify or WooCommerce, or a custom store.",
+      "whoDecides": "freelancer",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-sign_off",
+      "slotId": "sign_off",
+      "label": "Approval",
+      "why": "Who approves the work and what counts as done.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-content",
+      "slotId": "content",
+      "label": "Text content",
+      "why": "Who writes the words on each page.",
+      "whoDecides": "client",
+      "impact": 4,
+      "tier": "core"
+    },
+    {
+      "id": "miss-visual_style",
+      "slotId": "visual_style",
+      "label": "Look and feel",
+      "why": "The style the client has in mind.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-domain_hosting",
+      "slotId": "domain_hosting",
+      "label": "Domain and hosting",
+      "why": "The web address and where the site is hosted.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-maintenance",
+      "slotId": "maintenance",
+      "label": "After launch",
+      "why": "Updates and support after it goes live.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-goal",
+      "slotId": "goal",
+      "label": "Purpose",
+      "why": "What the project should achieve for the business.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-images",
+      "slotId": "images",
+      "label": "Photos and images",
+      "why": "Who provides photos and graphics.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-branding",
+      "slotId": "branding",
+      "label": "Logo and brand colours",
+      "why": "Whether a logo, colours and fonts already exist.",
+      "whoDecides": "client",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-platform",
+      "slotId": "platform",
+      "label": "Platform",
+      "why": "How it's built: WordPress, Shopify, custom code and so on.",
+      "whoDecides": "freelancer",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-revisions",
+      "slotId": "revisions",
+      "label": "Revisions",
+      "why": "How many rounds of changes are included.",
+      "whoDecides": "both",
+      "impact": 3,
+      "tier": "core"
+    },
+    {
+      "id": "miss-integrations",
+      "slotId": "integrations",
+      "label": "Connections to other tools",
+      "why": "Payments, WhatsApp, maps, email and similar connections.",
+      "whoDecides": "both",
+      "impact": 4,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-policies",
+      "slotId": "policies",
+      "label": "Store policies",
+      "why": "Return, refund and shipping policies.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-seo_marketing",
+      "slotId": "seo_marketing",
+      "label": "Getting found online",
+      "why": "Google visibility, basic SEO and launch marketing.",
+      "whoDecides": "both",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-languages",
+      "slotId": "languages",
+      "label": "Languages",
+      "why": "Which languages the content is in.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-audience",
+      "slotId": "audience",
+      "label": "Audience",
+      "why": "Who it's for: customers, users or followers.",
+      "whoDecides": "client",
+      "impact": 2,
+      "tier": "extra"
+    },
+    {
+      "id": "miss-devices",
+      "slotId": "devices",
+      "label": "Devices",
+      "why": "Whether people mostly use phones, computers or both.",
+      "whoDecides": "both",
+      "impact": 2,
+      "tier": "extra"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-unclear-deadline",
+      "text": "Diwali starts on 29 October 2027. Do you need it live before then?",
+      "options": [
+        "Yes, before then",
+        "A week or two before",
+        "Around then is fine",
+        "A different date"
+      ],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "ai-deadline-deadline-225-268" },
+      "slotId": "deadline",
+      "impact": 6,
+      "rank": 1,
+      "visible": true
+    },
+    {
+      "id": "q-missing-payments",
+      "text": "Which payment options do you need?",
+      "options": ["UPI", "Cards", "Cash on delivery", "All of these"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-payments" },
+      "slotId": "payments",
+      "impact": 5,
+      "rank": 2,
+      "visible": true
+    },
+    {
+      "id": "q-missing-pages",
+      "text": "Which pages do you need?",
+      "options": [
+        "Just one page",
+        "3–5 pages (Home, About, Services, Contact)",
+        "6–10 pages",
+        "Not sure, suggest some"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-pages" },
+      "slotId": "pages",
+      "impact": 5,
+      "rank": 3,
+      "visible": true
+    },
+    {
+      "id": "q-missing-features",
+      "text": "Besides showing information, what should people be able to do on it?",
+      "options": [
+        "Contact form or call button",
+        "Book appointments",
+        "Order or pay online",
+        "Log in to an account",
+        "Nothing extra"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-features" },
+      "slotId": "features",
+      "impact": 5,
+      "rank": 4,
+      "visible": true
+    },
+    {
+      "id": "q-missing-product_count",
+      "text": "Roughly how many products will you sell?",
+      "options": ["Under 20", "20–100", "100–500", "More than 500"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-product_count" },
+      "slotId": "product_count",
+      "impact": 4,
+      "rank": 5,
+      "visible": true
+    },
+    {
+      "id": "q-missing-shipping",
+      "text": "How will orders be delivered, and where do you ship?",
+      "options": ["Local delivery only", "Across India", "International", "Pickup only"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-shipping" },
+      "slotId": "shipping",
+      "impact": 4,
+      "rank": 6,
+      "visible": true
+    },
+    {
+      "id": "q-missing-product_content",
+      "text": "Do you have photos, descriptions and prices for each product?",
+      "options": ["Yes, ready", "Some of it", "I need help with it"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-product_content" },
+      "slotId": "product_content",
+      "impact": 4,
+      "rank": 7,
+      "visible": true
+    },
+    {
+      "id": "q-missing-store_platform",
+      "text": "Do you prefer a ready platform like Shopify, or a custom-built store?",
+      "options": ["Recommend something", "Shopify", "WooCommerce", "Custom-built"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-store_platform" },
+      "slotId": "store_platform",
+      "impact": 4,
+      "rank": 8,
+      "visible": false
+    },
+    {
+      "id": "q-missing-sign_off",
+      "text": "Who will approve the final work, and what would make it 'done' for you?",
+      "options": ["Just me", "Me and a partner", "A team"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-sign_off" },
+      "slotId": "sign_off",
+      "impact": 4,
+      "rank": 9,
+      "visible": false
+    },
+    {
+      "id": "q-missing-content",
+      "text": "Will you provide the text for each page, or should it be written for you?",
+      "options": ["I'll provide it", "Please write it", "A mix of both"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-content" },
+      "slotId": "content",
+      "impact": 4,
+      "rank": 10,
+      "visible": false
+    },
+    {
+      "id": "q-missing-visual_style",
+      "text": "What should it feel like?",
+      "options": [
+        "Clean and minimal",
+        "Bold and colourful",
+        "Premium and elegant",
+        "Fun and playful"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-visual_style" },
+      "slotId": "visual_style",
+      "impact": 3,
+      "rank": 11,
+      "visible": false
+    },
+    {
+      "id": "q-missing-domain_hosting",
+      "text": "Do you already have a domain name (web address) and hosting?",
+      "options": ["I have both", "I have a domain only", "I need both", "Not sure"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-domain_hosting" },
+      "slotId": "domain_hosting",
+      "impact": 3,
+      "rank": 12,
+      "visible": false
+    },
+    {
+      "id": "q-missing-maintenance",
+      "text": "Will you need help with updates after it goes live?",
+      "options": ["No", "For the first month", "Ongoing monthly support"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-maintenance" },
+      "slotId": "maintenance",
+      "impact": 3,
+      "rank": 13,
+      "visible": false
+    },
+    {
+      "id": "q-missing-goal",
+      "text": "What's the main thing this should do for your business?",
+      "options": [
+        "Get more enquiries",
+        "Sell online",
+        "Show my work or menu",
+        "Take bookings",
+        "Build awareness"
+      ],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-goal" },
+      "slotId": "goal",
+      "impact": 3,
+      "rank": 14,
+      "visible": false
+    },
+    {
+      "id": "q-missing-images",
+      "text": "Do you have photos to use, or do they need to be arranged?",
+      "options": ["I have photos", "Use stock photos", "Need a photoshoot", "Not sure"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-images" },
+      "slotId": "images",
+      "impact": 3,
+      "rank": 15,
+      "visible": false
+    },
+    {
+      "id": "q-missing-branding",
+      "text": "Do you already have a logo and brand colours?",
+      "options": ["Yes, I'll share them", "No, I need them made", "Logo yes, colours not fixed"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-branding" },
+      "slotId": "branding",
+      "impact": 3,
+      "rank": 16,
+      "visible": false
+    },
+    {
+      "id": "q-missing-platform",
+      "text": "Do you have a preference for how it's built, or should I recommend something?",
+      "options": ["Recommend something", "WordPress", "Shopify", "Custom-built"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-platform" },
+      "slotId": "platform",
+      "impact": 3,
+      "rank": 17,
+      "visible": false
+    },
+    {
+      "id": "q-missing-revisions",
+      "text": "How many rounds of changes should be included?",
+      "options": ["1 round", "2 rounds", "3 rounds", "Let's discuss"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-revisions" },
+      "slotId": "revisions",
+      "impact": 3,
+      "rank": 18,
+      "visible": false
+    },
+    {
+      "id": "q-unclear-reference_sites",
+      "text": "When you say \"kuch Naika jaisa.\", what do you mean?",
+      "options": [
+        "Clean design with smooth shopping and filtering features",
+        "The look and feel",
+        "The features",
+        "How it works, step by step"
+      ],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "ai-reference_sites-reference-168-185" },
+      "slotId": "reference_sites",
+      "impact": 2.4,
+      "rank": 19,
+      "visible": false
+    },
+    {
+      "id": "q-missing-integrations",
+      "text": "Does it need to connect to anything, such as payments, WhatsApp, Google Maps or email?",
+      "options": ["Payments", "WhatsApp", "Google Maps", "Email or newsletter", "None"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-integrations" },
+      "slotId": "integrations",
+      "impact": 2,
+      "rank": 20,
+      "visible": false
+    },
+    {
+      "id": "q-missing-policies",
+      "text": "Do you have return, refund and shipping policies written?",
+      "options": ["Yes", "No, I need help", "Not sure"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-policies" },
+      "slotId": "policies",
+      "impact": 1,
+      "rank": 21,
+      "visible": false
+    },
+    {
+      "id": "q-missing-seo_marketing",
+      "text": "Do you want help getting found on Google?",
+      "options": ["Yes, basic SEO", "No", "Later"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-seo_marketing" },
+      "slotId": "seo_marketing",
+      "impact": 1,
+      "rank": 22,
+      "visible": false
+    },
+    {
+      "id": "q-missing-languages",
+      "text": "Which languages should it be in?",
+      "options": ["English", "Hindi", "English and Hindi", "Another language"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-languages" },
+      "slotId": "languages",
+      "impact": 1,
+      "rank": 23,
+      "visible": false
+    },
+    {
+      "id": "q-missing-audience",
+      "text": "Who are your main customers or users?",
+      "options": ["Local customers", "Young people and students", "Businesses", "Everyone"],
+      "allowOther": true,
+      "source": { "type": "missing", "refId": "miss-audience" },
+      "slotId": "audience",
+      "impact": 1,
+      "rank": 24,
+      "visible": false
+    },
+    {
+      "id": "q-missing-devices",
+      "text": "Will most people use it on their phones?",
+      "options": ["Mostly phones", "Mostly computers", "Both equally"],
+      "allowOther": false,
+      "source": { "type": "missing", "refId": "miss-devices" },
+      "slotId": "devices",
+      "impact": 1,
+      "rank": 25,
+      "visible": false
+    }
+  ],
+  "aids": {
+    "loadedWords": [],
+    "inclusions": [
+      { "itemId": "content_writing", "label": "Writing the text", "state": "not_mentioned" },
+      { "itemId": "photos", "label": "Photos", "state": "not_mentioned" },
+      { "itemId": "logo_design", "label": "Logo design", "state": "not_mentioned" },
+      { "itemId": "domain", "label": "Domain name", "state": "not_mentioned" },
+      { "itemId": "hosting", "label": "Hosting", "state": "not_mentioned" },
+      { "itemId": "maintenance", "label": "Maintenance after launch", "state": "not_mentioned" },
+      { "itemId": "seo", "label": "SEO", "state": "not_mentioned" },
+      { "itemId": "revisions", "label": "Rounds of changes", "state": "not_mentioned" },
+      { "itemId": "training", "label": "Training or handover", "state": "not_mentioned" },
+      {
+        "itemId": "product_upload",
+        "label": "Adding products to the store",
+        "state": "not_mentioned"
+      },
+      { "itemId": "payment_setup", "label": "Payment gateway set-up", "state": "not_mentioned" }
+    ],
+    "likeRefs": [
+      {
+        "id": "like-naika",
+        "reference": "Naika",
+        "quote": {
+          "text": "Naika jaisa",
+          "span": { "start": 173, "end": 184 },
+          "messageId": "m2",
+          "match": "exact"
+        },
+        "aspects": [
+          "The look and feel",
+          "The features",
+          "How it works, step by step",
+          "The scale (number of users or items)",
+          "The business model"
+        ]
+      }
+    ],
+    "contradictions": [],
+    "risks": [],
+    "agreedPhrases": []
+  },
+  "materials": [
+    {
+      "id": "mat-payments-0",
+      "label": "Payment gateway account",
+      "slotId": "payments",
+      "state": "needed"
+    },
+    {
+      "id": "mat-product_content-0",
+      "label": "Product photos",
+      "slotId": "product_content",
+      "state": "needed"
+    },
+    {
+      "id": "mat-product_content-1",
+      "label": "Product names, descriptions and prices",
+      "slotId": "product_content",
+      "state": "needed"
+    },
+    {
+      "id": "mat-domain_hosting-0",
+      "label": "Domain and hosting login details",
+      "slotId": "domain_hosting",
+      "state": "needed"
+    },
+    {
+      "id": "mat-content-0",
+      "label": "Text for each page (about, services, prices)",
+      "slotId": "content",
+      "state": "needed"
+    },
+    {
+      "id": "mat-images-0",
+      "label": "Photos (products, shop, team)",
+      "slotId": "images",
+      "state": "needed"
+    },
+    {
+      "id": "mat-branding-0",
+      "label": "Logo files (PNG or SVG)",
+      "slotId": "branding",
+      "state": "needed"
+    },
+    { "id": "mat-branding-1", "label": "Brand colours", "slotId": "branding", "state": "needed" }
+  ],
+  "readiness": {
+    "score": 15,
+    "band": "not_ready",
+    "drivers": [
+      {
+        "label": "Which payment options do you need?",
+        "gain": 6,
+        "questionId": "q-missing-payments",
+        "slotId": "payments"
+      },
+      {
+        "label": "Which pages do you need?",
+        "gain": 6,
+        "questionId": "q-missing-pages",
+        "slotId": "pages"
+      },
+      {
+        "label": "Besides showing information, what should people be able to do on it?",
+        "gain": 6,
+        "questionId": "q-missing-features",
+        "slotId": "features"
+      }
+    ]
+  },
+  "sitemap": {
+    "id": "page-home",
+    "label": "Home",
+    "status": "suggested",
+    "children": [
+      { "id": "page-shop", "label": "Shop", "status": "suggested", "children": [] },
+      { "id": "page-product-page", "label": "Product page", "status": "suggested", "children": [] },
+      {
+        "id": "page-cart-and-checkout",
+        "label": "Cart and checkout",
+        "status": "suggested",
+        "children": []
+      },
+      { "id": "page-about", "label": "About", "status": "suggested", "children": [] }
+    ]
+  },
+  "checklist": [
+    {
+      "id": "chk-ai-deliverable-deliverable-81-153",
+      "label": "Website where people can view and order candles",
+      "status": "confirmed",
+      "done": false,
+      "refId": "ai-deliverable-deliverable-81-153",
+      "origin": "ai"
+    },
+    {
+      "id": "chk-tbc-ecommerce-0",
+      "label": "Store design preview",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-ecommerce-1",
+      "label": "Product catalogue set up",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-ecommerce-2",
+      "label": "Payments and checkout",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-ecommerce-3",
+      "label": "Launch on your domain",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-ecommerce-4",
+      "label": "Handover: managing products and orders",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-0",
+      "label": "Design preview for approval",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-1",
+      "label": "Mobile-friendly website",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-2",
+      "label": "Contact form or call button",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    },
+    {
+      "id": "chk-tbc-website-4",
+      "label": "Short handover guide",
+      "status": "to_be_confirmed",
+      "done": false,
+      "origin": "rules"
+    }
+  ],
+  "notices": [
+    {
+      "id": "notice-sample",
+      "kind": "sample",
+      "message": "This is a sample request, analysed ahead of time so it opens instantly."
+    },
+    {
+      "id": "mixed_types",
+      "kind": "mixed_types",
+      "message": "This request covers more than one kind of project: Online store + Website."
+    }
+  ],
+  "isSample": true,
+  "timings": {
+    "rules": 125,
+    "extract": 4069,
+    "droppedQuotes": 0,
+    "groundingFixes": 1,
+    "verify": 4,
+    "readers": 1519,
+    "readersAnswered": 4,
+    "derive": 6,
+    "total": 5724
+  }
+}

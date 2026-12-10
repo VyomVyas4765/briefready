@@ -49,9 +49,16 @@ const WhisperSchema = z.object({
 
 type Whisper = z.infer<typeof WhisperSchema>;
 
+const DEVANAGARI = /[ऀ-ॿ]/;
+/** Everyday Hinglish words: a "Latin script" version without any was translated, not transcribed. */
+const HINGLISH_WORDS =
+  /(?<![\p{L}])(?:hai|hain|hoon|hu|mein|main|ka|ki|ke|ko|se|chahiye|kar|karna|aur|toh|bhi|nahi|ek|ho|jaye|wala|jaisa|kuch|mujhe|humein)(?![\p{L}])/giu;
+
 /** A sentence ends at its punctuation, at a long pause, or once it runs this long. */
 const PAUSE_S = 1.2;
-const LONGEST_S = 12;
+/** Past this a part closes at its next comma; past the hard limit, at the next word. */
+const LONG_S = 8;
+const LONGEST_S = 20;
 
 /**
  * Whisper's segments can span a whole 30-second window; its word timings make one part per sentence, so a
@@ -59,8 +66,13 @@ const LONGEST_S = 12;
  */
 export function sentenceParts(whisper: Whisper) {
   const speech = whisper.segments.filter((s) => s.text.trim() && (s.no_speech_prob ?? 0) < 0.6);
-  const inSpeech = (time: number) => speech.some((s) => s.start - 0.05 <= time && time < s.end);
-  const words = (whisper.words ?? []).filter((w) => w.word.trim() && inSpeech(w.start));
+  const inSpeech = (time: number) =>
+    speech.some((s) => s.start - 0.05 <= time && time <= s.end + 0.05);
+  // Word times can run past the end of the recording (the last words of a note): keep them inside it.
+  const end = whisper.duration ?? whisper.segments.at(-1)?.end ?? Infinity;
+  const words = (whisper.words ?? [])
+    .map((w) => ({ ...w, start: Math.min(w.start, end), end: Math.min(w.end, end) }))
+    .filter((w) => w.word.trim() && inSpeech(w.start));
   if (!words.length) {
     return speech.map((s) => ({
       startMs: Math.round(s.start * 1000),
@@ -85,6 +97,7 @@ export function sentenceParts(whisper: Whisper) {
     if (
       /[.?!।]["')\]]*$/.test(word.word.trim()) ||
       (next && next.start - word.end > PAUSE_S) ||
+      (word.end - current[0]!.start > LONG_S && /,$/.test(word.word.trim())) ||
       word.end - current[0]!.start > LONGEST_S
     ) {
       close();
@@ -163,7 +176,8 @@ export class GroqMedia implements MediaAdapter {
     return response.json();
   }
 
-  private async speech(args: TranscribeArgs): Promise<Transcript> {
+  /** One Whisper call; `language` forces the language it writes in. */
+  private async whisper(args: TranscribeArgs, language?: string): Promise<Whisper> {
     const form = new FormData();
     const type = args.mimeType.split(';')[0]!.trim();
     form.append(
@@ -176,6 +190,7 @@ export class GroqMedia implements MediaAdapter {
     form.append('timestamp_granularities[]', 'segment');
     form.append('timestamp_granularities[]', 'word');
     form.append('prompt', HINGLISH_HINT);
+    if (language) form.append('language', language);
     form.append('temperature', '0');
     const parsed = WhisperSchema.safeParse(
       await this.call('/audio/transcriptions', { method: 'POST', body: form }, args.timeoutMs),
@@ -183,13 +198,37 @@ export class GroqMedia implements MediaAdapter {
     if (!parsed.success) {
       throw new LlmError('invalid_output', this.name, 'Unexpected transcription format');
     }
+    return parsed.data;
+  }
+
+  /**
+   * Hinglish arrives the way clients type it (Latin script). Left to guess, Whisper writes it half in
+   * Devanagari and mishears names ("दिवारी"); then it's asked again with English as the language, which
+   * gives Latin script. That can come back translated instead ("Something like Nykaa"): a version with none
+   * of Hinglish's everyday words is refused, so Gemini (told never to translate) transcribes it instead.
+   */
+  private async speech(args: TranscribeArgs): Promise<Transcript> {
+    let whisper = await this.whisper(args);
+    const text = whisper.segments.map((s) => s.text).join(' ');
+    if (DEVANAGARI.test(text)) {
+      const latin = await this.whisper(args, 'en');
+      const latinText = latin.segments.map((s) => s.text).join(' ');
+      if ((latinText.match(HINGLISH_WORDS) ?? []).length < 2) {
+        throw new LlmError(
+          'invalid_output',
+          this.name,
+          'Whisper translated instead of transcribing',
+        );
+      }
+      whisper = latin;
+    }
     // Whisper fills silence with stock phrases; the parts it says are probably not speech are dropped.
-    const segments = sentenceParts(parsed.data);
-    const last = parsed.data.segments.at(-1)?.end ?? 0;
+    const segments = sentenceParts(whisper);
+    const last = whisper.segments.at(-1)?.end ?? 0;
     return {
       segments,
-      durationMs: Math.round((parsed.data.duration ?? last) * 1000),
-      ...(parsed.data.language ? { language: parsed.data.language } : {}),
+      durationMs: Math.round((whisper.duration ?? last) * 1000),
+      ...(whisper.language ? { language: whisper.language } : {}),
       provider: this.name,
     };
   }

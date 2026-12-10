@@ -1,8 +1,7 @@
 import type { Analysis } from '@briefready/shared';
-import { prepareVoiceInput, rulesPipeline } from '@briefready/shared';
+import { prepareVoiceInput, rulesPipeline, withLocalInput } from '@briefready/shared';
 import { describe, expect, it } from 'vitest';
 import { mediaTypeOf, pickMedia } from '../src/lib/media';
-import { withLocalInput } from '../src/state/briefStore';
 
 const file = (name: string, type: string, size = 1000) =>
   Object.defineProperty(new File(['x'], name, { type }), 'size', { value: size });

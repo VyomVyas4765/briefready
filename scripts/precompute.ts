@@ -22,6 +22,9 @@ import {
   parseWhatsApp,
   prepareChatInput,
   prepareTextInput,
+  prepareVoiceInput,
+  withLocalInput,
+  type TranscriptSegment,
   type Analysis,
   type AnalysisInput,
   type Mode,
@@ -43,10 +46,12 @@ interface Sample {
   chipLabel?: string;
   featured?: boolean;
   mode: Mode;
-  kind: 'text' | 'chat';
+  kind: 'text' | 'chat' | 'voice';
   tags?: string[];
   text?: string;
   chatFile?: string;
+  /** Voice notes: the transcript (data/), made once from the audio in frontend/public/samples/. */
+  transcriptFile?: string;
   clientSender?: string;
 }
 
@@ -56,7 +61,17 @@ const SAMPLE_NOTICE = {
   message: 'This is a sample request, analysed ahead of time so it opens instantly.',
 };
 
+const transcriptOf = (sample: Sample) =>
+  JSON.parse(readFileSync(join(root, 'data', sample.transcriptFile!), 'utf8')) as {
+    durationMs: number;
+    segments: TranscriptSegment[];
+  };
+
 function inputFor(sample: Sample): AnalysisInput {
+  if (sample.kind === 'voice' && sample.transcriptFile) {
+    const { segments, durationMs } = transcriptOf(sample);
+    return prepareVoiceInput(segments, durationMs);
+  }
   if (sample.kind === 'chat' && sample.chatFile) {
     const chat = parseWhatsApp(readFileSync(join(root, 'data', sample.chatFile), 'utf8'));
     return prepareChatInput(chat, sample.clientSender ?? chat.suggestedClient ?? '').input;
@@ -66,6 +81,12 @@ function inputFor(sample: Sample): AnalysisInput {
 
 /** What a sample card quotes: the request, or for a chat the client's own words (their longest early message). */
 function excerptFor(sample: Sample): string {
+  if (sample.kind === 'voice' && sample.transcriptFile) {
+    return transcriptOf(sample)
+      .segments.map((s) => s.text)
+      .join(' ')
+      .slice(0, 160);
+  }
   if (sample.kind === 'chat' && sample.chatFile) {
     const chat = parseWhatsApp(readFileSync(join(root, 'data', sample.chatFile), 'utf8'));
     const client = sample.clientSender ?? chat.suggestedClient;
@@ -171,7 +192,8 @@ async function main(): Promise<void> {
       ...result,
       id: `sample-${sample.id}`,
       isSample: true,
-      input: { ...result.input, raw: input.raw, maskMap: input.maskMap },
+      // Voice notes also keep each message's moment in the recording.
+      input: withLocalInput(result as Analysis, input).input,
       notices: [SAMPLE_NOTICE, ...result.notices.filter((n) => n.kind !== 'sample')],
     });
     writeFileSync(join(OUT, `${sample.id}.json`), `${JSON.stringify(analysis)}\n`);
