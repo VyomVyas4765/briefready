@@ -69,6 +69,12 @@ const DOCS: Record<'privacy' | 'terms' | 'about', Doc> = {
               details before the analysis, as with pasted text.
             </p>
             <p>
+              <strong>Live calls</strong> start only after you confirm the other person knows and
+              agrees. Every 10 seconds the newest audio goes to our server and on to the same
+              transcription service as voice notes; nothing is stored there. The text is masked on
+              your device, and the whole recording stays on your device.
+            </p>
+            <p>
               <strong>“Not useful”</strong> on a flag sends only the kind of flag (and, for a vague
               word, which word from BriefReady's own list). Nothing from the request goes with it.
               The counts are public on the Trust report.

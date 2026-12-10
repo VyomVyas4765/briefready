@@ -189,8 +189,12 @@ export class GroqMedia implements MediaAdapter {
     form.append('response_format', 'verbose_json');
     form.append('timestamp_granularities[]', 'segment');
     form.append('timestamp_granularities[]', 'word');
-    form.append('prompt', HINGLISH_HINT);
-    if (language) form.append('language', language);
+    // The hint only for the Latin-script retry: on audio that starts mid-sentence (a call's chunks), a hint
+    // makes Whisper echo it instead of transcribing ("The client is a freelancer…").
+    if (language) {
+      form.append('prompt', HINGLISH_HINT);
+      form.append('language', language);
+    }
     form.append('temperature', '0');
     const parsed = WhisperSchema.safeParse(
       await this.call('/audio/transcriptions', { method: 'POST', body: form }, args.timeoutMs),

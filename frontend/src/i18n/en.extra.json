@@ -487,5 +487,48 @@
     "previous": "Previous screenshot",
     "next": "Next screenshot",
     "of": "{{n}} of {{total}}"
+  },
+  "call": {
+    "title": "Live call",
+    "intro": "Keep BriefReady open during a call with your client. It writes down what's said, shows which decisions are still open and what to ask next, and turns the call into a brief when you hang up.",
+    "beforeTitle": "Before you start",
+    "consentTell": "Tell the other person that you're transcribing the call. Only start if they agree.",
+    "consentSent": "Every 10 seconds, the newest audio goes to our server and is turned into text by Groq (or Google Gemini if Groq is busy). It isn't stored there.",
+    "consentDevice": "The text is masked on this device before it's analysed, and the whole recording stays on this device.",
+    "agree": "The other person knows the call is being transcribed, and agrees",
+    "tab": "Also hear a call in another browser tab",
+    "tabHint": "For a video call in this browser (Google Meet, WhatsApp Web…). Chrome asks which tab to share: tick “Share tab audio”.",
+    "start": "Start listening",
+    "unsupported": "This browser can't record. Try Chrome, Edge or Safari, or record a voice note instead.",
+    "problem": {
+      "denied": "The microphone (or the tab) wasn't shared. Allow it in your browser and try again.",
+      "no_tab_audio": "That tab's sound wasn't shared. Try again and tick “Share tab audio”.",
+      "unsupported": "This browser can't record. Try Chrome, Edge or Safari."
+    },
+    "listening": "Listening · {{time}}",
+    "end": "End call and build the brief",
+    "ending": "Building the brief…",
+    "transcript": "What's been said",
+    "waiting": "Start talking: the first words appear here in about 10 seconds.",
+    "tapHint": "Tap a line you said to mark it as yours: only the client's words can confirm a point.",
+    "missed_one": "{{count}} part of the call couldn't be turned into text.",
+    "missed_other": "{{count}} parts of the call couldn't be turned into text.",
+    "you": "You",
+    "client": "Client",
+    "lineClient": "Client, {{time}}: {{text}}. Tap to mark as yours.",
+    "lineYours": "You, {{time}}: {{text}}. Tap to mark as the client's.",
+    "askNext": "Ask next",
+    "askNothing": "Nothing open right now. Keep talking: new questions appear as the call goes.",
+    "soFar": "So far",
+    "counts": "{{confirmed}} confirmed · {{unclear}} unclear · {{missing}} missing",
+    "topics": "Topics",
+    "topic": {
+      "covered": "covered",
+      "mentioned": "mentioned, still unclear",
+      "open": "not talked about yet"
+    },
+    "aiSoon": "The full AI analysis runs once a minute and again when you end the call.",
+    "aiUpdated": "Full AI analysis updated (first {{count}} lines).",
+    "nothingHeard": "Nothing was heard in that call. Check the microphone and try again."
   }
 }

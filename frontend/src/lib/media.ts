@@ -92,9 +92,10 @@ export function transcribe(
   blob: Blob,
   type: string,
   signal?: AbortSignal,
+  options: { call?: boolean } = {},
 ): Promise<TranscribeResponse | MediaFailure> {
   return post(
-    '/api/transcribe',
+    options.call ? '/api/transcribe?call=1' : '/api/transcribe',
     blob,
     type,
     (body) => TranscribeResponseSchema.safeParse(body).data,

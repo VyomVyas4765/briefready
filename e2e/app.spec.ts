@@ -431,6 +431,44 @@ test('E18 Trust report: a run from CI, every measure against its target, and "No
   await expect(page.getByText('A word that means different things')).toBeVisible();
 });
 
+test('E19 live call: consent → live transcript → ask next → mark a line as yours → brief', async ({
+  page,
+  context,
+}, info) => {
+  await context.grantPermissions(['microphone']);
+  // Short chunks, so the test doesn't wait 10 seconds per chunk.
+  await page.addInitScript(() => localStorage.setItem('briefready:call-chunk-ms', '2000'));
+  await page.goto('/app');
+  await page.getByRole('link', { name: 'Live call' }).click();
+  await expect(page).toHaveURL(/\/app\/call$/);
+  const start = page.getByRole('button', { name: 'Start listening' });
+  await expect(start).toBeDisabled();
+  await page
+    .getByText('The other person knows the call is being transcribed', { exact: false })
+    .click();
+  await start.click();
+  await expect(page.getByRole('heading', { name: /^Listening · \d+:\d\d$/ })).toBeVisible();
+
+  // The stand-in API transcribes each chunk as a Hinglish bakery request.
+  const first = page.getByRole('button', { name: /^Client, 0:0\d: Hi bhaiya/ }).first();
+  await expect(first).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/\d+ confirmed · \d+ unclear · \d+ missing/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ask next' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Topics' }).getByText('Budget')).toBeVisible();
+  await first.click();
+  await expect(page.getByRole('button', { name: /^You, 0:0\d: Hi bhaiya/ }).first()).toBeVisible();
+
+  await page
+    .getByRole('button', { name: 'End call and build the brief' })
+    .locator('visible=true')
+    .click();
+  await expect(page).toHaveURL(/\/app\/review\//, { timeout: 40_000 });
+  await expect(page.getByText(COUNTS)).toBeVisible();
+  if (info.project.name === 'desktop') {
+    await expect(page.locator('aside audio')).toBeVisible();
+  }
+});
+
 test('E9 PDF export asks which copy, and downloads both', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'phones hand the file to the share sheet');
   await page.goto('/app/brief/sample-bakery-hinglish');

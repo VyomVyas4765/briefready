@@ -73,6 +73,22 @@ describe('voice notes', () => {
     expect((await post()).status).toBe(200);
     expect((await post()).status).toBe(429);
   });
+
+  it('gives a live call’s chunks their own, larger allowance', async () => {
+    const app = makeApp(both(new MockMedia()), {
+      RATE_LIMIT_MEDIA_PER_HOUR: '1',
+      RATE_LIMIT_CALL_CHUNKS_PER_HOUR: '3',
+    });
+    const chunk = () =>
+      request(app).post('/api/transcribe?call=1').set('Content-Type', 'audio/webm').send(audio);
+    for (let i = 0; i < 3; i++) expect((await chunk()).status).toBe(200);
+    expect((await chunk()).status).toBe(429);
+    // Uploaded voice notes still have their own limit, untouched by the call.
+    expect(
+      (await request(app).post('/api/transcribe').set('Content-Type', 'audio/wav').send(audio))
+        .status,
+    ).toBe(200);
+  });
 });
 
 describe('screenshots', () => {
@@ -201,7 +217,8 @@ describe('Groq media adapter', () => {
     expect(sent!.get('model')).toBe('whisper-test');
     expect(sent!.get('response_format')).toBe('verbose_json');
     expect(sent!.getAll('timestamp_granularities[]')).toEqual(['segment', 'word']);
-    expect(String(sent!.get('prompt'))).toMatch(/Hinglish/);
+    // No hint on the first pass (it makes Whisper echo it on audio that starts mid-sentence).
+    expect(sent!.get('prompt')).toBeNull();
     expect(sent!.get('language')).toBeNull();
     expect((sent!.get('file') as File).name).toBe('voice.ogg');
     expect(groq.readImage).toBeUndefined();
@@ -221,6 +238,8 @@ describe('Groq media adapter', () => {
         fetch: (async (_url: string, init: RequestInit) => {
           const language = (init.body as FormData).get('language') as string | null;
           languages.push(language);
+          // The Latin-script retry carries the Hinglish hint.
+          if (language === 'en') expect((init.body as FormData).get('prompt')).toMatch(/Hinglish/);
           return Response.json(
             whisper(language === 'en' ? latin : 'मुझे एक website चाहिए, दिवारी से पहले'),
           );

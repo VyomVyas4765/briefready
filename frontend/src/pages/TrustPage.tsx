@@ -95,6 +95,9 @@ function Report({ data }: { data: TrustResponse }) {
         <div
           role="region"
           aria-label="Measures, scrolls sideways"
+          // A table that scrolls sideways must be reachable by keyboard (WCAG 2.1.1; axe:
+          // scrollable-region-focusable).
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
           className="relative -mx-5 overflow-x-auto px-5 md:mx-0 md:px-0"
         >
@@ -238,6 +241,9 @@ function Cases({ rows }: { rows: TrustRow[] }) {
       <div
         role="region"
         aria-label="Requests, scrolls sideways"
+        // A table that scrolls sideways must be reachable by keyboard (WCAG 2.1.1; axe:
+        // scrollable-region-focusable).
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         className="relative overflow-x-auto px-5 pb-5 md:px-8"
       >

@@ -4,6 +4,7 @@
  * never logged, never cached.
  *
  *   POST /api/transcribe        body: the audio file (≤ 15 MB)  → TranscribeResponse
+ *                               (?call=1: a live call's 10-second chunk, with its own rate limit)
  *   POST /api/read-screenshot   body: one image (≤ 6 MB)        → ReadScreenshotResponse
  */
 import express, { Router } from 'express';
@@ -24,19 +25,30 @@ const TIMEOUT_MS = { speech: 60_000, image: 45_000 };
 
 export function mediaRouter(env: Env, logger: Logger, media: Media): Router {
   const router = Router();
-  const limiter = rateLimit({
-    windowMs: 60 * 60 * 1000,
-    limit: env.RATE_LIMIT_MEDIA_PER_HOUR,
-    standardHeaders: 'draft-7',
-    legacyHeaders: false,
-    handler: (_req, res, _next, options) => {
-      res.set('Retry-After', String(Math.ceil(options.windowMs / 1000)));
-      res.status(429).json({
-        error: 'rate_limited',
-        message: 'Too many voice notes or screenshots for now. Try again later, or paste the text.',
-      });
-    },
-  });
+  const isCall = (req: express.Request) => req.query.call === '1';
+  const limit = (perHour: number, skip: (req: express.Request) => boolean, message: string) =>
+    rateLimit({
+      windowMs: 60 * 60 * 1000,
+      limit: perHour,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+      skip,
+      handler: (_req, res, _next, options) => {
+        res.set('Retry-After', String(Math.ceil(options.windowMs / 1000)));
+        res.status(429).json({ error: 'rate_limited', message });
+      },
+    });
+  const limiter = limit(
+    env.RATE_LIMIT_MEDIA_PER_HOUR,
+    isCall,
+    'Too many voice notes or screenshots for now. Try again later, or paste the text.',
+  );
+  // A live call sends a short chunk every 10 seconds: its own, larger allowance.
+  const callLimiter = limit(
+    env.RATE_LIMIT_CALL_CHUNKS_PER_HOUR,
+    (req) => !isCall(req),
+    'Too many call minutes for now. Try again later.',
+  );
 
   /** The body as a file of one of `types`, or a reply saying why not. */
   const fileOf = (req: express.Request, res: express.Response, types: readonly string[]) => {
@@ -86,6 +98,7 @@ export function mediaRouter(env: Env, logger: Logger, media: Media): Router {
   router.post(
     '/transcribe',
     limiter,
+    callLimiter,
     express.raw({ type: [...AUDIO_TYPES], limit: MEDIA_LIMITS.audioBytes }),
     async (req, res) => {
       res.set('Cache-Control', 'no-store');

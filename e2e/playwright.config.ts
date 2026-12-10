@@ -32,6 +32,10 @@ export default defineConfig({
     // The PWA was checked separately; here the service worker would stand between the page and route mocks.
     serviceWorkers: 'block',
     screenshot: 'only-on-failure',
+    // A fake microphone (a tone) that's allowed without asking: the live call assistant records from it.
+    launchOptions: {
+      args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
+    },
   },
   projects: [
     {
@@ -59,6 +63,7 @@ export default defineConfig({
         RATE_LIMIT_SHARES_PER_HOUR: '10000',
         RATE_LIMIT_REPLIES_PER_HOUR: '10000',
         RATE_LIMIT_MEDIA_PER_HOUR: '10000',
+        RATE_LIMIT_CALL_CHUNKS_PER_HOUR: '10000',
         RATE_LIMIT_FEEDBACK_PER_HOUR: '10000',
         TRUST_TOKEN: 'e2e-trust-token-for-tests-only',
         ALLOWED_ORIGINS: `http://localhost:${WEB}`,

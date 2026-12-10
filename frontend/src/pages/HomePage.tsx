@@ -6,7 +6,7 @@ import {
   prepareChatInput,
   prepareTextInput,
 } from '@briefready/shared';
-import { ArrowRight, MessagesSquare, Mic, X } from 'lucide-react';
+import { ArrowRight, MessagesSquare, Mic, PhoneCall, X } from 'lucide-react';
 import type { KeyboardEvent } from 'react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -204,6 +204,12 @@ export function HomePage() {
             onClick={() => openMedia()}
           >
             {t('home.mediaButton')}
+          </Button>
+          <Button asChild variant="secondary">
+            <Link to="/app/call">
+              <PhoneCall aria-hidden="true" className="size-[18px]" />
+              {t('home.callButton')}
+            </Link>
           </Button>
           <div className="ml-auto hidden md:block">
             <Button

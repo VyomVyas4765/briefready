@@ -119,7 +119,8 @@
     "aiWaking": "Waking up the AI, usually under a minute. You can start now: quick results show at once and the full analysis follows. Samples open instantly.",
     "aiReady": "AI ready",
     "aiUnavailable": "The AI isn't reachable right now. Quick mode still works.",
-    "mediaButton": "Voice note or screenshots"
+    "mediaButton": "Voice note or screenshots",
+    "callButton": "Live call"
   },
   "notices": {
     "quickMode": "The AI isn't available right now, so these results come from BriefReady's built-in rules. They may miss some nuance.",

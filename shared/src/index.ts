@@ -33,6 +33,16 @@ export {
   formatClock,
   withLocalInput,
 } from './input/media';
+export {
+  addChunk,
+  toggleRole,
+  prepareCallInput,
+  callTopics,
+  askNext,
+  type CallLine,
+  type CallTopic,
+  type TopicState,
+} from './input/call';
 export { resolveRelativeDate, describeRelativeDate, type RelativeDate } from './text/relativeDates';
 export {
   parseWhatsApp,
