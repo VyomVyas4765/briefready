@@ -134,7 +134,7 @@
     {
       "id": "r-start_date-deadline-107-125",
       "statement": "Start: next week",
-      "status": "confirmed",
+      "status": "unclear",
       "kind": "deadline",
       "slotId": "start_date",
       "quotes": [
@@ -296,6 +296,17 @@
       "visible": true
     },
     {
+      "id": "q-unclear-start_date",
+      "text": "“Next week” would be the week of 14 December 2026. Is that when you need it live?",
+      "options": ["Yes, by then", "Around then is fine", "A different date"],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "r-start_date-deadline-107-125" },
+      "slotId": "start_date",
+      "impact": 3.6,
+      "rank": 5,
+      "visible": true
+    },
+    {
       "id": "q-missing-approvals",
       "text": "Do you want to approve each post before it goes out?",
       "options": ["Yes, every post", "Weekly batch approval", "No, go ahead"],
@@ -303,7 +314,7 @@
       "source": { "type": "missing", "refId": "miss-approvals" },
       "slotId": "approvals",
       "impact": 3,
-      "rank": 5,
+      "rank": 6,
       "visible": true
     },
     {
@@ -314,7 +325,7 @@
       "source": { "type": "missing", "refId": "miss-sign_off" },
       "slotId": "sign_off",
       "impact": 2,
-      "rank": 6,
+      "rank": 7,
       "visible": true
     },
     {
@@ -325,8 +336,8 @@
       "source": { "type": "missing", "refId": "miss-ad_budget" },
       "slotId": "ad_budget",
       "impact": 1.5,
-      "rank": 7,
-      "visible": true
+      "rank": 8,
+      "visible": false
     },
     {
       "id": "q-missing-branding",
@@ -336,7 +347,7 @@
       "source": { "type": "missing", "refId": "miss-branding" },
       "slotId": "branding",
       "impact": 1.5,
-      "rank": 8,
+      "rank": 9,
       "visible": false
     },
     {
@@ -352,7 +363,7 @@
       "source": { "type": "missing", "refId": "miss-visual_style" },
       "slotId": "visual_style",
       "impact": 1.5,
-      "rank": 9,
+      "rank": 10,
       "visible": false
     },
     {
@@ -363,7 +374,7 @@
       "source": { "type": "missing", "refId": "miss-community_mgmt" },
       "slotId": "community_mgmt",
       "impact": 1,
-      "rank": 10,
+      "rank": 11,
       "visible": false
     },
     {
@@ -374,7 +385,7 @@
       "source": { "type": "missing", "refId": "miss-audience" },
       "slotId": "audience",
       "impact": 1,
-      "rank": 11,
+      "rank": 12,
       "visible": false
     }
   ],
@@ -433,7 +444,7 @@
     }
   ],
   "readiness": {
-    "score": 54,
+    "score": 50,
     "band": "almost",
     "drivers": [
       {

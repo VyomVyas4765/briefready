@@ -1,4 +1,4 @@
-import type { Mode, ProjectTypeId } from '@briefready/shared';
+import type { AnalysisInput, Mode, ProjectTypeId } from '@briefready/shared';
 import type { ChatState } from '../components/brief/ChatClientSheet';
 import {
   ChatParseError,
@@ -6,7 +6,7 @@ import {
   prepareChatInput,
   prepareTextInput,
 } from '@briefready/shared';
-import { ArrowRight, MessagesSquare, X } from 'lucide-react';
+import { ArrowRight, MessagesSquare, Mic, X } from 'lucide-react';
 import type { KeyboardEvent } from 'react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,7 +24,9 @@ import { AiStatus } from '../components/AiStatus';
 import { InstallOffer } from '../components/app/InstallOffer';
 import { Spinner } from '../components/ui/Spinner';
 import { Banner } from '../components/ui/States';
+import { saveMedia } from '../db/db';
 import { readChatFile } from '../lib/chatImport';
+import type { PickedMedia } from '../lib/media';
 import { useOnline } from '../lib/useOnline';
 import type { SampleInfo } from '../lib/samples';
 import { loadSampleIndex, sampleAnalysisId } from '../lib/samples';
@@ -34,6 +36,15 @@ import { useSettings } from '../state/settings';
 const ChatClientSheet = lazy(async () => ({
   default: (await import('../components/brief/ChatClientSheet')).ChatClientSheet,
 }));
+// Voice notes and screenshots: the sheet (and the schemas it checks replies with) load when first opened.
+const MediaSheet = lazy(async () => ({
+  default: (await import('../components/media/MediaSheet')).MediaSheet,
+}));
+
+/** A voice note or a screenshot (by type, or by name for files the browser can't type, like .opus). */
+const isMedia = (file: File) =>
+  /^(?:audio|image)\//.test(file.type) ||
+  /\.(?:opus|ogg|oga|m4a|mp3|wav|webm|png|jpe?g|webp)$/i.test(file.name);
 
 /** Step 1 (docs/04 §5.2): paste a request or import a chat, pick the mode, analyse. */
 export function HomePage() {
@@ -52,6 +63,13 @@ export function HomePage() {
   const [reading, setReading] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
   const [samples, setSamples] = useState<SampleInfo[]>([]);
+  const [media, setMedia] = useState<{ open: boolean; key: number; dropped: File[] | null }>({
+    open: false,
+    key: 0,
+    dropped: null,
+  });
+  const openMedia = (dropped: File[] | null = null) =>
+    setMedia((m) => ({ open: true, key: m.key + 1, dropped }));
   const dropArea = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -65,6 +83,13 @@ export function HomePage() {
     if (!canAnalyse) return;
     const input = chat ? prepareChatInput(chat.parsed, chat.client).input : prepareTextInput(text);
     const id = analyse({ input, mode, ...(type !== 'auto' ? { typeHint: type } : {}) });
+    navigate(`/app/review/${id}`);
+  };
+  /** The voice note or screenshots, read and masked: analysed as a chat, the files kept on this device. */
+  const startFromMedia = (input: AnalysisInput, files: PickedMedia) => {
+    const id = analyse({ input, mode, ...(type !== 'auto' ? { typeHint: type } : {}) });
+    void saveMedia({ id, kind: files.kind, files: files.files }).catch(() => undefined);
+    setMedia((m) => ({ ...m, open: false }));
     navigate(`/app/review/${id}`);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -124,6 +149,10 @@ export function HomePage() {
           accept=".txt,.zip,text/plain,application/zip"
           label={t('home.importChat')}
           onFile={onFile}
+          onDropFiles={(files) => {
+            if (files.some(isMedia)) openMedia(files);
+            else if (files[0]) void onFile(files[0]);
+          }}
         >
           {chat ? (
             <ChatPreview
@@ -168,6 +197,13 @@ export function HomePage() {
             onClick={() => openFilePicker(dropArea.current)}
           >
             {t('home.importChat')}
+          </Button>
+          <Button
+            variant="secondary"
+            leading={<Mic className="size-[18px]" />}
+            onClick={() => openMedia()}
+          >
+            {t('media.button')}
           </Button>
           <div className="ml-auto hidden md:block">
             <Button
@@ -217,6 +253,18 @@ export function HomePage() {
             {t('home.analyse')}
           </Button>
         </div>
+      )}
+
+      {media.key > 0 && (
+        <Suspense fallback={null}>
+          <MediaSheet
+            key={media.key}
+            open={media.open}
+            onOpenChange={(open) => setMedia((m) => ({ ...m, open }))}
+            dropped={media.dropped}
+            onReady={startFromMedia}
+          />
+        </Suspense>
       )}
 
       {/* Loads with the first chat import: the dialog library isn't part of Home's first download. */}

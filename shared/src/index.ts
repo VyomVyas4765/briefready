@@ -4,6 +4,7 @@ export * from './schemas/analysis';
 export * from './schemas/brief';
 export * from './schemas/api';
 export * from './schemas/share';
+export * from './schemas/media';
 export type * from './types';
 
 // Data
@@ -22,6 +23,14 @@ export {
   type MaskResult,
   type MaskCounts,
 } from './input/mask';
+export {
+  prepareVoiceInput,
+  prepareScreenshotInput,
+  mergeScreenshots,
+  messageAt,
+  formatClock,
+} from './input/media';
+export { resolveRelativeDate, describeRelativeDate, type RelativeDate } from './text/relativeDates';
 export {
   parseWhatsApp,
   prepareChatInput,

@@ -58,6 +58,7 @@ export default defineConfig({
         RATE_LIMIT_ANALYZE_PER_10MIN: '10000',
         RATE_LIMIT_SHARES_PER_HOUR: '10000',
         RATE_LIMIT_REPLIES_PER_HOUR: '10000',
+        RATE_LIMIT_MEDIA_PER_HOUR: '10000',
         ALLOWED_ORIGINS: `http://localhost:${WEB}`,
         PUBLIC_APP_URL: `http://localhost:${WEB}`,
         LOG_LEVEL: 'warn',

@@ -7,6 +7,7 @@ import { cx } from '../../lib/cx';
 import type { Mark, MarkKind } from '../../lib/display';
 import { markRuns } from '../../lib/display';
 import { maskedCounts } from '../../lib/selection';
+import { MomentButton } from '../media/MediaPanel';
 
 const MARK_STYLE: Record<MarkKind, string> = {
   confirmed: 'decoration-solid decoration-confirmed decoration-2',
@@ -62,7 +63,8 @@ export function OriginalRequest({
       const pulsing = pulse && run.start < pulse.end && pulse.start < run.start + run.text.length;
       const mark = run.mark;
       const className = cx(
-        'rounded-xs underline underline-offset-[5px] [text-decoration-skip-ink:none]',
+        // Spaces at a run's edges stay (a button would drop them: "around20-25k").
+        'rounded-xs whitespace-pre-wrap underline underline-offset-[5px] [text-decoration-skip-ink:none]',
         MARK_STYLE[mark.kind],
         pulsing && 'animate-[pulse-ring_0.6s_ease-out_2] bg-accent-soft',
       );
@@ -107,9 +109,13 @@ export function OriginalRequest({
                 key={message.id}
                 className={cx('grid gap-0.5', client ? 'justify-items-start' : 'justify-items-end')}
               >
-                <span className="text-xs text-text-subtle">
+                <span className="inline-flex items-center gap-1 text-xs text-text-subtle">
                   {client ? t('review.client') : u(message.sender)}
-                  {message.at ? ` · ${message.at}` : ''}
+                  {message.startMs !== undefined || message.image !== undefined ? (
+                    <MomentButton message={message} />
+                  ) : (
+                    message.at && ` · ${message.at}`
+                  )}
                 </span>
                 <p
                   className={cx(

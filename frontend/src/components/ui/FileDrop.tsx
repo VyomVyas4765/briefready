@@ -7,6 +7,8 @@ interface FileDropProps {
   /** e.g. ".txt,.zip" */
   accept: string;
   onFile: (file: File) => void;
+  /** Gets every dropped file instead (e.g. several screenshots); the picker still uses `onFile`. */
+  onDropFiles?: (files: File[]) => void;
   label: ReactNode;
   hint?: ReactNode;
   /** Wraps other content (the paste card) so the whole area accepts a dropped file. */
@@ -18,7 +20,15 @@ interface FileDropProps {
  * A file picker that is also a drop zone. With `children`, the children render as-is and the whole area lights
  * up when a file is dragged over it; without, it renders a compact keycap-style button.
  */
-export function FileDrop({ accept, onFile, label, hint, children, className }: FileDropProps) {
+export function FileDrop({
+  accept,
+  onFile,
+  onDropFiles,
+  label,
+  hint,
+  children,
+  className,
+}: FileDropProps) {
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -48,7 +58,8 @@ export function FileDrop({ accept, onFile, label, hint, children, className }: F
         e.preventDefault();
         depth.current = 0;
         setOver(false);
-        take(e.dataTransfer.files);
+        if (onDropFiles) onDropFiles([...e.dataTransfer.files]);
+        else take(e.dataTransfer.files);
       }}
     >
       <input

@@ -6,8 +6,27 @@
  * the amount in the client's own figures (no currency they didn't write). A budget without an amount stays
  * Unclear, and anything the user changed is left alone.
  */
+import { nextFestival } from '../text/festivals';
 import { extractNumbers } from '../text/numbers';
+import { resolveRelativeDate } from '../text/relativeDates';
 import type { Point } from '../types';
+
+const DATE_SLOTS = new Set(['deadline', 'start_date']);
+
+/**
+ * "Next Friday", "kal tak", "in 2 weeks": a date that depends on when it was said. Until the client confirms
+ * the date it reads as, the deadline is Unclear (its question names the date). Anything the user changed or
+ * the client already answered is left alone.
+ */
+export function readRelativeDeadlines(points: readonly Point[], asOf: Date): Point[] {
+  return points.map((point) => {
+    if (!DATE_SLOTS.has(point.slotId) || point.status !== 'confirmed') return point;
+    if (point.edited || point.origin === 'user' || point.origin === 'client') return point;
+    const words = point.quotes.find((q) => !q.replyId)?.text ?? '';
+    if (nextFestival(words, asOf) || !resolveRelativeDate(words, asOf)) return point;
+    return { ...point, status: 'unclear' };
+  });
+}
 
 const FLEXIBLE =
   /\b(?:adjust|flexib\w*|negotiab\w*|thoda (?:upar|kam|zyada)|kam zyada|upar niche|(?:a )?(?:bit|little) more|more if needed)\b/i;

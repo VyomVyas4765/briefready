@@ -167,7 +167,7 @@
     {
       "id": "ai-deadline-deadline-149-172",
       "statement": "The project deadline is 2 months.",
-      "status": "confirmed",
+      "status": "unclear",
       "kind": "deadline",
       "slotId": "deadline",
       "quotes": [
@@ -342,6 +342,17 @@
   ],
   "questions": [
     {
+      "id": "q-unclear-deadline",
+      "text": "“In 2 months” would be Monday, 8 February 2027. Is that when you need it live?",
+      "options": ["Yes, by then", "Around then is fine", "A different date"],
+      "allowOther": true,
+      "source": { "type": "unclear", "refId": "ai-deadline-deadline-149-172" },
+      "slotId": "deadline",
+      "impact": 6,
+      "rank": 1,
+      "visible": true
+    },
+    {
       "id": "q-missing-app_platforms",
       "text": "Does it need to work on Android, iPhone, or both?",
       "options": ["Android only", "iPhone only", "Both"],
@@ -349,7 +360,7 @@
       "source": { "type": "missing", "refId": "miss-app_platforms" },
       "slotId": "app_platforms",
       "impact": 5,
-      "rank": 1,
+      "rank": 2,
       "visible": true
     },
     {
@@ -360,7 +371,7 @@
       "source": { "type": "missing", "refId": "miss-core_flows" },
       "slotId": "core_flows",
       "impact": 5,
-      "rank": 2,
+      "rank": 3,
       "visible": true
     },
     {
@@ -377,7 +388,7 @@
       "source": { "type": "missing", "refId": "miss-budget" },
       "slotId": "budget",
       "impact": 5,
-      "rank": 3,
+      "rank": 4,
       "visible": true
     },
     {
@@ -388,7 +399,7 @@
       "source": { "type": "missing", "refId": "miss-accounts_login" },
       "slotId": "accounts_login",
       "impact": 4,
-      "rank": 4,
+      "rank": 5,
       "visible": true
     },
     {
@@ -399,7 +410,7 @@
       "source": { "type": "missing", "refId": "miss-integrations" },
       "slotId": "integrations",
       "impact": 4,
-      "rank": 5,
+      "rank": 6,
       "visible": true
     },
     {
@@ -410,7 +421,7 @@
       "source": { "type": "missing", "refId": "miss-sign_off" },
       "slotId": "sign_off",
       "impact": 4,
-      "rank": 6,
+      "rank": 7,
       "visible": true
     },
     {
@@ -426,8 +437,8 @@
       "source": { "type": "unclear", "refId": "ai-visual_style-style-110-136" },
       "slotId": "visual_style",
       "impact": 3.6,
-      "rank": 7,
-      "visible": true
+      "rank": 8,
+      "visible": false
     },
     {
       "id": "q-missing-goal",
@@ -443,7 +454,7 @@
       "source": { "type": "missing", "refId": "miss-goal" },
       "slotId": "goal",
       "impact": 3,
-      "rank": 8,
+      "rank": 9,
       "visible": false
     },
     {
@@ -454,7 +465,7 @@
       "source": { "type": "missing", "refId": "miss-app_store" },
       "slotId": "app_store",
       "impact": 3,
-      "rank": 9,
+      "rank": 10,
       "visible": false
     },
     {
@@ -465,7 +476,7 @@
       "source": { "type": "missing", "refId": "miss-maintenance" },
       "slotId": "maintenance",
       "impact": 3,
-      "rank": 10,
+      "rank": 11,
       "visible": false
     },
     {
@@ -476,7 +487,7 @@
       "source": { "type": "missing", "refId": "miss-users_roles" },
       "slotId": "users_roles",
       "impact": 2.5,
-      "rank": 11,
+      "rank": 12,
       "visible": false
     },
     {
@@ -490,7 +501,7 @@
       "source": { "type": "unclear", "refId": "ai-reference_sites-reference-28-51" },
       "slotId": "reference_sites",
       "impact": 2.4,
-      "rank": 12,
+      "rank": 13,
       "visible": false
     },
     {
@@ -501,7 +512,7 @@
       "source": { "type": "missing", "refId": "miss-branding" },
       "slotId": "branding",
       "impact": 1.5,
-      "rank": 13,
+      "rank": 14,
       "visible": false
     },
     {
@@ -512,7 +523,7 @@
       "source": { "type": "missing", "refId": "miss-notifications" },
       "slotId": "notifications",
       "impact": 1.5,
-      "rank": 14,
+      "rank": 15,
       "visible": false
     },
     {
@@ -523,7 +534,7 @@
       "source": { "type": "missing", "refId": "miss-admin_panel" },
       "slotId": "admin_panel",
       "impact": 1.5,
-      "rank": 15,
+      "rank": 16,
       "visible": false
     },
     {
@@ -534,7 +545,7 @@
       "source": { "type": "missing", "refId": "miss-revisions" },
       "slotId": "revisions",
       "impact": 1.5,
-      "rank": 16,
+      "rank": 17,
       "visible": false
     },
     {
@@ -545,7 +556,7 @@
       "source": { "type": "missing", "refId": "miss-languages" },
       "slotId": "languages",
       "impact": 1,
-      "rank": 17,
+      "rank": 18,
       "visible": false
     }
   ],
@@ -614,7 +625,7 @@
     }
   ],
   "readiness": {
-    "score": 31,
+    "score": 27,
     "band": "not_ready",
     "drivers": [
       {

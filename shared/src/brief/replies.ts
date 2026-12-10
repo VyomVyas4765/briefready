@@ -18,8 +18,9 @@
 import { getSlot } from '../data';
 import { contradictionOptions } from '../derive/contradictions';
 import { deriveAll } from '../derive/deriveAll';
-import { FESTIVAL_OPTIONS, likeReferenceOf } from '../derive/questions';
+import { FESTIVAL_OPTIONS, likeReferenceOf, RELATIVE_DATE_OPTIONS } from '../derive/questions';
 import { formatDay, nextFestival } from '../text/festivals';
+import { describeRelativeDate, resolveRelativeDate } from '../text/relativeDates';
 import { toClient } from '../text/wording';
 import type {
   Analysis,
@@ -240,20 +241,32 @@ function applyOne(
             new Date(analysis.createdAt),
           )
         : undefined;
+    const dated = target.slotId === 'deadline' || target.slotId === 'start_date';
+    const relative =
+      dated && question.options[0] === RELATIVE_DATE_OPTIONS[0]
+        ? resolveRelativeDate(
+            requestQuotes(target)[0]?.text ?? target.statement,
+            new Date(analysis.createdAt),
+          )
+        : undefined;
     let statement: string;
     let pointStatus: Point['status'] = 'confirmed';
-    if (festival && chosen !== undefined && chosen < 3) {
+    if (relative && (chosen === 0 || chosen === 1)) {
+      // The date the question named, with the client's own words beside it.
+      const when = `${describeRelativeDate(relative)} (“${relative.phrase}”)`;
+      statement = chosen === 0 ? `Live by ${when}` : `Live around ${when}`;
+    } else if ((festival && chosen === 3) || (relative && chosen === 2)) {
+      // "A different date" without the date: still to agree.
+      statement = target.statement;
+      pointStatus = 'unclear';
+      open = true;
+    } else if (festival && chosen !== undefined && chosen < 3) {
       const when = `${formatDay(festival.date)} (${festival.label})`;
       statement = [
         `Live before ${when}`,
         `Live a week or two before ${when}`,
         `Live around ${when}`,
       ][chosen]!;
-    } else if (festival && chosen === 3) {
-      // "A different date" without the date: still to agree.
-      statement = target.statement;
-      pointStatus = 'unclear';
-      open = true;
     } else if (target.ambiguity && question.text !== getSlot(target.slotId)?.question) {
       // Asked about their word ("When you say modern…"), not the topic's own question.
       // The client's own word and what they meant by it: "Modern: a clean, minimal look".

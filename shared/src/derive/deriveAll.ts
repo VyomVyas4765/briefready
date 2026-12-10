@@ -6,7 +6,7 @@
 import { contentWords } from '../text/terms';
 import type { Analysis, Point } from '../types';
 import { deriveAids, emptyAids } from './aids';
-import { readBudgets } from './commonSense';
+import { readBudgets, readRelativeDeadlines } from './commonSense';
 import { makeContext, type DeriveOptions } from './context';
 import { deriveContradictions } from './contradictions';
 import { deriveMissing, nothingToMake } from './coverage';
@@ -119,6 +119,8 @@ export function deriveAll(draft: AnalysisDraft, options: DeriveOptions = {}): An
   });
   // A budget that names its amount ("around 20-25k, thoda adjust") is a budget, not a mystery.
   points = readBudgets(points);
+  // "Next Friday" is a date only once the client confirms which one.
+  points = readRelativeDeadlines(points, new Date(draft.createdAt));
 
   const missing = deriveMissing(points, ctx, dismissed);
   const questions = deriveQuestions({

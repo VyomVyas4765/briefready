@@ -22,6 +22,14 @@ export interface ShareRow {
   title: string;
 }
 
+/** A brief's voice note or screenshots: kept on this device only, to play or show beside the transcript. */
+export interface MediaRow {
+  /** The brief's id. */
+  id: string;
+  kind: 'audio' | 'images';
+  files: { blob: Blob; type: string; name: string }[];
+}
+
 export interface KvRow {
   key: string;
   value: unknown;
@@ -31,11 +39,13 @@ type BriefReadyDb = Dexie & {
   briefs: EntityTable<BriefRow, 'id'>;
   shares: EntityTable<ShareRow, 'shareId'>;
   kv: EntityTable<KvRow, 'key'>;
+  media: EntityTable<MediaRow, 'id'>;
 };
 
 /** Used when IndexedDB is unavailable (some private-browsing modes): briefs last for the session only. */
 const memory = new Map<string, BriefRow>();
 const memoryShares = new Map<string, ShareRow>();
+const memoryMedia = new Map<string, MediaRow>();
 let opening: Promise<BriefReadyDb | null> | null = null;
 
 /**
@@ -52,6 +62,8 @@ function open(): Promise<BriefReadyDb | null> {
         shares: 'shareId, briefId, expiresAt',
         kv: 'key',
       });
+      // Round 3: voice notes and screenshots, by brief.
+      db.version(2).stores({ media: 'id' });
       await db.open();
       return db;
     } catch {
@@ -104,8 +116,24 @@ export async function recentBriefs(limit?: number): Promise<BriefRow[]> {
 
 export async function deleteBrief(id: string): Promise<void> {
   const store = await open();
-  if (store) await store.briefs.delete(id);
-  else memory.delete(id);
+  if (store) await Promise.all([store.briefs.delete(id), store.media.delete(id)]);
+  else {
+    memory.delete(id);
+    memoryMedia.delete(id);
+  }
+}
+
+// ── Voice notes and screenshots (this device only) ──────────────────────────
+
+export async function saveMedia(row: MediaRow): Promise<void> {
+  const store = await open();
+  if (store) await store.media.put(row);
+  else memoryMedia.set(row.id, row);
+}
+
+export async function getMedia(id: string): Promise<MediaRow | undefined> {
+  const store = await open();
+  return store ? store.media.get(id) : memoryMedia.get(id);
 }
 
 /** Every saved brief, newest first (My briefs filters and sorts these in memory: a device holds few). */
@@ -140,7 +168,15 @@ export async function forgetShare(shareId: string): Promise<void> {
 /** "Delete all my data": every brief, link record and stored value on this device. */
 export async function clearAllData(): Promise<void> {
   const store = await open();
-  if (store) await Promise.all([store.briefs.clear(), store.shares.clear(), store.kv.clear()]);
+  if (store) {
+    await Promise.all([
+      store.briefs.clear(),
+      store.shares.clear(),
+      store.kv.clear(),
+      store.media.clear(),
+    ]);
+  }
   memory.clear();
   memoryShares.clear();
+  memoryMedia.clear();
 }

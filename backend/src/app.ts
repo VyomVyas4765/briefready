@@ -9,9 +9,11 @@ import type { Logger } from './logger';
 import { createCaches, type Caches } from './cache';
 import type { EngineTimeouts } from './engine/orchestrator';
 import { createLlmFromEnv } from './llm';
+import { createMediaFromEnv, type Media } from './media';
 import type { LlmAdapter } from './llm/LlmAdapter';
 import { analyzeRouter } from './routes/analyze';
 import { healthRouter } from './routes/health';
+import { mediaRouter } from './routes/media';
 import { sharesRouter } from './routes/shares';
 import { memoryShareStore, mongoShareStore, type ShareStore } from './shares/store';
 
@@ -82,6 +84,8 @@ export interface AppOptions {
   timeouts?: Partial<EngineTimeouts>;
   /** Where share links are stored (defaults to MongoDB from MONGODB_URI; null = sharing unavailable). */
   shares?: ShareStore | null;
+  /** Speech and image reading (defaults to the providers configured in the environment). */
+  media?: Media;
 }
 
 export function createApp(env: Env, logger: Logger, options: AppOptions = {}): Express {
@@ -112,6 +116,8 @@ export function createApp(env: Env, logger: Logger, options: AppOptions = {}): E
           ? mongoShareStore(env.MONGODB_URI, logger)
           : null;
   app.use('/api', sharesRouter(env, logger, shares));
+  // Voice notes (15 MB) and screenshots (6 MB) are files with their own limits, also before the default.
+  app.use('/api', mediaRouter(env, logger, options.media ?? createMediaFromEnv(env)));
   app.use(express.json({ limit: '64kb' }));
 
   app.use('/api', healthRouter(env));

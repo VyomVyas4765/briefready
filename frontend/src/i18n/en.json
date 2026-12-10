@@ -628,5 +628,53 @@
     "limited": "Too many tries for now. Wait a few minutes, then send again.",
     "expired": "This link has expired, so answers can't be sent any more.",
     "tooLong": "Keep each answer under {{max}} characters."
+  },
+  "media": {
+    "button": "Voice note or screenshots",
+    "title": "Voice note or screenshots",
+    "body": "Add a client's voice note, or screenshots of your chat. BriefReady turns them into text, then checks that like any request.",
+    "choose": "Choose files",
+    "chooseHint": "One voice note (opus, m4a, mp3, wav; up to 15 MB) or up to 10 screenshots (PNG, JPG, WebP; up to 6 MB each). You can also drop them here.",
+    "record": "Record a voice note",
+    "stop": "Stop recording · {{time}}",
+    "yourRecording": "Your recording · {{time}}",
+    "screenshotAlt": "Screenshot {{n}}",
+    "consentTitle": "Send this to be read?",
+    "consentAudio": "To turn the voice note into text, it's sent to our server and transcribed by Groq (or Google Gemini if Groq is busy). Our server doesn't keep it.",
+    "consentImages": "To read the screenshots, they're sent to our server and read by Google Gemini (or Groq if Gemini is busy). Our server doesn't keep them.",
+    "consentAfter": "The files stay on this device. Phone numbers and emails in the text are hidden here before the analysis, just like pasted text.",
+    "clientSide": "The client's messages are on the",
+    "left": "Left",
+    "right": "Right",
+    "send": "Send and read",
+    "transcribing": "Turning the voice note into text…",
+    "reading": "Reading screenshot {{n}} of {{total}}…",
+    "nothingHeard": "No speech was heard in that voice note.",
+    "nothingRead": "No chat messages were found in those screenshots.",
+    "retry": "Try again",
+    "pasteInstead": "Paste text instead",
+    "problem": {
+      "mixed": "Choose one voice note or some screenshots, not both.",
+      "unsupported": "That file can't be read. Use a voice note (opus, ogg, m4a, mp3, wav) or PNG, JPG or WebP screenshots.",
+      "too_big": "That file is too large: voice notes up to 15 MB, screenshots up to 6 MB each.",
+      "too_many": "Choose one voice note, or up to 10 screenshots.",
+      "empty": "Choose a voice note or screenshots.",
+      "denied": "The microphone isn't available. Allow it in your browser, or choose a file."
+    },
+    "failure": {
+      "busy": "The reading service is busy right now. Try again in a minute, or paste the text.",
+      "failed": "Couldn't read that right now. Try again, or paste the text.",
+      "unavailable": "Voice notes and screenshots aren't available right now. Paste the text instead.",
+      "too_big": "That file is too large to send.",
+      "offline": "You're offline. Voice notes and screenshots need a connection; pasted text works offline."
+    },
+    "voiceNote": "The client's voice note",
+    "screenshots": "Screenshots",
+    "playFrom": "Play from {{time}}",
+    "showBubble": "Show in screenshot {{n}}",
+    "notOnDevice": "The original file isn't on this device, so it can't be played or shown here.",
+    "previous": "Previous screenshot",
+    "next": "Next screenshot",
+    "of": "{{n}} of {{total}}"
   }
 }

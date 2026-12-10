@@ -247,6 +247,99 @@ test('E14 client answers through the link → review → apply → quotes → un
   await expect(page.getByText("1 answer isn't in the brief yet.")).toBeVisible();
 });
 
+/** A silent WAV of `seconds`, so the player can seek (the mock API transcribes any audio the same way). */
+function silentWav(seconds: number): Buffer {
+  const rate = 8000;
+  const samples = rate * seconds;
+  const wav = Buffer.alloc(44 + samples * 2);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(36 + samples * 2, 4);
+  wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(rate, 24);
+  wav.writeUInt32LE(rate * 2, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(samples * 2, 40);
+  return wav;
+}
+/** A 1×1 PNG (the mock API reads every screenshot as the same chat). */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+test('E15 voice note: consent first → transcript → quotes play their moment', async ({
+  page,
+}, info) => {
+  const uploads: string[] = [];
+  page.on('request', (r) => r.url().includes('/api/transcribe') && uploads.push(r.url()));
+  await page.goto('/app');
+  await page.getByRole('button', { name: 'Voice note or screenshots' }).click();
+  // A WhatsApp voice note, which browsers often hand over with no type.
+  await page
+    .getByLabel('Choose files')
+    .setInputFiles({ name: 'PTT-20261209-WA0003.opus', mimeType: '', buffer: silentWav(22) });
+  await expect(page.getByRole('heading', { name: 'Send this to be read?' })).toBeVisible();
+  await expect(page.getByText(/transcribed by Groq/)).toBeVisible();
+  expect(uploads, 'nothing is sent before the user agrees').toEqual([]);
+  await page.getByRole('button', { name: 'Send and read' }).click();
+  await expect(page).toHaveURL(/\/app\/review\//);
+  await expect(page.getByText(COUNTS)).toBeVisible();
+  expect(uploads).toHaveLength(1);
+
+  // The deadline in the voice note ("agle hafte tak") is put to the client as a date.
+  await page.getByRole('tab', { name: /^Unclear/ }).click();
+  await expect(page.getByText(/^Deadline: agle hafte/i).first()).toBeVisible();
+
+  if (info.project.name === 'desktop') {
+    const player = page.locator('aside audio');
+    await expect(page.getByText("The client's voice note")).toBeVisible();
+    await page.getByRole('button', { name: 'Play from 0:12' }).first().click();
+    await expect
+      .poll(() => player.evaluate((a: HTMLAudioElement) => Math.round(a.currentTime)))
+      .toBe(13);
+  } else {
+    await page.getByRole('button', { name: /View full/ }).click();
+    await expect(page.getByRole('dialog').locator('audio')).toBeVisible();
+  }
+});
+
+test('E16 screenshots: consent → which side is the client → bubbles outlined from quotes', async ({
+  page,
+}, info) => {
+  const uploads: string[] = [];
+  page.on('request', (r) => r.url().includes('/api/read-screenshot') && uploads.push(r.url()));
+  await page.goto('/app');
+  await page.getByRole('button', { name: 'Voice note or screenshots' }).click();
+  await page.getByLabel('Choose files').setInputFiles([
+    { name: 'Screenshot 1.png', mimeType: 'image/png', buffer: PNG },
+    { name: 'Screenshot 2.png', mimeType: 'image/png', buffer: PNG },
+  ]);
+  await expect(page.getByRole('img', { name: 'Screenshot 2' })).toBeVisible();
+  await expect(page.getByText("The client's messages are on the")).toBeVisible();
+  expect(uploads).toEqual([]);
+  await page.getByRole('button', { name: 'Send and read' }).click();
+  await expect(page).toHaveURL(/\/app\/review\//);
+  await expect(page.getByText(COUNTS)).toBeVisible();
+  expect(uploads).toHaveLength(2);
+  // Overlapping screenshots are read once; the left bubbles are the client's.
+  await expect(page.getByText(/Budget: around 5,000|Budget: 5k|around 5k/).first()).toBeVisible();
+  const original = page.locator('aside').first();
+  await expect(original.getByText('Sure! Any style in mind?')).toBeVisible();
+  await expect(original.getByText('Something modern and premium', { exact: false })).toHaveCount(1);
+  // Tapping a message's screenshot marker outlines its bubble.
+  const panel = info.project.name === 'desktop' ? original : page.getByRole('dialog');
+  if (info.project.name !== 'desktop')
+    await page.getByRole('button', { name: /View full/ }).click();
+  await expect(panel.getByRole('img', { name: 'Screenshot 1' })).toBeVisible();
+  await panel.getByRole('button', { name: 'Show in screenshot 1' }).nth(2).click();
+  await expect(panel.locator('span.ring-accent')).toHaveCount(1);
+});
+
 test('E9 PDF export asks which copy, and downloads both', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'phones hand the file to the share sheet');
   await page.goto('/app/brief/sample-bakery-hinglish');

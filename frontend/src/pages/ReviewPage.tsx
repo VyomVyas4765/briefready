@@ -5,6 +5,7 @@ import {
   decisionMaps,
   emptyAids,
   instantScan,
+  messageAt,
 } from '@briefready/shared';
 import { ArrowRight, Maximize2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -16,6 +17,7 @@ import {
   ReviewAnswersDialog,
 } from '../components/brief/ClientReplies';
 import { ReadinessGauge } from '../components/brief/ReadinessGauge';
+import { MediaPanel, showMoment } from '../components/media/MediaPanel';
 import { PageTitle } from '../components/PageTitle';
 import { QuillWriter } from '../components/progress/QuillWriter';
 import type { StageItem } from '../components/progress/StageProgress';
@@ -242,6 +244,9 @@ export function ReviewPage() {
     navigate(`/app/review/${next}`, { replace: true });
   };
   const locate = (span: Span) => {
+    // From a voice note or screenshots: play that moment, or outline that bubble, too.
+    const message = messageAt(view.input, span);
+    if (message) showMoment(message);
     setPulse({ ...span });
     if (phone) setFullOpen(true);
     else
@@ -544,6 +549,7 @@ export function ReviewPage() {
             {picking && !phone && (
               <PickPrompt statement={u(picking.statement)} onCancel={() => setPicking(null)} />
             )}
+            {!phone && <MediaPanel analysis={view} />}
             <OriginalRequest
               input={view.input}
               marks={marks}
@@ -643,6 +649,7 @@ export function ReviewPage() {
           {picking && (
             <PickPrompt statement={u(picking.statement)} onCancel={() => setPicking(null)} />
           )}
+          <MediaPanel analysis={view} />
           <OriginalRequest input={view.input} marks={marks} onPoint={focusPoint} pulse={pulse} />
           <ClientAnswersList analysis={view} u={u} pulse={pulseReply} />
           <MarkLegend />

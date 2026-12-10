@@ -6,3 +6,4 @@ export * from './analysis';
 export * from './brief';
 export * from './api';
 export * from './share';
+export * from './media';

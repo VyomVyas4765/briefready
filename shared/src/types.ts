@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import type * as A from './schemas/analysis';
 import type * as Api from './schemas/api';
 import type * as B from './schemas/brief';
+import type * as M from './schemas/media';
 import type * as S from './schemas/share';
 
 export type ProjectTypeId = z.infer<typeof A.ProjectTypeIdSchema>;
@@ -16,6 +17,7 @@ export type MessageRole = z.infer<typeof A.MessageRoleSchema>;
 export type MediaKind = z.infer<typeof A.MediaKindSchema>;
 
 export type Span = z.infer<typeof A.SpanSchema>;
+export type Box = z.infer<typeof A.BoxSchema>;
 export type SourceMessage = z.infer<typeof A.SourceMessageSchema>;
 export type AnalysisInput = z.infer<typeof A.AnalysisInputSchema>;
 export type Reply = z.infer<typeof A.ReplySchema>;
@@ -57,3 +59,8 @@ export type GetShareResponse = z.infer<typeof S.GetShareResponseSchema>;
 export type ShareAnswerInput = z.infer<typeof S.ShareAnswerInputSchema>;
 export type ShareAnswer = z.infer<typeof S.ShareAnswerSchema>;
 export type AnswersResponse = z.infer<typeof S.AnswersResponseSchema>;
+
+export type TranscriptSegment = z.infer<typeof M.TranscriptSegmentSchema>;
+export type TranscribeResponse = z.infer<typeof M.TranscribeResponseSchema>;
+export type ScreenshotMessage = z.infer<typeof M.ScreenshotMessageSchema>;
+export type ReadScreenshotResponse = z.infer<typeof M.ReadScreenshotResponseSchema>;

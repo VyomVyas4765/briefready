@@ -34,6 +34,10 @@ const DOCS: Record<'privacy' | 'terms' | 'about', Doc> = {
               device. They are not on our servers.
             </li>
             <li>
+              <strong>Voice notes and screenshots you add,</strong> kept with their brief on this
+              device so you can play or see them beside the text.
+            </li>
+            <li>
               <strong>Your profile and preferences,</strong> kept in your browser (localStorage).
               Your name only appears on briefs you export or share.
             </li>
@@ -55,6 +59,14 @@ const DOCS: Record<'privacy' | 'terms' | 'about', Doc> = {
               Our server keeps the finished analysis in memory for up to 24 hours, so the same
               request isn't analysed twice. It is never written to disk, and the text is never
               logged.
+            </p>
+            <p>
+              <strong>Voice notes and screenshots</strong> can't be masked before they're read, so
+              BriefReady asks first, every time. Only after you agree, the file goes to our server
+              and on to an AI service to be turned into text: a voice note to Groq (or Google Gemini
+              if Groq is busy), screenshots to Google Gemini (or Groq). Our server doesn't store the
+              file or log what it says. The text comes back to your browser, which masks contact
+              details before the analysis, as with pasted text.
             </p>
             <p>
               We use the AI services' free tiers. Under Google's terms for unpaid use, Google may

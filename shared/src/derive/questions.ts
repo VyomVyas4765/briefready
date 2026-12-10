@@ -4,6 +4,7 @@
  */
 import { ENGINE } from '../config';
 import { formatDay, nextFestival } from '../text/festivals';
+import { describeRelativeDate, resolveRelativeDate } from '../text/relativeDates';
 import { escapeRegExp } from '../text/terms';
 import type { Contradiction, MissingItem, Point, Question } from '../types';
 import { contradictionOptions } from './contradictions';
@@ -34,6 +35,13 @@ function shortQuote(text: string, maxWords = 6): string {
 export const FESTIVAL_OPTIONS = [
   'Yes, before then',
   'A week or two before',
+  'Around then is fine',
+  'A different date',
+] as const;
+
+/** The answers offered when a relative deadline ("next Friday") is put to the client as a date. */
+export const RELATIVE_DATE_OPTIONS = [
+  'Yes, by then',
   'Around then is fine',
   'A different date',
 ] as const;
@@ -107,6 +115,25 @@ export function deriveQuestions(args: {
         id: `q-unclear-${point.slotId}`,
         text: `${festival.label} starts on ${formatDay(festival.date)}. Do you need it live before then?`,
         options: [...FESTIVAL_OPTIONS],
+        allowOther: true,
+        source: { type: 'unclear', refId: point.id },
+        slotId: point.slotId,
+        impact: (slot?.weight ?? weightOf(point.slotId)) * 1.2,
+        order: orderOf(point.slotId),
+      });
+      continue;
+    }
+    // "Next Friday", "agle hafte tak": name the date it reads as, for the client to confirm.
+    const relative =
+      (point.slotId === 'deadline' || point.slotId === 'start_date') && args.asOf
+        ? resolveRelativeDate(point.quotes[0]?.text ?? point.statement, args.asOf)
+        : undefined;
+    if (relative) {
+      const phrase = relative.phrase.charAt(0).toUpperCase() + relative.phrase.slice(1);
+      candidates.push({
+        id: `q-unclear-${point.slotId}`,
+        text: `“${phrase}” would be ${describeRelativeDate(relative)}. Is that when you need it live?`,
+        options: [...RELATIVE_DATE_OPTIONS],
         allowOther: true,
         source: { type: 'unclear', refId: point.id },
         slotId: point.slotId,

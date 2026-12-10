@@ -59,6 +59,14 @@ export const SpanSchema = z
 
 // ── Input ────────────────────────────────────────────────────────────────────
 
+/** A region of an image: [top, left, bottom, right], each 0–1000 of the image's height or width. */
+export const BoxSchema = z.tuple([
+  z.number().min(0).max(1000),
+  z.number().min(0).max(1000),
+  z.number().min(0).max(1000),
+  z.number().min(0).max(1000),
+]);
+
 export const SourceMessageSchema = z.object({
   id: z.string().min(1),
   /** Masked label, e.g. "[NAME_1]" or "You". */
@@ -72,6 +80,12 @@ export const SourceMessageSchema = z.object({
   deleted: z.boolean().optional(),
   /** Position of `text` inside the masked transcript. */
   span: SpanSchema.optional(),
+  /** Voice notes: where this part is in the recording (milliseconds). */
+  startMs: offset.optional(),
+  endMs: offset.optional(),
+  /** Screenshots: which image (0-based) and the bubble's box on it, [top, left, bottom, right] in 0–1000. */
+  image: offset.optional(),
+  box: BoxSchema.optional(),
 });
 
 const count = z.number().int().nonnegative();
@@ -108,6 +122,18 @@ export const AnalysisInputSchema = z.object({
     .optional(),
   /** Client answers applied to this brief (quotes with a `replyId` point into these). */
   replies: z.array(ReplySchema).optional(),
+  /**
+   * Device only: the request came from a voice note or screenshots, kept on this device (IndexedDB) and played
+   * or shown beside the transcript.
+   */
+  media: z
+    .object({
+      kind: z.enum(['audio', 'images']),
+      /** Images, or 1 for a voice note. */
+      count: count,
+      durationMs: count.optional(),
+    })
+    .optional(),
 });
 
 // ── Points ───────────────────────────────────────────────────────────────────

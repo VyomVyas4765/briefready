@@ -21,6 +21,8 @@ export const EnvSchema = z
     LLM_MODEL_EXTRACT: optionalString,
     LLM_MODEL_READER: optionalString,
     EMBEDDING_MODEL: optionalString,
+    /** Gemini model for voice notes and screenshots (it must take audio and images); defaults to LLM_MODEL_READER. */
+    LLM_MODEL_MEDIA: optionalString,
 
     // Fallback AI: Groq (open models such as gpt-oss), used when Gemini fails or runs out of quota. Groq has no embeddings, so
     // clustering falls back to word overlap when Gemini is unavailable.
@@ -28,6 +30,10 @@ export const EnvSchema = z
     GROQ_BASE_URL: z.url().default('https://api.groq.com/openai/v1'),
     GROQ_MODEL_EXTRACT: optionalString,
     GROQ_MODEL_READER: optionalString,
+    /** Groq speech model for voice notes (e.g. Whisper); unset means Gemini transcribes. */
+    GROQ_MODEL_TRANSCRIBE: optionalString,
+    /** Groq vision model, the fallback for screenshots (it can't place bubbles). */
+    GROQ_MODEL_VISION: optionalString,
 
     MONGODB_URI: optionalString,
     /** "memory" keeps share links in process memory (end-to-end tests); otherwise MongoDB when MONGODB_URI is set. */
@@ -40,6 +46,8 @@ export const EnvSchema = z
     RATE_LIMIT_SHARES_PER_HOUR: positiveInt(30),
     /** Clients sending answers through a link (each send replaces the earlier answers). */
     RATE_LIMIT_REPLIES_PER_HOUR: positiveInt(60),
+    /** Voice notes and screenshots read, per address (each image counts once). */
+    RATE_LIMIT_MEDIA_PER_HOUR: positiveInt(40),
     LLM_MAX_CONCURRENCY: positiveInt(8),
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])

@@ -43,6 +43,10 @@ client.
   contradictions, risks, loaded words and "like X" references
 - **Real inputs:** WhatsApp chat exports (with a client picker), Hinglish and Devanagari, and contact details
   masked on the device before anything is sent
+- **Voice notes and screenshots:** add a client's voice note (or record one in the app) or chat screenshots.
+  After you agree to send them, they're turned into text (Groq Whisper or Google Gemini), masked on the device
+  and analysed as a chat. The files stay on the device: tapping a quote plays that moment of the voice note, or
+  outlines that bubble in its screenshot
 - **Never stuck:** results stream in stage by stage; if the AI is slow or down, built-in rules still produce
   a brief (also offline)
 - **Editable brief** with undo; edits that add facts the client never gave become labelled assumptions
@@ -52,8 +56,10 @@ client.
   Copy, PDF and share links send the client version (Export PDF asks which copy each time); a Client view shows
   exactly what the client gets. The brief is laid out in tabs (Overview · Requirements · Scope · Questions · More)
   so it never becomes one long scroll
-- **Common sense, never guesses:** "before Navratri" asks to confirm the festival's date; a budget with an amount
-  ("around 20-25k, thoda adjust") reads as a range with some flexibility
+- **Common sense, never guesses:** "before Navratri" asks to confirm the festival's date; "next Friday", "kal
+  tak", "agle hafte" or "by March" become the date they'd be ("“Next Friday” would be Friday, 18 December 2026.
+  Is that when you need it live?"), confirmed only by the client's answer; a budget with an amount ("around
+  20-25k, thoda adjust") reads as a range with some flexibility
 - **Review tools:** tap a quote to find it in the message, select words to add points, add answers you
   already know, mark decisions not needed
 - **Readiness score** with the answers that would raise it most, a **reply check** for your own message, and
@@ -161,6 +167,8 @@ on built-in rules instead, so a brief always comes out.
 - **Your original message never leaves your device.** Contact details are masked in the browser; only the
   masked text is sent for analysis. The server keeps results in memory for up to 24 hours and never writes
   them to disk.
+- **Voice notes and screenshots are sent only after you agree,** every time, to be turned into text; the server
+  doesn't store them or log what they say, and the text is masked on your device before the analysis.
 - **Briefs are stored in your browser** (IndexedDB). Only share links, and the answers a client sends through
   one, are stored on a server, and they are deleted after 7 days or when revoked. Only the device that made a
   link can read its answers.
@@ -170,13 +178,13 @@ on built-in rules instead, so a brief always comes out.
 
 ## Tests and quality
 
-| Check                                                             | Result                                                                                                                                                                                                                                                                                 |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit, integration and component tests (Vitest)                    | 304 passing: engine 203, API 50, web app 51                                                                                                                                                                                                                                            |
-| End-to-end tests (Playwright: desktop Chrome, Pixel 7, iPhone 14) | 61 passing: core flows, chat import, quick mode, client mode, the client version of the brief, persistence, share links, a client answering through a link (review, apply, undo), PDF, shortcuts, no sideways scrolling on phones, and axe on every route and the client's answer page |
-| Accessibility (axe-core)                                          | No violations on any route, desktop and phone                                                                                                                                                                                                                                          |
-| Lighthouse, mobile profile (landing / Home)                       | Performance 91 / 83; accessibility, best practices and SEO 100                                                                                                                                                                                                                         |
-| JavaScript before the page loads (gzip)                           | Home 197 KB (budget 200 KB), landing 149 KB                                                                                                                                                                                                                                            |
+| Check                                                             | Result                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit, integration and component tests (Vitest)                    | 329 passing: engine 214, API 61, web app 54                                                                                                                                                                                                                                                                                                                                           |
+| End-to-end tests (Playwright: desktop Chrome, Pixel 7, iPhone 14) | 67 passing: core flows, chat import, voice notes and screenshots (consent first, quotes play their moment or outline their bubble), quick mode, client mode, the client version of the brief, persistence, share links, a client answering through a link (review, apply, undo), PDF, shortcuts, no sideways scrolling on phones, and axe on every route and the client's answer page |
+| Accessibility (axe-core)                                          | No violations on any route, desktop and phone                                                                                                                                                                                                                                                                                                                                         |
+| Lighthouse, mobile profile (landing / Home)                       | Performance 91 / 83; accessibility, best practices and SEO 100                                                                                                                                                                                                                                                                                                                        |
+| JavaScript before the page loads (gzip)                           | Home 199.9 KB (budget 200 KB), landing 149 KB                                                                                                                                                                                                                                                                                                                                         |
 
 ### Eval results (2026-12-06, real AI, 12 samples + 19 edge cases)
 
@@ -254,8 +262,9 @@ npm run analyze:rules -- --all                               # every sample in d
 
 1. **Client reply loop (done):** the client answers the brief's questions from a shared link, and the brief
    updates itself with their words as new quotes, showing exactly what each answer changed, with Undo.
-2. **Voice notes and screenshots as input:** WhatsApp voice notes and chat screenshots become briefs, with
-   every quote linked back to the moment in the recording or the message in the screenshot.
+2. **Voice notes and screenshots as input (done):** WhatsApp voice notes and chat screenshots become briefs,
+   with every quote linked back to the moment in the recording or the message in the screenshot, and relative
+   dates ("next Friday", "agle hafte") resolved for the client to confirm.
 3. **Trust report and coaching:** a public, automatically re-run accuracy report, and coaching tips for every
    kind of flag.
 
