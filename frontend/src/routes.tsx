@@ -34,6 +34,10 @@ const routes: RouteObject[] = [
         },
       },
       {
+        path: '/trust',
+        lazy: async () => ({ Component: (await import('./pages/TrustPage')).TrustPage }),
+      },
+      {
         path: '/about',
         lazy: async () => {
           const { LegalPage } = await import('./pages/LegalPage');

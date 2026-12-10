@@ -437,6 +437,8 @@ export const AnalysisSchema = z.object({
   changes: z.array(ChangeSchema).optional(),
   /** Client answers the user chose not to apply. */
   skippedReplies: z.array(z.string()).optional(),
+  /** Flags (risks, loaded words, references…) the user marked "Not useful": hidden in this brief. */
+  hiddenFlags: z.array(z.string()).optional(),
   notices: z.array(NoticeSchema),
   isSample: z.boolean().optional(),
   /** Milliseconds per stage. */

@@ -5,6 +5,7 @@ import type * as Api from './schemas/api';
 import type * as B from './schemas/brief';
 import type * as M from './schemas/media';
 import type * as S from './schemas/share';
+import type * as T from './schemas/trust';
 
 export type ProjectTypeId = z.infer<typeof A.ProjectTypeIdSchema>;
 export type Mode = z.infer<typeof A.ModeSchema>;
@@ -64,3 +65,10 @@ export type TranscriptSegment = z.infer<typeof M.TranscriptSegmentSchema>;
 export type TranscribeResponse = z.infer<typeof M.TranscribeResponseSchema>;
 export type ScreenshotMessage = z.infer<typeof M.ScreenshotMessageSchema>;
 export type ReadScreenshotResponse = z.infer<typeof M.ReadScreenshotResponseSchema>;
+
+export type FeedbackRequest = z.infer<typeof T.FeedbackRequestSchema>;
+export type FeedbackCount = z.infer<typeof T.FeedbackCountSchema>;
+export type TrustMetric = z.infer<typeof T.TrustMetricSchema>;
+export type TrustRow = z.infer<typeof T.TrustRowSchema>;
+export type TrustRun = z.infer<typeof T.TrustRunSchema>;
+export type TrustResponse = z.infer<typeof T.TrustResponseSchema>;

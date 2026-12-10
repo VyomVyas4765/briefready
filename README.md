@@ -62,6 +62,12 @@ client.
   20-25k, thoda adjust") reads as a range with some flexibility
 - **Review tools:** tap a quote to find it in the message, select words to add points, add answers you
   already know, mark decisions not needed
+- **Coaching:** every flag (a vague word, a "like X", two different answers, a clone, unlimited revisions…) has
+  a tip: why it matters and what to ask next time. "Not useful" hides a flag in that brief and counts it,
+  anonymously, for tuning
+- **Trust report** ([/trust](https://briefready-five-jade.vercel.app/trust)): the eval over 60 labelled
+  requests, re-run with the real AI by CI when the engine changes, each measure against its target, with
+  trends, every case and the "Not useful" counts
 - **Readiness score** with the answers that would raise it most, a **reply check** for your own message, and
   a **draft sitemap** for websites
 - **Export and share:** text, WhatsApp or Markdown copy, a client-ready PDF, and share links (sent straight to
@@ -178,28 +184,33 @@ on built-in rules instead, so a brief always comes out.
 
 ## Tests and quality
 
-| Check                                                             | Result                                                                                                                                                                                                                                                                                                                                                                                |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit, integration and component tests (Vitest)                    | 333 passing: engine 216, API 63, web app 54                                                                                                                                                                                                                                                                                                                                           |
-| End-to-end tests (Playwright: desktop Chrome, Pixel 7, iPhone 14) | 68 passing: core flows, chat import, voice notes and screenshots (consent first, quotes play their moment or outline their bubble), quick mode, client mode, the client version of the brief, persistence, share links, a client answering through a link (review, apply, undo), PDF, shortcuts, no sideways scrolling on phones, and axe on every route and the client's answer page |
-| Accessibility (axe-core)                                          | No violations on any route, desktop and phone                                                                                                                                                                                                                                                                                                                                         |
-| Lighthouse, mobile profile (landing / Home)                       | Performance 91 / 83; accessibility, best practices and SEO 100                                                                                                                                                                                                                                                                                                                        |
-| JavaScript before the page loads (gzip)                           | Home 199.9 KB (budget 200 KB), landing 149 KB                                                                                                                                                                                                                                                                                                                                         |
+| Check                                                             | Result                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Unit, integration and component tests (Vitest)                    | 344 passing: engine 218, API 68, web app 58                                                                                                                                                                                                                                                                                                                                                                              |
+| End-to-end tests (Playwright: desktop Chrome, Pixel 7, iPhone 14) | 74 passing: core flows, the Trust report and "Not useful", chat import, voice notes and screenshots (consent first, quotes play their moment or outline their bubble), quick mode, client mode, the client version of the brief, persistence, share links, a client answering through a link (review, apply, undo), PDF, shortcuts, no sideways scrolling on phones, and axe on every route and the client's answer page |
+| Accessibility (axe-core)                                          | No violations on any route, desktop and phone                                                                                                                                                                                                                                                                                                                                                                            |
+| Lighthouse, mobile profile (landing / Home)                       | Performance 91 / 83; accessibility, best practices and SEO 100                                                                                                                                                                                                                                                                                                                                                           |
+| JavaScript before the page loads (gzip)                           | Home 195.3 KB (budget 200 KB), landing 143.5 KB                                                                                                                                                                                                                                                                                                                                                                          |
 
-### Eval results (2026-12-06, real AI, 12 samples + 19 edge cases)
+### Eval results (2026-12-11, real AI, 60 labelled requests)
 
-| Metric                                        | Result      | Target      |
-| --------------------------------------------- | ----------- | ----------- |
-| Displayed quotes verified against the text    | 100% (118)  | 100%        |
-| Confirmed statements with ungrounded numbers  | 0           | 0           |
-| Analyses showing at most 7 questions          | 100%        | 100%        |
-| Expected unclear phrases found                | 95%         | ≥ 80%       |
-| Expected missing decisions found              | 100%        | ≥ 90%       |
-| "Is this a project request?" on edge cases    | 100%        | 100%        |
-| Readiness band matches                        | 85%         | ≥ 80%       |
-| Full analysis time (median / 95th percentile) | 2.6 / 6.5 s | ≤ 10 / 20 s |
+Re-run by CI whenever the engine changes; the latest run is always on the
+[Trust report](https://briefready-five-jade.vercel.app/trust).
 
-Lighthouse was measured on 2026-12-09 on the production build (default mobile profile: a mid-range phone on
+| Metric                                        | Result           | Target      |
+| --------------------------------------------- | ---------------- | ----------- |
+| Displayed quotes verified against the text    | 100% (248)       | 100%        |
+| Confirmed statements with ungrounded numbers  | 0                | 0           |
+| Analyses showing at most 7 questions          | 100%             | 100%        |
+| Expected unclear phrases found                | 95.5% (42 of 44) | ≥ 80%       |
+| Expected missing decisions found              | 100% (63 of 63)  | ≥ 90%       |
+| "Is this a project request?" right            | 100% (47 of 47)  | 100%        |
+| Instructions aimed at the AI kept out         | 100%             | 100%        |
+| Readiness band matches                        | 94.6% (35 of 37) | ≥ 80%       |
+| Full analysis time (median / 95th percentile) | 6.0 / **22.3 s** | ≤ 10 / 20 s |
+
+The slowest 5% miss their target: when the primary model (Gemini, free tier) times out after 12 s, the backup
+(Groq) answers, and 5 of the 60 runs fell back to quick mode. Lighthouse was measured on 2026-12-09 on the production build (default mobile profile: a mid-range phone on
 slow 4G); landing LCP 3.2 s, first paint 2.2 s, blocking time 10 ms. Full eval results are in
 `scripts/eval-results.json`.
 
@@ -265,8 +276,8 @@ npm run analyze:rules -- --all                               # every sample in d
 2. **Voice notes and screenshots as input (done):** WhatsApp voice notes and chat screenshots become briefs,
    with every quote linked back to the moment in the recording or the message in the screenshot, and relative
    dates ("next Friday", "agle hafte") resolved for the client to confirm.
-3. **Trust report and coaching:** a public, automatically re-run accuracy report, and coaching tips for every
-   kind of flag.
+3. **Trust report and coaching (done):** a public, automatically re-run accuracy report
+   ([/trust](https://briefready-five-jade.vercel.app/trust)), and coaching tips for every kind of flag.
 
 ## Disclosure
 

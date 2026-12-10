@@ -355,6 +355,82 @@ test('E16 screenshots: consent → which side is the client → bubbles outlined
   await expect(panel.locator('span.ring-accent')).toHaveCount(1);
 });
 
+test('E18 Trust report: a run from CI, every measure against its target, and "Not useful" counted', async ({
+  page,
+  request,
+}, info) => {
+  // What CI posts after an eval (the e2e API accepts this test token).
+  const posted = await request.post('http://localhost:8788/api/trust/runs', {
+    headers: { Authorization: 'Bearer e2e-trust-token-for-tests-only' },
+    data: {
+      at: new Date().toISOString(),
+      commit: '0696217',
+      engineVersion: '0.2.0',
+      ai: 'gemini',
+      cases: 60,
+      metrics: [
+        {
+          key: 'quotes_verified',
+          label: 'Quotes verified against the text',
+          value: 100,
+          unit: 'percent',
+          hit: 214,
+          total: 214,
+          target: '100%',
+          pass: true,
+        },
+        {
+          key: 'band_match',
+          label: 'Readiness band as labelled',
+          value: 75,
+          unit: 'percent',
+          hit: 27,
+          total: 36,
+          target: '≥ 80%',
+          pass: false,
+        },
+      ],
+      rows: [
+        {
+          id: 'modern-website',
+          group: 'sample',
+          engineMode: 'full',
+          ms: 5200,
+          passed: true,
+          failures: [],
+        },
+      ],
+    },
+  });
+  expect(posted.status()).toBe(201);
+  const refused = await request.post('http://localhost:8788/api/trust/runs', {
+    headers: { Authorization: 'Bearer wrong' },
+    data: {},
+  });
+  expect(refused.status()).toBe(401);
+
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Trust report' }).click();
+  await expect(page).toHaveURL(/\/trust$/);
+  await expect(
+    page.getByRole('heading', { name: /Latest run: \d+ of \d+ targets met/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('row', { name: /Readiness band as labelled .* Below target/ }).first(),
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'How we measure' })).toBeVisible();
+
+  // "Not useful" on Review (the aids sit beside the piles on desktop).
+  if (info.project.name !== 'desktop') return;
+  await page.goto('/app/review/sample-modern-website');
+  await page.getByText('Loaded words', { exact: true }).click();
+  await page.getByRole('button', { name: /^Not useful: hide “modern”/ }).click();
+  await expect(page.getByText('Hidden in this brief.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Not useful: hide “modern”/ })).toHaveCount(0);
+  await page.goto('/trust');
+  await expect(page.getByText('A word that means different things')).toBeVisible();
+});
+
 test('E9 PDF export asks which copy, and downloads both', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'phones hand the file to the share sheet');
   await page.goto('/app/brief/sample-bakery-hinglish');
@@ -417,6 +493,7 @@ const ROUTES = [
   '/app/examples',
   '/app/settings',
   '/privacy',
+  '/trust',
   '/no-such-page',
 ];
 for (const route of ROUTES) {

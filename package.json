@@ -25,6 +25,7 @@
     "analyze": "tsx scripts/analyze.ts",
     "analyze:rules": "tsx scripts/analyze.ts --rules",
     "eval": "tsx scripts/eval.ts",
+    "tuning-report": "tsx scripts/tuning-report.ts",
     "calibrate": "tsx scripts/calibrate.ts",
     "precompute": "tsx scripts/precompute.ts",
     "test:e2e": "playwright test -c e2e"

@@ -203,7 +203,7 @@ export function HomePage() {
             leading={<Mic className="size-[18px]" />}
             onClick={() => openMedia()}
           >
-            {t('media.button')}
+            {t('home.mediaButton')}
           </Button>
           <div className="ml-auto hidden md:block">
             <Button

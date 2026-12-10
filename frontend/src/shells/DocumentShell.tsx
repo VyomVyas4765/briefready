@@ -3,6 +3,7 @@ import { Link, Outlet } from 'react-router';
 import { BrandMark } from '../components/Brand';
 import { MAIN_CONTENT_ID } from '../components/SkipLink';
 import { Button } from '../components/ui/Button';
+import '../i18n/extra';
 
 /** The public, read-only shared brief: a slim header strip, the document, no app chrome. Never indexed. */
 export function DocumentShell() {

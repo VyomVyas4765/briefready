@@ -14,6 +14,8 @@ import type { LlmAdapter } from './llm/LlmAdapter';
 import { analyzeRouter } from './routes/analyze';
 import { healthRouter } from './routes/health';
 import { mediaRouter } from './routes/media';
+import { trustRouter } from './routes/trust';
+import { memoryTrustStore, mongoTrustStore, type TrustStore } from './trust/store';
 import { sharesRouter } from './routes/shares';
 import { memoryShareStore, mongoShareStore, type ShareStore } from './shares/store';
 
@@ -86,6 +88,8 @@ export interface AppOptions {
   shares?: ShareStore | null;
   /** Speech and image reading (defaults to the providers configured in the environment). */
   media?: Media;
+  /** The Trust report's runs and feedback (defaults like the share links; null = unavailable). */
+  trust?: TrustStore | null;
 }
 
 export function createApp(env: Env, logger: Logger, options: AppOptions = {}): Express {
@@ -118,6 +122,16 @@ export function createApp(env: Env, logger: Logger, options: AppOptions = {}): E
   app.use('/api', sharesRouter(env, logger, shares));
   // Voice notes (15 MB) and screenshots (6 MB) are files with their own limits, also before the default.
   app.use('/api', mediaRouter(env, logger, options.media ?? createMediaFromEnv(env)));
+  const trust =
+    options.trust !== undefined
+      ? options.trust
+      : env.SHARE_STORE === 'memory'
+        ? memoryTrustStore()
+        : env.MONGODB_URI
+          ? mongoTrustStore(env.MONGODB_URI, logger)
+          : null;
+  // Eval runs (up to 256 KB) and feedback parse their own bodies too.
+  app.use('/api', trustRouter(env, logger, trust));
   app.use(express.json({ limit: '64kb' }));
 
   app.use('/api', healthRouter(env));

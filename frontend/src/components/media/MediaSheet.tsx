@@ -11,6 +11,7 @@ import { ResponsiveSheet } from '../ui/ResponsiveSheet';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { Spinner } from '../ui/Spinner';
 import { Banner } from '../ui/States';
+import '../../i18n/extra';
 
 const ACCEPT = 'audio/*,image/png,image/jpeg,image/webp,.opus,.ogg,.m4a,.mp3,.wav,.webm';
 

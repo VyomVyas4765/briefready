@@ -10,6 +10,7 @@ import { Banner, EmptyState, SkeletonCard } from '../components/ui/States';
 import { timeUntil } from '../lib/display';
 import type { FetchedShare } from '../lib/shares';
 import { fetchShare } from '../lib/shares';
+import '../i18n/extra';
 
 /**
  * A shared brief (docs/04 §5.7): the client version of the document. Its open questions can be answered

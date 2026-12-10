@@ -87,6 +87,14 @@ export function Proof() {
             >
               How the checks work ↗
             </Link>
+            <Link
+              to="/trust"
+              className="btn btn-secondary"
+              data-reveal=""
+              style={{ '--d': 3 } as CSSProperties}
+            >
+              See the accuracy report ↗
+            </Link>
           </div>
           <figure className="iso" data-reveal="" style={{ '--d': 1 } as CSSProperties}>
             <svg

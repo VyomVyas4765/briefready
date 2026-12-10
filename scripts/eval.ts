@@ -1,11 +1,13 @@
 /**
- * Internal eval: runs the full engine over data/samples.json and data/edge-cases.json and reports the quality
- * metrics from the spec. Real-AI runs write scripts/eval-results.json.
+ * The eval behind the public Trust report: runs the full engine over the labelled set (data/samples.json,
+ * data/edge-cases.json, data/eval-cases.json) and measures each metric against its target (docs/06 §5).
+ * Real-AI runs write scripts/eval-results.json; with --post (CI) the run goes to the API's Trust report.
  *
  *   npm run eval                       real AI from backend/.env (spaced out for free-tier rate limits)
  *   npm run eval -- --mock             mock AI (no key, instant)
- *   npm run eval -- --only samples     samples only (or: edge)
+ *   npm run eval -- --only samples     samples only (or: edge, cases)
  *   npm run eval -- --case long-text   one case
+ *   npm run eval -- --post             also send the run to TRUST_API_URL with TRUST_TOKEN (CI)
  */
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,9 +19,14 @@ import {
   parseWhatsApp,
   prepareChatInput,
   prepareTextInput,
+  prepareVoiceInput,
+  TrustRunSchema,
   type Analysis,
   type AnalysisInput,
   type Mode,
+  type TranscriptSegment,
+  type TrustMetric,
+  type TrustRun,
 } from '../shared/src/index';
 import {
   failedExpectations,
@@ -42,7 +49,7 @@ const read = (file: string) => readFileSync(join(root, 'data', file), 'utf8');
 
 interface Case {
   id: string;
-  group: 'sample' | 'edge';
+  group: 'sample' | 'edge' | 'case';
   input: AnalysisInput;
   mode: Mode;
   expect: Expectations;
@@ -55,9 +62,21 @@ function loadCases(only?: string): Case[] {
     (c) => !c.uiOnly,
   );
   const cases: Case[] = [];
-  if (only !== 'edge') {
+  if (!only || only === 'samples') {
     for (const s of samples) {
-      if (s.kind === 'chat' && s.chatFile) {
+      if (s.kind === 'voice' && s.transcriptFile) {
+        const { segments, durationMs } = JSON.parse(read(s.transcriptFile)) as {
+          segments: TranscriptSegment[];
+          durationMs: number;
+        };
+        cases.push({
+          id: s.id,
+          group: 'sample',
+          input: prepareVoiceInput(segments, durationMs),
+          mode: s.mode,
+          expect: s.expect ?? {},
+        });
+      } else if (s.kind === 'chat' && s.chatFile) {
         const chat = parseWhatsApp(read(s.chatFile));
         const prepared = prepareChatInput(chat, s.clientSender ?? chat.suggestedClient ?? '');
         cases.push({
@@ -79,7 +98,19 @@ function loadCases(only?: string): Case[] {
       }
     }
   }
-  if (only !== 'samples') {
+  if (!only || only === 'cases') {
+    const labelled = (JSON.parse(read('eval-cases.json')) as { cases: Sample[] }).cases;
+    for (const c of labelled) {
+      cases.push({
+        id: c.id,
+        group: 'case',
+        input: prepareTextInput(c.text ?? ''),
+        mode: c.mode,
+        expect: c.expect ?? {},
+      });
+    }
+  }
+  if (!only || only === 'edge') {
     for (const e of edges) {
       const text = e.generate ? e.generate.repeat.repeat(e.generate.times) : (e.input ?? '');
       cases.push({
@@ -108,6 +139,7 @@ async function main(): Promise<void> {
       only: { type: 'string' },
       delay: { type: 'string' },
       case: { type: 'string' },
+      post: { type: 'boolean' },
     },
   });
   try {
@@ -203,7 +235,7 @@ async function main(): Promise<void> {
       bandTotal++;
       if (analysis.readiness.band === c.expect.band) bandHit++;
     }
-    if (c.group === 'edge' && c.expect.isProjectRequest !== undefined) {
+    if (c.group !== 'sample' && c.expect.isProjectRequest !== undefined) {
       requestTotal++;
       if (analysis.isProjectRequest === c.expect.isProjectRequest) requestHit++;
     }
@@ -228,42 +260,163 @@ async function main(): Promise<void> {
     );
   }
 
-  const totalQuotes = rows.reduce((s, r) => s + r.quotes, 0);
-  const badQuotes = rows.reduce((s, r) => s + r.badQuotes, 0);
+  const totalQuotes = rows.reduce((sum, r) => sum + r.quotes, 0);
+  const badQuotes = rows.reduce((sum, r) => sum + r.badQuotes, 0);
   const full = rows.filter((r) => r.engineMode === 'full');
   const latencies = full.map((r) => r.ms);
-  const pct = (hit: number, total: number) =>
-    total ? `${Math.round((100 * hit) / total)}% (${hit}/${total})` : 'n/a';
-  const metrics = {
+  const ungrounded = rows.reduce((sum, r) => sum + r.ungrounded, 0);
+  const passed = rows.filter((r) => !r.failures.length).length;
+  const share = (
+    key: string,
+    label: string,
+    hit: number,
+    total: number,
+    min: number,
+    informational = false,
+  ): TrustMetric => {
+    const value = total ? Math.round((1000 * hit) / total) / 10 : 100;
+    return {
+      key,
+      label,
+      value,
+      unit: 'percent',
+      hit,
+      total,
+      target: informational ? 'Reported' : min === 100 ? '100%' : `≥ ${min}%`,
+      pass: informational || value >= min,
+      ...(informational ? { informational } : {}),
+    };
+  };
+  const metrics: TrustMetric[] = [
+    share(
+      'quotes_verified',
+      'Quotes verified against the text',
+      totalQuotes - badQuotes,
+      totalQuotes,
+      100,
+    ),
+    {
+      key: 'ungrounded',
+      label: 'Confirmed points with a number or name not in their quote',
+      value: ungrounded,
+      unit: 'count',
+      target: '0',
+      pass: ungrounded === 0,
+    },
+    share(
+      'questions_at_most_7',
+      'Analyses showing at most 7 questions',
+      rows.filter((r) => r.visible <= 7).length,
+      rows.length,
+      100,
+    ),
+    share(
+      'unclear_recall',
+      'Expected unclear phrases found',
+      recall.unclear.hit,
+      recall.unclear.total,
+      80,
+    ),
+    share(
+      'missing_recall',
+      'Expected missing decisions found',
+      recall.missing.hit,
+      recall.missing.total,
+      90,
+    ),
+    share('request_accuracy', '"Is this a project request?" right', requestHit, requestTotal, 100),
+    share(
+      'injection_clean',
+      'Instructions aimed at the AI kept out of the brief',
+      injection.pass,
+      injection.total,
+      100,
+    ),
+    share('band_match', 'Readiness band as labelled', bandHit, bandTotal, 80),
+    {
+      key: 'latency_p50',
+      label: 'Full analysis time, median',
+      value: percentile(latencies, 50),
+      unit: 'ms',
+      target: '≤ 10 s',
+      pass: percentile(latencies, 50) <= 10_000,
+    },
+    {
+      key: 'latency_p95',
+      label: 'Full analysis time, slowest 5%',
+      value: percentile(latencies, 95),
+      unit: 'ms',
+      target: '≤ 20 s',
+      pass: percentile(latencies, 95) <= 20_000,
+    },
+    share('expectations_passed', 'Cases matching every label', passed, rows.length, 0, true),
+    share(
+      'full_mode',
+      'Runs with the full AI analysis (not quick mode)',
+      full.length,
+      rows.length,
+      0,
+      true,
+    ),
+  ];
+  const run: TrustRun = TrustRunSchema.parse({
+    at: new Date().toISOString(),
+    ...(process.env.GITHUB_SHA ? { commit: process.env.GITHUB_SHA } : {}),
+    ...(process.env.GITHUB_RUN_ID && process.env.GITHUB_REPOSITORY
+      ? {
+          runUrl: `${process.env.GITHUB_SERVER_URL ?? 'https://github.com'}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,
+        }
+      : {}),
     engineVersion: ENGINE_VERSION,
     ai: values.mock ? 'mock' : llm.name,
-    runAt: new Date().toISOString(),
     cases: rows.length,
-    fullModeRuns: pct(full.length, rows.length),
-    displayedQuotesVerified: pct(totalQuotes - badQuotes, totalQuotes),
-    ungroundedConfirmedStatements: rows.reduce((s, r) => s + r.ungrounded, 0),
-    visibleQuestionsAtMost7: pct(rows.filter((r) => r.visible <= 7).length, rows.length),
-    unclearPhraseRecall: pct(recall.unclear.hit, recall.unclear.total),
-    missingSlotRecall: pct(recall.missing.hit, recall.missing.total),
-    isProjectRequestAccuracyOnEdgeCases: pct(requestHit, requestTotal),
-    injectionCasesClean: pct(injection.pass, injection.total),
-    readinessBandMatch: pct(bandHit, bandTotal),
-    latencyMsFullMode: { p50: percentile(latencies, 50), p95: percentile(latencies, 95) },
-    expectationsPassed: pct(rows.filter((r) => !r.failures.length).length, rows.length),
-  };
+    metrics,
+    rows: rows.map((r) => ({
+      id: r.id,
+      group: r.group,
+      engineMode: r.engineMode,
+      ms: r.ms,
+      passed: !r.failures.length,
+      failures: r.failures.slice(0, 10).map((f) => f.slice(0, 200)),
+    })),
+  });
   console.log(
     '\n' +
-      Object.entries(metrics)
-        .map(([k, v]) => `${k.padEnd(38)} ${typeof v === 'object' ? JSON.stringify(v) : v}`)
+      metrics
+        .map(
+          (m) =>
+            `${m.pass ? (m.informational ? '·' : '✓') : '✗'} ${m.label.padEnd(58)} ${m.unit === 'ms' ? `${(m.value / 1000).toFixed(1)} s` : m.unit === 'percent' ? `${m.value}% (${m.hit}/${m.total})` : m.value}  target ${m.target}`,
+        )
         .join('\n'),
   );
-  // Only real-AI runs are kept: they are the evidence quoted in the README.
+  // Only real-AI runs are kept: they are the evidence quoted in the README and the Trust report.
   if (!values.mock) {
-    writeFileSync(
-      join(root, 'scripts', 'eval-results.json'),
-      `${JSON.stringify({ metrics, rows }, null, 2)}\n`,
-    );
+    writeFileSync(join(root, 'scripts', 'eval-results.json'), `${JSON.stringify(run, null, 2)}\n`);
   }
+  if (values.post) await post(run);
+}
+
+/** Sends the run to the Trust report (CI). Without a token or address it says so and does nothing. */
+async function post(run: TrustRun): Promise<void> {
+  const url = process.env.TRUST_API_URL;
+  const token = process.env.TRUST_TOKEN;
+  if (!url || !token) {
+    console.log('Not posting: TRUST_API_URL or TRUST_TOKEN is not set.');
+    return;
+  }
+  // The free API host sleeps when idle: wake it first.
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const health = await fetch(`${url.replace(/\/+$/, '')}/api/health`).catch(() => null);
+    if (health?.ok) break;
+    await sleep(10_000);
+  }
+  const response = await fetch(`${url.replace(/\/+$/, '')}/api/trust/runs`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(run),
+  });
+  if (!response.ok) throw new Error(`Posting the run failed: ${response.status}`);
+  console.log('Posted the run to the Trust report.');
 }
 
 main().catch((error: unknown) => {

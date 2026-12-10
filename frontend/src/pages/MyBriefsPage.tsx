@@ -18,6 +18,7 @@ import { cx } from '../lib/cx';
 import { unmasker } from '../lib/display';
 import type { SampleInfo } from '../lib/samples';
 import { loadSampleIndex, sampleAnalysisId } from '../lib/samples';
+import '../i18n/extra';
 
 type Band = Analysis['readiness']['band'];
 type Sort = 'newest' | 'oldest' | 'readiness';

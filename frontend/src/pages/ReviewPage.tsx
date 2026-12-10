@@ -41,6 +41,7 @@ import { clientWords, selectedSpan } from '../lib/selection';
 import { useIsPhone } from '../lib/useOnline';
 import type { Run } from '../state/briefStore';
 import { useBriefStore } from '../state/briefStore';
+import '../i18n/extra';
 
 type Pile = 'confirmed' | 'unclear' | 'missing';
 const PILES: Pile[] = ['confirmed', 'unclear', 'missing'];

@@ -1,0 +1,61 @@
+name: Trust report
+
+# Re-runs the eval with the real AI and posts the results to the public Trust report (/trust). It runs when
+# the engine, its AI code, its data or the eval change, on demand, and weekly: not on every push, because it
+# shares the free AI quota with the live app.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'shared/**'
+      - 'backend/src/engine/**'
+      - 'backend/src/llm/**'
+      - 'data/**'
+      - 'scripts/eval.ts'
+      - '.github/workflows/trust.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '30 3 * * 1' # Mondays, 09:00 in India
+
+concurrency:
+  group: trust
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    name: Eval with the real AI
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      TRUST_TOKEN: ${{ secrets.TRUST_TOKEN }}
+      TRUST_API_URL: https://briefready-api-yfua.onrender.com
+      # Model ids are settings, not secrets (the same as on the API server).
+      LLM_PROVIDER: gemini
+      LLM_MODEL_EXTRACT: gemini-3.6-flash
+      LLM_MODEL_READER: gemini-3.5-flash-lite
+      EMBEDDING_MODEL: gemini-embedding-001
+      GROQ_MODEL_EXTRACT: openai/gpt-oss-120b
+      GROQ_MODEL_READER: openai/gpt-oss-20b
+    steps:
+      - name: Check the secrets are set
+        id: secrets
+        run: |
+          if [ -z "$GEMINI_API_KEY" ] || [ -z "$TRUST_TOKEN" ]; then
+            echo "GEMINI_API_KEY or TRUST_TOKEN is not set: skipping the eval."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.secrets.outputs.ready == 'true'
+        uses: actions/checkout@v4
+      - if: steps.secrets.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.secrets.outputs.ready == 'true'
+        run: npm ci
+      - if: steps.secrets.outputs.ready == 'true'
+        run: npm run eval -- --post

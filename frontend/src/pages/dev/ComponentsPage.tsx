@@ -35,6 +35,7 @@ import { Tabs, TabPanel } from '../../components/ui/Tabs';
 import { TextLink } from '../../components/ui/TextLink';
 import { Toaster, toast } from '../../components/ui/Toaster';
 import { Checkbox, RadioGroup, Switch } from '../../components/ui/Toggles';
+import '../../i18n/extra';
 
 const BAKERY =
   'Hi bhaiya, mujhe apni bakery ke liye ek simple website chahiye. Kuch Zomato jaisa jisme menu dikhe aur log online order kar sakein. Photos main bhej dunga. Diwali se pehle ho jaye toh best hai, budget zyada nahi hai.';

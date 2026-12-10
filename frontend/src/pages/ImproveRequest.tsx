@@ -11,6 +11,7 @@ import { Button } from '../components/ui/Button';
 import { cx } from '../lib/cx';
 import { unmasker } from '../lib/display';
 import { useBriefStore } from '../state/briefStore';
+import '../i18n/extra';
 
 /**
  * Client mode, step 3 (docs/04 §5.4): answer the questions a freelancer would ask, see the improved request

@@ -69,6 +69,11 @@ const DOCS: Record<'privacy' | 'terms' | 'about', Doc> = {
               details before the analysis, as with pasted text.
             </p>
             <p>
+              <strong>“Not useful”</strong> on a flag sends only the kind of flag (and, for a vague
+              word, which word from BriefReady's own list). Nothing from the request goes with it.
+              The counts are public on the Trust report.
+            </p>
+            <p>
               We use the AI services' free tiers. Under Google's terms for unpaid use, Google may
               use what is sent to improve its products, and people may review it; Groq processes it
               under its own terms. That is why contact details are masked first. Even so, please

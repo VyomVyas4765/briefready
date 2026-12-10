@@ -59,6 +59,8 @@ export default defineConfig({
         RATE_LIMIT_SHARES_PER_HOUR: '10000',
         RATE_LIMIT_REPLIES_PER_HOUR: '10000',
         RATE_LIMIT_MEDIA_PER_HOUR: '10000',
+        RATE_LIMIT_FEEDBACK_PER_HOUR: '10000',
+        TRUST_TOKEN: 'e2e-trust-token-for-tests-only',
         ALLOWED_ORIGINS: `http://localhost:${WEB}`,
         PUBLIC_APP_URL: `http://localhost:${WEB}`,
         LOG_LEVEL: 'warn',

@@ -6,6 +6,7 @@ import { PageTitle } from '../components/PageTitle';
 import { SkeletonCard } from '../components/ui/States';
 import type { SampleInfo } from '../lib/samples';
 import { loadSampleIndex, sampleAnalysisId } from '../lib/samples';
+import '../i18n/extra';
 
 /** Examples (docs/04 §5.6): the sample requests, analysed ahead of time so each opens instantly. */
 export function ExamplesPage() {

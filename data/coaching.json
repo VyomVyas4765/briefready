@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "notes": "One tip per kind of flag BriefReady raises (FLAG_TYPES in shared/src/schemas/trust.ts); a test fails if a kind has no tip. 'why' says why it matters to the work; 'nextTime' is what to ask early next time. Neutral tone: the client isn't at fault, the gap is normal.",
+  "tips": {
+    "contradiction": {
+      "title": "Two different answers",
+      "why": "When a request gives two values for the same thing (5 pages, then one page), whichever you quote on, the other is still in the client's mind. It usually surfaces at review time, as a change.",
+      "nextTime": "Play both back in one message: \"You mentioned 5 pages and later a single page. Which one should I quote on?\""
+    },
+    "open_scope": {
+      "title": "Open-ended scope",
+      "why": "Words like \"etc.\", \"and so on\" or \"everything\" leave the list unfinished, and an unfinished list grows after the price is fixed.",
+      "nextTime": "Ask for the complete list, and say that anything after it is a separate quote: \"Is that the full list, or is there more you'd like included?\""
+    },
+    "urgency_no_date": {
+      "title": "Urgent, but no date",
+      "why": "\"ASAP\" means tomorrow to one person and next month to another. Without a date you can't plan the work or say no to a timeline you can't meet.",
+      "nextTime": "Ask for the date and what it's tied to: \"By what date do you need it live, and is there an event or launch behind that date?\""
+    },
+    "large_scope_no_budget": {
+      "title": "Big scope, no budget",
+      "why": "A large piece of work without a budget makes quoting a guess: too high and you lose it, too low and you carry the difference.",
+      "nextTime": "Offer ranges instead of asking for a number: \"Projects like this usually fall between a few ranges. Which is closest to what you had in mind?\""
+    },
+    "third_party": {
+      "title": "Depends on someone else",
+      "why": "Payments, logins, apps and outside services have their own accounts, fees and approvals. Work stops while you wait for them.",
+      "nextTime": "Ask who owns each account and who sets it up: \"Do you already have the payment or booking account, or should that be part of the work?\""
+    },
+    "clone": {
+      "title": "\"Just like that app\"",
+      "why": "A copy of a big product hides years of features, and copying its design or name can raise legal problems. The client usually wants one or two parts of it.",
+      "nextTime": "Ask which parts they actually want: \"Which two or three things about it matter most for your business?\""
+    },
+    "unlimited_revisions": {
+      "title": "Unlimited changes",
+      "why": "Without a limit, \"one more change\" has no end, and the last part of the project becomes unpaid work.",
+      "nextTime": "Agree a number up front, and how extra rounds are handled: \"The quote includes two rounds of changes; more are fine at an hourly rate. Does that work for you?\""
+    },
+    "injection": {
+      "title": "Instructions aimed at the AI",
+      "why": "Text that tells an AI what to do isn't a requirement. BriefReady ignores it, but it's worth knowing it was there.",
+      "nextTime": "Nothing to ask the client: check that the request itself is what they actually wrote."
+    },
+    "loaded_word": {
+      "title": "A word that means different things",
+      "why": "\"Modern\", \"simple\" or \"premium\" sound clear, but people picture very different things. The gap shows up only when they see your first draft.",
+      "nextTime": "Ask what the word means to them, with two or three choices or an example they like."
+    },
+    "like_ref": {
+      "title": "\"Like X\"",
+      "why": "\"Like Swiggy\" could mean its look, its features, its ordering flow or its scale. Each one is a very different job.",
+      "nextTime": "Ask which part of the reference they mean: \"What do you like about it: the look, the features, or how it works?\""
+    },
+    "unclear_phrase": {
+      "title": "Read different ways",
+      "why": "Independent readers took this phrase in different ways, so the client and you may picture different things.",
+      "nextTime": "Quote the phrase back and offer the readings as choices, so the client only has to pick one."
+    }
+  }
+}

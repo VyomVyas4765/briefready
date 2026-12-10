@@ -3,7 +3,9 @@ import { ArrowRightLeft, CheckCircle2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBriefStore } from '../../state/briefStore';
+import { flagTypeOf } from '../../lib/flags';
 import { ImpactDots, QuoteChip, ReadingChips } from '../brief/Bits';
+import { CoachingTip } from './Coaching';
 import { ItemCard } from '../brief/ItemCard';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
@@ -214,6 +216,7 @@ export function PointCard({
                 {t('review.questionLink', { text: u(question.text) })}
               </button>
             )}
+            {!compact && <CoachingTip flag={flagTypeOf(point, analysis)} />}
           </>
         )}
         {point.status === 'confirmed' &&

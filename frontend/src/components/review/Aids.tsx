@@ -3,7 +3,9 @@ import { ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '../../lib/cx';
+import { loadedWordId } from '../../lib/flags';
 import { QuoteChip } from '../brief/Bits';
+import { CoachingTip, NotUseful } from './Coaching';
 
 type Unmask = (text: string) => string;
 
@@ -57,8 +59,10 @@ function Disclosure({
  */
 export function GapPanel({ analysis, u, onPoint, open }: AidProps & { open?: boolean }) {
   const { t } = useTranslation();
+  const hidden = new Set(analysis.hiddenFlags ?? []);
   const split = analysis.points.filter(
-    (p) => p.status === 'unclear' && p.ambiguity && p.ambiguity.readings.length > 1,
+    (p) =>
+      p.status === 'unclear' && p.ambiguity && p.ambiguity.readings.length > 1 && !hidden.has(p.id),
   );
   const agreed = analysis.aids.agreedPhrases;
   if (!split.length && !agreed.length) return null;
@@ -116,6 +120,13 @@ export function GapPanel({ analysis, u, onPoint, open }: AidProps & { open?: boo
   );
 }
 
+/** Coaching on the left, "Not useful" on the right, under a flag. */
+function FlagFooter({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">{children}</div>
+  );
+}
+
 const SEVERITY: Record<'low' | 'medium' | 'high', string> = {
   high: 'bg-missing-bg text-missing',
   medium: 'bg-unclear-bg text-unclear',
@@ -134,7 +145,15 @@ export function AidsPanel({
   open,
 }: AidProps & { open?: boolean }) {
   const { t } = useTranslation();
-  const { loadedWords, inclusions, likeRefs, risks, contradictions } = analysis.aids;
+  // Flags marked "Not useful" stay hidden in this brief.
+  const hidden = new Set(analysis.hiddenFlags ?? []);
+  const shown = <T extends { id: string }>(list: readonly T[]) =>
+    list.filter((f) => !hidden.has(f.id));
+  const loadedWords = shown(analysis.aids.loadedWords);
+  const likeRefs = shown(analysis.aids.likeRefs);
+  const risks = shown(analysis.aids.risks);
+  const contradictions = shown(analysis.aids.contradictions);
+  const { inclusions } = analysis.aids;
   // A quote from the client's answer through a share link isn't in the original request: nothing to locate.
   const locate = (quote: { span: Span; replyId?: string }) =>
     onLocate && !quote.replyId ? () => onLocate(quote.span) : undefined;
@@ -176,6 +195,14 @@ export function AidsPanel({
                 <p className="text-sm font-medium">{u(c.note)}</p>
                 <QuoteChip text={u(c.a.text)} onLocate={locate(c.a)} className="bg-bg" />
                 <QuoteChip text={u(c.b.text)} onLocate={locate(c.b)} className="bg-bg" />
+                <FlagFooter>
+                  <CoachingTip flag="contradiction" />
+                  <NotUseful
+                    flagId={c.id}
+                    feedback={{ flagType: 'contradiction' }}
+                    text={u(c.note)}
+                  />
+                </FlagFooter>
               </li>
             ))}
             {risks
@@ -201,6 +228,14 @@ export function AidsPanel({
                       className="bg-bg"
                     />
                   )}
+                  <FlagFooter>
+                    <CoachingTip flag={risk.kind} />
+                    <NotUseful
+                      flagId={risk.id}
+                      feedback={{ flagType: risk.kind }}
+                      text={u(risk.message)}
+                    />
+                  </FlagFooter>
                 </li>
               ))}
           </ul>
@@ -227,6 +262,14 @@ export function AidsPanel({
                 <p className="text-sm">
                   <span className="font-medium">{t('aids.ask')}</span> {hit.ask}
                 </p>
+                <FlagFooter>
+                  <CoachingTip flag="loaded_word" />
+                  <NotUseful
+                    flagId={hit.id}
+                    feedback={{ flagType: 'loaded_word', lexiconTermId: loadedWordId(hit.id) }}
+                    text={u(hit.term)}
+                  />
+                </FlagFooter>
               </li>
             ))}
           </ul>
@@ -325,6 +368,14 @@ export function AidsPanel({
                     {t('aids.seeQuestion')}
                   </button>
                 )}
+                <FlagFooter>
+                  <CoachingTip flag="like_ref" />
+                  <NotUseful
+                    flagId={ref.id}
+                    feedback={{ flagType: 'like_ref' }}
+                    text={u(ref.reference)}
+                  />
+                </FlagFooter>
               </li>
             ))}
           </ul>

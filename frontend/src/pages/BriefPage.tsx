@@ -63,6 +63,7 @@ import { clientAnswers, useLinkAnswers } from '../lib/replies';
 import { useBriefStore } from '../state/briefStore';
 import { composeProfile, useSettings } from '../state/settings';
 import { ImproveRequest } from './ImproveRequest';
+import '../i18n/extra';
 
 const UNDO_MS = 6000;
 type Format = 'text' | 'whatsapp' | 'markdown';

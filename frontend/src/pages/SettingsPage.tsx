@@ -19,6 +19,7 @@ import { timeUntil } from '../lib/display';
 import { revokeShare } from '../lib/shares';
 import type { CopyFormat, Profile } from '../state/settings';
 import { SETTINGS_KEY, useSettings } from '../state/settings';
+import '../i18n/extra';
 
 type Tab = 'profile' | 'preferences' | 'privacy' | 'about';
 const TABS: Tab[] = ['profile', 'preferences', 'privacy', 'about'];

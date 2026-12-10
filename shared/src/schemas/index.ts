@@ -7,3 +7,4 @@ export * from './brief';
 export * from './api';
 export * from './share';
 export * from './media';
+export * from './trust';

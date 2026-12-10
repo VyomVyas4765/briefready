@@ -228,3 +228,25 @@ describe('engine data', () => {
     expect(schemas.AnalyzeEventSchema).toBe(AnalyzeEventSchema);
   });
 });
+
+describe('coaching', () => {
+  it('has a tip for every kind of flag, with why it matters and what to ask next time', async () => {
+    const { FLAG_TYPES, coaching } = await import('../src');
+    for (const flag of FLAG_TYPES) {
+      const tip = coaching.tips[flag];
+      expect(tip, flag).toBeDefined();
+      expect(tip.title.length, flag).toBeGreaterThan(3);
+      expect(tip.why.length, flag).toBeGreaterThan(40);
+      expect(tip.nextTime.length, flag).toBeGreaterThan(20);
+    }
+    // No tips for flags that don't exist.
+    expect(Object.keys(coaching.tips).sort()).toEqual([...FLAG_TYPES].sort());
+  });
+
+  it('covers every risk the engine can raise', async () => {
+    const { RiskFlagSchema, FLAG_TYPES } = await import('../src');
+    for (const kind of RiskFlagSchema.shape.kind.options) {
+      expect(FLAG_TYPES as readonly string[], kind).toContain(kind);
+    }
+  });
+});

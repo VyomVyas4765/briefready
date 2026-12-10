@@ -48,6 +48,10 @@ export const EnvSchema = z
     RATE_LIMIT_REPLIES_PER_HOUR: positiveInt(60),
     /** Voice notes and screenshots read, per address (each image counts once). */
     RATE_LIMIT_MEDIA_PER_HOUR: positiveInt(40),
+    /** "Not useful" taps, per address. */
+    RATE_LIMIT_FEEDBACK_PER_HOUR: positiveInt(120),
+    /** CI's password for posting eval runs to the Trust report (unset: posting is turned off). */
+    TRUST_TOKEN: optionalString,
     LLM_MAX_CONCURRENCY: positiveInt(8),
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])

@@ -5,12 +5,14 @@ export * from './schemas/brief';
 export * from './schemas/api';
 export * from './schemas/share';
 export * from './schemas/media';
+export * from './schemas/trust';
 export type * from './types';
 
 // Data
 export { decisionMaps, lexicon, getProjectType, getSlot } from './data';
 export type { DecisionMaps, Lexicon, Slot, ProjectType, LoadedWord, InclusionItem } from './data';
 export { compileLexicon, type CompiledLexicon } from './data/lexicon';
+export { coaching, coachingFor, type CoachingTip, type FlagType } from './data/coaching';
 
 // Text and privacy
 export { normalizeForMatch, normalizeQuote, toOriginalSpan } from './text/normalize';

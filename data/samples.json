@@ -122,11 +122,11 @@
         "unclearPhrases": [
           "Cult.fit",
           "user friendly",
-          "modern"
+          "modern",
+          "2 months"
         ],
         "confirmedContains": [
           "book classes",
-          "2 months",
           "400 members"
         ],
         "missingSlots": [
@@ -198,12 +198,12 @@
         "isProjectRequest": true,
         "primaryType": "social_media",
         "unclearPhrases": [
-          "more followers"
+          "more followers",
+          "next week"
         ],
         "confirmedContains": [
           "daily",
-          "reels",
-          "next week"
+          "reels"
         ],
         "inclusions": {
           "photos": "excluded",
