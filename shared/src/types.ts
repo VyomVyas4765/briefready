@@ -42,6 +42,8 @@ export type ChecklistItem = z.infer<typeof A.ChecklistItemSchema>;
 export type Notice = z.infer<typeof A.NoticeSchema>;
 export type ProjectTypeGuess = z.infer<typeof A.ProjectTypeGuessSchema>;
 export type Change = z.infer<typeof A.ChangeSchema>;
+export type ScopeItemData = z.infer<typeof A.ScopeItemSchema>;
+export type ScopeVersionData = z.infer<typeof A.ScopeVersionSchema>;
 export type Analysis = z.infer<typeof A.AnalysisSchema>;
 
 export type BriefItem = z.infer<typeof B.BriefItemSchema>;

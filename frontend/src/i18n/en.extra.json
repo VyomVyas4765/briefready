@@ -530,5 +530,43 @@
     "aiSoon": "The full AI analysis runs once a minute and again when you end the call.",
     "aiUpdated": "Full AI analysis updated (first {{count}} lines).",
     "nothingHeard": "Nothing was heard in that call. Check the microphone and try again."
+  },
+  "scope": {
+    "title": "Agreed scope",
+    "intro": "Once the client agrees to the scope, mark it here. When they later ask for more, paste their message and BriefReady shows what's new, what changed and what was already agreed, with a polite reply to send.",
+    "agree": "Mark scope as agreed",
+    "agreedToast": "Scope agreed. When the client asks for more, check their message here.",
+    "firstLabel": "Agreed scope",
+    "addedLabel": "Changes accepted from a message",
+    "agreedOn_one": "Agreed on {{date}} · version {{version}} · {{count}} item",
+    "agreedOn_other": "Agreed on {{date}} · version {{version}} · {{count}} items",
+    "newMessage": "New message from the client?",
+    "history_one": "Version history ({{count}})",
+    "history_other": "Version history ({{count}})",
+    "versionLine": "Version {{number}}: {{label}} · {{date}}",
+    "fromMessage": "from a later message",
+    "checkTitle": "Check a new message",
+    "checkIntro": "Paste what the client sent. It's checked against the scope agreed on {{date}}.",
+    "messageLabel": "The client's new message",
+    "check": "Check against the agreed scope",
+    "ai": {
+      "pending": "Checked with the quick rules; checking with the AI too…",
+      "done": "Checked with the AI.",
+      "off": "Checked with the quick rules (the AI isn't available right now)."
+    },
+    "added_one": "New: {{count}} change request",
+    "added_other": "New: {{count}} change requests",
+    "changed_one": "Changed: {{count}} value",
+    "changed_other": "Changed: {{count}} values",
+    "already_one": "Already agreed: {{count}}",
+    "already_other": "Already agreed: {{count}}",
+    "was": "Agreed before: {{text}}",
+    "replyLabel": "Your reply (edit it as you like)",
+    "replyNoChange": "Your reply",
+    "replyHint": "It only quotes the client back. Add your own price and timeline when you send the updated quote.",
+    "copyReply": "Copy reply",
+    "accept": "Accept as version {{version}}",
+    "acceptedToast": "Saved as version {{version}} of the agreed scope.",
+    "notNow": "Not now"
   }
 }

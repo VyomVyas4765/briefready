@@ -469,6 +469,36 @@ test('E19 live call: consent → live transcript → ask next → mark a line as
   }
 });
 
+test('E20 scope-creep guard: agree → new message → new and changed → polite reply → version 2', async ({
+  page,
+}) => {
+  await analyse(page, REQUEST);
+  await expect(page.getByText(COUNTS)).toBeVisible();
+  await visible(page, /^Build brief/).click();
+  await page.getByRole('tab', { name: /^Scope/ }).click();
+  await page.getByRole('button', { name: 'Mark scope as agreed' }).click();
+  await expect(page.getByText(/^Agreed on .* · version 1 ·/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'New message from the client?' }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet
+    .getByRole('textbox', { name: "The client's new message" })
+    .fill('Can we also add an online shop for yoga mats? And the budget can go up to 30k.');
+  await sheet.getByRole('button', { name: 'Check against the agreed scope' }).click();
+  await expect(sheet.getByRole('heading', { name: /^New: \d+ change request/ })).toBeVisible();
+  await expect(sheet.getByRole('heading', { name: /^Changed: 1 value/ })).toBeVisible();
+  await expect(sheet.getByText(/^Agreed before: .*20k/i)).toBeVisible();
+  const reply = sheet.getByRole('textbox', { name: /Your reply/ });
+  await expect(reply).toHaveValue(/updated quote and timeline/);
+  // The reply quotes the client; it never names a price of its own.
+  expect(await reply.inputValue()).not.toMatch(/₹|\b(?!30k)\d+k\b/);
+  await expectNoSideScroll(page);
+  await sheet.getByRole('button', { name: 'Accept as version 2' }).click();
+  await expect(page.getByText(/^Agreed on .* · version 2 ·/)).toBeVisible();
+  await page.getByText(/^Version history/).click();
+  await expect(page.getByText(/^Version 2: Changes accepted from a message/)).toBeVisible();
+});
+
 test('E9 PDF export asks which copy, and downloads both', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'phones hand the file to the share sheet');
   await page.goto('/app/brief/sample-bakery-hinglish');

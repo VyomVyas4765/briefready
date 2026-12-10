@@ -392,6 +392,26 @@ export const ChangeSchema = z.object({
   contradictions: z.array(ContradictionSchema).optional(),
 });
 
+// ── Agreed scope (the scope-creep guard) ─────────────────────────────────────
+
+export const ScopeItemSchema = z.object({
+  id: z.string().min(1),
+  /** Shown as the user saw it (device only, like the original text). */
+  statement: z.string(),
+  slotId: z.string().min(1),
+  kind: PointKindSchema,
+  quote: z.string().optional(),
+  source: z.enum(['request', 'message']),
+});
+
+/** One version of the agreed scope: the first when the user marks it agreed, then one per accepted change. */
+export const ScopeVersionSchema = z.object({
+  id: z.string().min(1),
+  at: z.iso.datetime(),
+  label: z.string(),
+  items: z.array(ScopeItemSchema),
+});
+
 // ── The analysis (which is also the brief document) ──────────────────────────
 
 export const ProjectTypeGuessSchema = z.object({
@@ -439,6 +459,8 @@ export const AnalysisSchema = z.object({
   skippedReplies: z.array(z.string()).optional(),
   /** Flags (risks, loaded words, references…) the user marked "Not useful": hidden in this brief. */
   hiddenFlags: z.array(z.string()).optional(),
+  /** The agreed scope's versions, oldest first; the last is what a new message is checked against. */
+  scopeVersions: z.array(ScopeVersionSchema).optional(),
   notices: z.array(NoticeSchema),
   isSample: z.boolean().optional(),
   /** Milliseconds per stage. */

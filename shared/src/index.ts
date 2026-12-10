@@ -118,6 +118,16 @@ export {
 } from './brief/editGuard';
 export { checkReply, type ReplyCheckResult } from './brief/replyCheck';
 export {
+  snapshotScope,
+  scopeDiff,
+  changeRequestReply,
+  acceptChanges,
+  type ScopeItem,
+  type ScopeVersion,
+  type ScopeDiff,
+  type DiffItem,
+} from './brief/scopeDiff';
+export {
   applyReplies,
   undoChange,
   toReplies,

@@ -30,6 +30,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { ReplyCheck, SitemapCard } from '../components/brief/BriefTools';
+import { ScopeGuard } from '../components/brief/ScopeGuard';
 import {
   ChangesList,
   ClientAnswersList,
@@ -446,6 +447,12 @@ export function BriefPage() {
           </div>
         </Section>
       ),
+    },
+    {
+      id: 'scopeGuard',
+      title: t('scope.title'),
+      group: 'scope',
+      node: <ScopeGuard analysis={analysis} />,
     },
     {
       id: 'checklist',
