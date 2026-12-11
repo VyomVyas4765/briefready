@@ -524,7 +524,7 @@ test('E21 Hindi interface: header switch → Hindi everywhere, kept after reload
 
   // Later screens (their strings load with them) and the review of a sample.
   await page.goto('/app/review/sample-modern-website');
-  await expect(page.getByText(/पक्का \d+ · साफ़ नहीं \d+ · छूटा \d+/).first()).toBeVisible();
+  await expect(page.getByText(/पक्का \d+ · तय नहीं \d+ · बाकी \d+/).first()).toBeVisible();
   expect(await seriousAxe(page)).toEqual([]);
   if (info.project.name !== 'desktop') await expectNoSideScroll(page);
   await page.goto('/app/settings?tab=preferences');

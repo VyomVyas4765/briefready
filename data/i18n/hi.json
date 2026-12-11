@@ -585,8 +585,8 @@
     "weekOf": "{{date}} वाला हफ़्ता",
     "tags": {
       "Confirmed": "पक्का",
-      "Unclear": "साफ़ नहीं",
-      "Missing": "छूटा हुआ",
+      "Unclear": "तय नहीं",
+      "Missing": "बाकी",
       "To be confirmed": "पक्का करना है",
       "Assumption": "अनुमान",
       "Later": "बाद में"
