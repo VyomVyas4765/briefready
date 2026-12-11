@@ -86,6 +86,10 @@ client.
   they answered, Review answers shows what each answer will change, and applying them updates only the points
   each question was about, quoting the client's answer. Every change is listed under More with its own Undo
 - **Client mode:** clients check their own request and get an improved version with their answers added
+- **Hindi:** the app in Hindi (header switch or Settings, kept on the device; the Hindi text downloads only when
+  chosen), and a Hindi client copy (copy, PDF and share links) whose questions and options are Hindi while the
+  client's own words stay as written. A client who answers in Hindi updates the brief exactly like the English
+  option. The analysis itself, the welcome page, privacy, terms and the Trust report are in English
 - **My briefs**, 13 instant **examples** (one a Hinglish voice note), and **settings** (profile for exports, preferences, privacy, delete
   all data); everything is stored on the device
 - **Installable app** for phone and desktop, with offline use, sharing from WhatsApp on Android, and keyboard

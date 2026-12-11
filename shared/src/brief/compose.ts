@@ -6,6 +6,8 @@ import { getProjectType, lexicon } from '../data';
 import { unmask as unmaskText } from '../input/mask';
 import { isHedged } from '../text/wording';
 import type { Analysis, BriefDoc, BriefItem, BriefSection, Mode, Point } from '../types';
+// Types only: the Hindi data stays out of Home's download (Home uses coreMissing from this file).
+import type { BriefLocale } from './clientLocale';
 
 /**
  * The decisions a brief counts as Missing: the core ones for the project type. Extras ("also worth asking")
@@ -28,6 +30,8 @@ export interface ComposeOptions {
   /** Put contact details back (device only; never for share links unless the user turned masking off). */
   unmask?: boolean;
   date?: Date;
+  /** The client version's language (English by default). The full analysis is always in English. */
+  locale?: BriefLocale;
 }
 
 const BAND_LABEL: Record<Mode, Record<Analysis['readiness']['band'], string>> = {
@@ -131,10 +135,11 @@ export function sectionHeading(mode: Mode, id: BriefSection['id']): string {
   return HEADINGS[mode][id];
 }
 
-export function formatBriefDate(date: Date): string {
-  return new Intl.DateTimeFormat('en-IN', {
+export function formatBriefDate(date: Date, locale?: BriefLocale): string {
+  // Hindi's short months ("दिस॰") read oddly: the full name instead.
+  return new Intl.DateTimeFormat(locale === 'hi' ? 'hi-IN' : 'en-IN', {
     day: 'numeric',
-    month: 'short',
+    month: locale === 'hi' ? 'long' : 'short',
     year: 'numeric',
   }).format(date);
 }
@@ -191,22 +196,47 @@ function quoteOf(point: Point, u: (text: string) => string): string | undefined 
  * Who approves, how many rounds of changes, and what "done" means: from the client's own words when they
  * said it, otherwise "To be agreed" (never filled in for them).
  */
-export function composeSignoff(analysis: Analysis, u: (text: string) => string): BriefItem[] {
+/** The sign-off rows' words in another language (the Hindi client version passes its own). */
+export interface SignoffWords {
+  approval: string;
+  revisions: string;
+  done: string;
+  doneDetail: string;
+  toBeAgreed: string;
+  /** Instead of the English statement, when the client's own words are quoted below it. */
+  youTold: string;
+}
+
+export function composeSignoff(
+  analysis: Analysis,
+  u: (text: string) => string,
+  words?: SignoffWords,
+): BriefItem[] {
   const said = (slots: readonly string[]) =>
     analysis.points.find((p) => p.status === 'confirmed' && slots.includes(p.slotId));
   const row = (id: string, text: string, point: Point | undefined): BriefItem => {
-    const item: BriefItem = { id, text, detail: point ? u(point.statement) : 'To be agreed' };
     const quote = point && quoteOf(point, u);
+    // In Hindi the client's own words (quoted below) say it; the English statement isn't translated.
+    const detail = point
+      ? words && quote
+        ? words.youTold
+        : u(point.statement)
+      : (words?.toBeAgreed ?? 'To be agreed');
+    const item: BriefItem = { id, text, detail };
     if (quote) item.quote = quote;
     return item;
   };
   return [
-    row('signoff-approval', 'Who approves the work', said(['sign_off', 'approvals'])),
-    row('signoff-revisions', 'Rounds of changes', said(['revisions'])),
+    row(
+      'signoff-approval',
+      words?.approval ?? 'Who approves the work',
+      said(['sign_off', 'approvals']),
+    ),
+    row('signoff-revisions', words?.revisions ?? 'Rounds of changes', said(['revisions'])),
     {
       id: 'signoff-done',
-      text: 'Done when',
-      detail: 'To be agreed for each item in the scope, before work starts',
+      text: words?.done ?? 'Done when',
+      detail: words?.doneDetail ?? 'To be agreed for each item in the scope, before work starts',
     },
   ];
 }

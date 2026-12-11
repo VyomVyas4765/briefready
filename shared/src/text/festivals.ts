@@ -32,6 +32,9 @@ const FESTIVALS: { names: string[]; label: string; dates: string[] }[] = [
   { names: ['independence day'], label: 'Independence Day', dates: ['*-08-15'] },
 ];
 
+/** Every festival's name as the questions write it (translations must cover each). */
+export const FESTIVAL_LABELS: readonly string[] = FESTIVALS.map((festival) => festival.label);
+
 export interface FestivalDate {
   label: string;
   date: Date;

@@ -53,6 +53,7 @@ export function ShareDialog({
         hideContacts,
         includeOriginal: settings.includeOriginal,
         profile: composeProfile(settings.profile),
+        locale: settings.clientLanguage,
       });
       setLink(await createShare(analysis, snapshot));
     } catch {

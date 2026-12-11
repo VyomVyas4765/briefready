@@ -63,6 +63,8 @@ import { unmasker } from '../lib/display';
 import { clientAnswers, useLinkAnswers } from '../lib/replies';
 import { useBriefStore } from '../state/briefStore';
 import { composeProfile, useSettings } from '../state/settings';
+import { LANGUAGE_NAMES } from '../shells/LanguageSwitch';
+import { useLanguageReady } from '../i18n';
 import { ImproveRequest } from './ImproveRequest';
 import '../i18n/extra';
 
@@ -76,12 +78,13 @@ type Audience = 'client' | 'internal';
  * contact details put back on this device. The client version unless the user asked for their own notes.
  */
 function exportBrief(analysis: Analysis, format: Format, audience: Audience = 'client'): string {
-  const { profile, includeOriginal } = useSettings.getState();
+  const { profile, includeOriginal, clientLanguage } = useSettings.getState();
   const compose = audience === 'client' ? composeClientBrief : composeBrief;
   const doc = compose(analysis, {
     unmask: true,
     includeOriginal,
     profile: composeProfile(profile),
+    locale: clientLanguage,
   });
   return format === 'whatsapp'
     ? toWhatsApp(doc)
@@ -136,6 +139,9 @@ export function BriefPage() {
   const profile = useSettings((s) => s.profile);
   const copyFormat = useSettings((s) => s.copyFormat);
   const includeOriginal = useSettings((s) => s.includeOriginal);
+  const clientLanguage = useSettings((s) => s.clientLanguage);
+  // A Hindi client copy shows its labels in Hindi too: their strings load on first use.
+  const clientLabelsReady = useLanguageReady(clientLanguage);
   // Answers the client sent through this brief's share links (checked on open, on focus, every 30 s).
   const links = useLinkAnswers(id);
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -192,9 +198,10 @@ export function BriefPage() {
             unmask: true,
             includeOriginal,
             profile: composeProfile(profile),
+            locale: clientLanguage,
           })
         : null,
-    [analysis, profile, includeOriginal],
+    [analysis, profile, includeOriginal, clientLanguage],
   );
   const doc = useMemo<BriefDoc | null>(
     () =>
@@ -614,7 +621,7 @@ export function BriefPage() {
         <section className="grid gap-3">
           <SectionHeading>{section.heading}</SectionHeading>
           <EditableParagraph
-            value={analysis.nextStep ?? defaultNextStep(analysis)}
+            value={analysis.nextStep ?? defaultNextStep(analysis, clientLanguage)}
             edited={analysis.nextStep !== undefined}
             onCommit={(v) => useBriefStore.getState().setNextStep(v)}
             onReset={() => useBriefStore.getState().setNextStep(undefined)}
@@ -622,7 +629,7 @@ export function BriefPage() {
           />
         </section>
       ) : (
-        <DocSection section={section} />
+        <DocSection section={section} locale={clientLabelsReady ? clientDoc?.locale : undefined} />
       ),
   }));
   const clientOpen = clientBlocks.find((b) => b.id === 'open')?.count;
@@ -663,6 +670,17 @@ export function BriefPage() {
               { value: 'client', label: t('brief.viewClient') },
             ]}
           />
+          {view === 'client' && (
+            <SegmentedControl
+              label={t('brief.clientLanguage')}
+              value={clientLanguage}
+              onChange={(next) => useSettings.getState().set({ clientLanguage: next })}
+              segments={(['en', 'hi'] as const).map((value) => ({
+                value,
+                label: <span lang={value}>{LANGUAGE_NAMES[value]}</span>,
+              }))}
+            />
+          )}
           <p className="min-w-0 flex-1 basis-60 text-sm text-text-muted">
             {t(view === 'client' ? 'brief.clientViewNote' : 'brief.editViewNote')}
           </p>

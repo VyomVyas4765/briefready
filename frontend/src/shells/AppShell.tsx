@@ -21,6 +21,7 @@ import { MAIN_CONTENT_ID, SkipLink } from '../components/SkipLink';
 import { Button } from '../components/ui/Button';
 import { IconButton } from '../components/ui/IconButton';
 import { cx } from '../lib/cx';
+import { LanguageSwitch } from './LanguageSwitch';
 import { NavBar, navLinkClass } from './NavBar';
 
 /** Route `handle` for app screens: which flow step they are, and whether they bring their own phone action bar. */
@@ -71,6 +72,7 @@ export function AppShell() {
         }
         right={
           <>
+            <LanguageSwitch />
             <div className="hidden items-center gap-0.5 md:flex">
               <NavLink to="/app/briefs" className={navLinkClass}>
                 {t('nav.myBriefs')}

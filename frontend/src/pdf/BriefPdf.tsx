@@ -1,4 +1,5 @@
-import type { BriefDoc, BriefItem, BriefSection } from '@briefready/shared';
+import type { BriefDoc, BriefItem, BriefLocale, BriefSection } from '@briefready/shared';
+import { docLabels } from '@briefready/shared';
 import { Document, Font, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 
 /**
@@ -158,11 +159,17 @@ export function BriefPdf({ doc, contact }: { doc: BriefDoc; contact?: string }) 
         </Text>
         <View style={s.rule} />
         {doc.sections.map((section) => (
-          <Section key={section.id} section={section} />
+          <Section key={section.id} section={section} locale={doc.locale} />
         ))}
         <View style={s.footer} fixed>
-          <Text>Prepared with BriefReady</Text>
-          <Text render={({ pageNumber, totalPages }) => `${pageNumber} of ${totalPages}`} />
+          <Text>{doc.locale === 'hi' ? 'BriefReady से तैयार' : 'Prepared with BriefReady'}</Text>
+          <Text
+            render={({ pageNumber, totalPages }) =>
+              doc.locale === 'hi'
+                ? `${pageNumber} / ${totalPages}`
+                : `${pageNumber} of ${totalPages}`
+            }
+          />
         </View>
       </Page>
     </Document>
@@ -175,7 +182,7 @@ const labelled = (section: BriefSection, item: BriefItem) =>
   (section.id === 'open' && !item.question) ||
   item.id === 'scope-usual';
 
-function Section({ section }: { section: BriefSection }) {
+function Section({ section, locale }: { section: BriefSection; locale: BriefLocale | undefined }) {
   if (!section.text && !section.items?.length) return null;
   const numbered = section.id === 'questions' || section.id === 'open';
   return (
@@ -199,6 +206,7 @@ function Section({ section }: { section: BriefSection }) {
           item={item}
           number={numbered && (item.question || section.id === 'questions') ? index + 1 : undefined}
           labelled={labelled(section, item)}
+          locale={locale}
         />
       ))}
     </View>
@@ -209,12 +217,17 @@ function Item({
   item,
   number,
   labelled,
+  locale,
 }: {
   item: BriefItem;
   number: number | undefined;
   labelled: boolean;
+  locale: BriefLocale | undefined;
 }) {
   const tag = item.tag ? TAG[item.tag] : null;
+  const words = docLabels(locale);
+  // Letter spacing pulls Devanagari's joined letters apart.
+  const unspaced = locale === 'hi' ? { letterSpacing: 0 } : {};
   return (
     <View style={s.item} wrap={false}>
       <View style={s.itemRow}>
@@ -233,7 +246,7 @@ function Item({
               },
             ]}
           >
-            {item.tag}
+            {words.tag(item.tag!)}
           </Text>
         )}
         {labelled ? (
@@ -243,7 +256,7 @@ function Item({
           </Text>
         ) : item.question ? (
           <View style={s.itemText}>
-            <Text style={s.topic}>{item.text.toUpperCase()}</Text>
+            <Text style={[s.topic, unspaced]}>{item.text.toUpperCase()}</Text>
             <Text>{item.question}</Text>
           </View>
         ) : (
@@ -265,7 +278,7 @@ function Item({
       )}
       {item.send && (
         <Text style={[s.send, { marginLeft: number !== undefined ? 16 : 0 }]}>
-          <Text style={s.label}>Please send: </Text>
+          <Text style={s.label}>{words.pleaseSend} </Text>
           {item.send}
         </Text>
       )}

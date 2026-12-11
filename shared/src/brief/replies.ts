@@ -22,6 +22,7 @@ import { FESTIVAL_OPTIONS, likeReferenceOf, RELATIVE_DATE_OPTIONS } from '../der
 import { formatDay, nextFestival } from '../text/festivals';
 import { describeRelativeDate, resolveRelativeDate } from '../text/relativeDates';
 import { toClient } from '../text/wording';
+import { localize } from './clientLocale';
 import type {
   Analysis,
   Change,
@@ -74,7 +75,7 @@ const KIND_OF_SLOT: Record<string, PointKind> = {
 
 /** An answer that leaves the decision open (including the decision maps' own "Not sure yet" options). */
 const UNDECIDED =
-  /(?<![\p{L}])(?:not sure|unsure|let'?s discuss|need help|don'?t know|no idea|undecided|you (?:decide|suggest|choose)|your call|pata nahi|nahi pata|discuss kar\w*)(?![\p{L}])/iu;
+  /(?<![\p{L}\p{M}])(?:not sure|unsure|let'?s discuss|need help|don'?t know|no idea|undecided|you (?:decide|suggest|choose)|your call|pata nahi|nahi pata|discuss kar\w*|पता नहीं|पक्का नहीं|बात करके)(?![\p{L}\p{M}])/iu;
 
 export function isUndecided(text: string): boolean {
   return UNDECIDED.test(text);
@@ -117,10 +118,15 @@ const norm = (text: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
-/** The option the client picked, if their answer is one of the question's options. */
+/**
+ * The option the client picked, if their answer is one of the question's options: as shown in English, or
+ * in the Hindi client version of the brief.
+ */
 function chosenOption(question: Question, reply: Reply): number | undefined {
   const same = (option: string) =>
-    norm(option) === norm(reply.text) || norm(toClient(option)) === norm(reply.text);
+    norm(option) === norm(reply.text) ||
+    norm(toClient(option)) === norm(reply.text) ||
+    norm(localize('hi', option)) === norm(reply.text);
   if (reply.choice !== undefined) {
     const option = question.options[reply.choice];
     if (option !== undefined && same(option)) return reply.choice;
@@ -153,10 +159,18 @@ function applyOne(
   at: string,
 ): { next: Analysis; change: Change } {
   const question = analysis.questions.find((q) => q.id === reply.questionId);
-  const undecided = isUndecided(reply.text);
+  // An option picked in the Hindi version reads as that option in the freelancer's brief; the client's own
+  // words stay the quote.
+  const picked = question ? chosenOption(question, reply) : undefined;
+  const pickedText = picked !== undefined ? question!.options[picked] : undefined;
+  const translated =
+    pickedText !== undefined &&
+    norm(localize('hi', pickedText)) === norm(reply.text) &&
+    norm(pickedText) !== norm(reply.text);
+  const undecided = isUndecided(reply.text) || (translated && isUndecided(pickedText!));
   const status: Point['status'] = undecided ? 'unclear' : 'confirmed';
   const quote = replyQuote(reply);
-  const answer = clean(reply.text);
+  const answer = clean(translated ? pickedText! : reply.text);
   let points = [...analysis.points];
   const added: string[] = [];
   let contradictions = analysis.aids.contradictions;

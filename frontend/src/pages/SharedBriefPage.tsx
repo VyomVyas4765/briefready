@@ -10,6 +10,8 @@ import { Banner, EmptyState, SkeletonCard } from '../components/ui/States';
 import { timeUntil } from '../lib/display';
 import type { FetchedShare } from '../lib/shares';
 import { fetchShare } from '../lib/shares';
+import { useSettings } from '../state/settings';
+import { setLanguage } from '../i18n';
 import '../i18n/extra';
 
 /**
@@ -22,6 +24,15 @@ export function SharedBriefPage() {
   const { shareId = '' } = useParams();
   const [result, setResult] = useState<FetchedShare | null>(null);
   const [sent, setSent] = useState<ShareAnswer[]>([]);
+
+  // The page around the brief speaks the brief's language (a Hindi copy gets Hindi buttons); leaving puts
+  // back the visitor's own choice.
+  const docLanguage = result?.state === 'ok' ? (result.share.snapshot.locale ?? 'en') : undefined;
+  useEffect(() => {
+    if (!docLanguage || docLanguage === useSettings.getState().language) return;
+    void setLanguage(docLanguage).catch(() => undefined);
+    return () => void setLanguage(useSettings.getState().language).catch(() => undefined);
+  }, [docLanguage]);
 
   useEffect(() => {
     let alive = true;

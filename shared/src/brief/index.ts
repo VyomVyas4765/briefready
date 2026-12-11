@@ -9,6 +9,7 @@ export {
 } from './compose';
 export { toMarkdown, toPlainText, toWhatsApp } from './exports';
 export { composeClientBrief, defaultNextStep } from './clientBrief';
+export { BRIEF_LOCALES, docLabels, localize, type BriefLocale } from './clientLocale';
 export { composeImprovedRequest } from './improvedRequest';
 export {
   applyReplies,

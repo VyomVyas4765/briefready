@@ -59,6 +59,8 @@ export const BriefSectionSchema = z.object({
 export const BriefDocSchema = z.object({
   /** `client`: safe to send. `internal`: the full analysis, for the freelancer only. */
   audience: z.enum(['client', 'internal']).optional(),
+  /** The client version's language; absent means English. */
+  locale: z.enum(['en', 'hi']).optional(),
   title: z.string(),
   statusLine: z.string(),
   preparedBy: z.string().optional(),

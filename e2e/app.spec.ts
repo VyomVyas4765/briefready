@@ -499,6 +499,95 @@ test('E20 scope-creep guard: agree → new message → new and changed → polit
   await expect(page.getByText(/^Version 2: Changes accepted from a message/)).toBeVisible();
 });
 
+/** Serious or critical accessibility problems on the page as it is now. */
+async function seriousAxe(page: Page): Promise<string[]> {
+  await page.waitForTimeout(1000); // entrance animations settle before contrast is measured
+  const results = await new AxeBuilder({ page }).analyze();
+  return results.violations
+    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+}
+
+test('E21 Hindi interface: header switch → Hindi everywhere, kept after reload → back to English', async ({
+  page,
+}, info) => {
+  await page.goto('/app');
+  await page.getByRole('button', { name: 'Switch to हिन्दी' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+  await expect(page.getByRole('textbox', { name: 'क्लाइंट की रिक्वेस्ट' })).toBeVisible();
+  expect(await seriousAxe(page)).toEqual([]);
+
+  // Kept on this device: a reload opens in Hindi straight away.
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('क्लाइंट की रिक्वेस्ट पेस्ट करें');
+
+  // Later screens (their strings load with them) and the review of a sample.
+  await page.goto('/app/review/sample-modern-website');
+  await expect(page.getByText(/पक्का \d+ · साफ़ नहीं \d+ · छूटा \d+/).first()).toBeVisible();
+  expect(await seriousAxe(page)).toEqual([]);
+  if (info.project.name !== 'desktop') await expectNoSideScroll(page);
+  await page.goto('/app/settings?tab=preferences');
+  await expect(page.getByRole('radio', { name: 'हिन्दी' }).first()).toBeChecked();
+  expect(await seriousAxe(page)).toEqual([]);
+  if (info.project.name !== 'desktop') await expectNoSideScroll(page);
+
+  await page.getByRole('button', { name: 'भाषा बदलें: English' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
+});
+
+test('E22 Hindi client copy: client view → link → the client answers in Hindi → applied in English', async ({
+  page,
+  context,
+}, info) => {
+  await page.goto('/app/brief/sample-modern-website');
+  await page.getByText('Client view', { exact: true }).click();
+  await page.locator('label', { hasText: /^हिन्दी$/ }).click();
+  const doc = page.locator('main article');
+  await expect(doc.getByRole('heading', { level: 1 })).toHaveText('वेबसाइट का ब्रीफ़');
+  await page.getByRole('tab', { name: /^Before I can quote/ }).click();
+  await expect(doc.getByRole('heading', { name: 'कोटेशन से पहले' })).toBeVisible();
+  // The app itself stays in English.
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+  if (info.project.name === 'desktop') {
+    await page.getByRole('button', { name: /Export PDF/ }).click();
+    const download = page.waitForEvent('download');
+    await page.getByRole('menuitem', { name: /^Client copy/ }).click();
+    expect(statSync(await (await download).path()).size).toBeGreaterThan(10_000);
+  }
+
+  await visible(page, /^Share( link)?$/).click();
+  await page.getByRole('button', { name: 'Create link' }).click();
+  const link = page.getByRole('textbox', { name: 'Share link' });
+  await expect(link).toHaveValue(/\/s\/[A-Za-z0-9_-]{12}$/);
+  const url = await link.inputValue();
+
+  // The client's page speaks the brief's language.
+  const client = await context.newPage();
+  await client.goto(url);
+  await expect(client.locator('html')).toHaveAttribute('lang', 'hi');
+  await expect(client.getByText('आपके लिए 7 सवाल')).toBeVisible();
+  expect(await seriousAxe(client)).toEqual([]);
+  await client.locator('label', { hasText: /^एक महीने के अंदर$/ }).click();
+  await client.locator('label', { hasText: /^₹10,000–25,000$/ }).click();
+  await expect(client.getByText('7 में से 2 के जवाब')).toBeVisible();
+  await client.getByRole('button', { name: 'जवाब भेजें' }).click();
+  await expect(client.getByText('धन्यवाद, आपके जवाब भेज दिए गए।').first()).toBeVisible();
+
+  // Back in the (English) brief: the Hindi picks apply as the same options, quoting the client's words.
+  await page.reload();
+  await page.getByRole('button', { name: 'Review answers' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Apply all 2' }).click();
+  await expect(page.getByText('Applied 2 answers')).toBeVisible();
+  await page.getByText('Edit brief', { exact: true }).click();
+  await page.getByRole('tab', { name: /^Requirements/ }).click();
+  await expect(page.getByText('Deadline: Within a month')).toBeVisible();
+  await expect(page.getByText('Budget: ₹10,000–25,000')).toBeVisible();
+  await expect(page.getByText('“एक महीने के अंदर”').first()).toBeVisible();
+});
+
 test('E9 PDF export asks which copy, and downloads both', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'phones hand the file to the share sheet');
   await page.goto('/app/brief/sample-bakery-hinglish');

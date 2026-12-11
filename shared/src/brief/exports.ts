@@ -3,19 +3,18 @@
  * format keeps the questions and the "To be confirmed" tags.
  */
 import type { BriefDoc, BriefItem, BriefSection } from '../types';
+import { docLabels } from './clientLocale';
 
 const WHATSAPP_LIMIT = 4_000;
 
 function footer(doc: BriefDoc): string {
-  return doc.preparedBy
-    ? `Prepared by ${doc.preparedBy} with BriefReady · ${doc.date}`
-    : `Prepared with BriefReady · ${doc.date}`;
+  return docLabels(doc.locale).footer(doc.preparedBy, doc.date);
 }
 
 /** Tags worth printing next to an item (the section heading already says Confirmed/Unclear/Missing). */
-function tagOf(item: BriefItem): string | undefined {
+function tagOf(item: BriefItem, doc: BriefDoc): string | undefined {
   return item.tag === 'To be confirmed' || item.tag === 'Assumption' || item.tag === 'Later'
-    ? item.tag
+    ? docLabels(doc.locale).tag(item.tag)
     : undefined;
 }
 
@@ -30,14 +29,15 @@ const labelled = (section: BriefSection, item: BriefItem) =>
 
 // ── Plain text ───────────────────────────────────────────────────────────────
 
-function plainItem(section: BriefSection, item: BriefItem, index: number): string[] {
-  const tag = tagOf(item);
+function plainItem(doc: BriefDoc, section: BriefSection, item: BriefItem, index: number): string[] {
+  const tag = tagOf(item, doc);
+  const { options, pleaseSend } = docLabels(doc.locale);
   const lines: string[] = [];
   if (item.question) {
     lines.push(`${index + 1}. ${item.text}: ${item.question}`);
-    if (item.options?.length) lines.push(`   Options: ${item.options.join(' / ')}`);
+    if (item.options?.length) lines.push(`   ${options} ${item.options.join(' / ')}`);
     if (item.detail) lines.push(`   ${item.detail}`);
-    if (item.send) lines.push(`   Please send: ${item.send}`);
+    if (item.send) lines.push(`   ${pleaseSend} ${item.send}`);
     return lines;
   } else if (labelled(section, item)) {
     lines.push(`- ${item.text}: ${item.detail ?? ''}`);
@@ -45,12 +45,12 @@ function plainItem(section: BriefSection, item: BriefItem, index: number): strin
     lines.push(`[${item.checked ? 'x' : ' '}] ${item.text}${tag ? ` [${tag}]` : ''}`);
   } else if (section.id === 'questions') {
     lines.push(`${index + 1}. ${item.text}`);
-    if (item.options?.length) lines.push(`   Options: ${item.options.join(' / ')}`);
+    if (item.options?.length) lines.push(`   ${options} ${item.options.join(' / ')}`);
   } else {
     lines.push(`- ${item.text}${tag ? ` [${tag}]` : ''}${item.detail ? ` (${item.detail})` : ''}`);
   }
   if (item.quote) lines.push(`  “${item.quote}”`);
-  if (item.send) lines.push(`  Please send: ${item.send}`);
+  if (item.send) lines.push(`  ${pleaseSend} ${item.send}`);
   return lines;
 }
 
@@ -60,12 +60,12 @@ export function toPlainText(doc: BriefDoc): string {
     doc.title.toUpperCase(),
     doc.statusLine,
   ];
-  if (doc.preparedBy) lines.push(`Prepared by ${doc.preparedBy} · ${doc.date}`);
+  if (doc.preparedBy) lines.push(docLabels(doc.locale).preparedBy(doc.preparedBy, doc.date));
   for (const section of doc.sections) {
     if (!section.text && !section.items?.length) continue;
     lines.push('', section.heading.toUpperCase());
     if (section.text) lines.push(section.id === 'original' ? `“${section.text}”` : section.text);
-    section.items?.forEach((item, index) => lines.push(...plainItem(section, item, index)));
+    section.items?.forEach((item, index) => lines.push(...plainItem(doc, section, item, index)));
   }
   lines.push('', footer(doc));
   return lines.join('\n');
@@ -74,6 +74,7 @@ export function toPlainText(doc: BriefDoc): string {
 // ── WhatsApp ─────────────────────────────────────────────────────────────────
 
 function whatsAppSections(doc: BriefDoc, originalLimit?: number): string {
+  const { pleaseSend, fullBriefAttached } = docLabels(doc.locale);
   const lines = [
     ...(doc.audience === 'internal' ? [`_${INTERNAL}_`, ''] : []),
     `*${doc.title}*`,
@@ -86,19 +87,19 @@ function whatsAppSections(doc: BriefDoc, originalLimit?: number): string {
       let text = section.text;
       if (section.id === 'original') {
         if (originalLimit !== undefined && text.length > originalLimit) {
-          text = `${text.slice(0, Math.max(0, originalLimit)).trimEnd()}… (full brief attached)`;
+          text = `${text.slice(0, Math.max(0, originalLimit)).trimEnd()}… ${fullBriefAttached}`;
         }
         text = `_“${text}”_`;
       }
       lines.push(text);
     }
     section.items?.forEach((item, index) => {
-      const tag = tagOf(item);
+      const tag = tagOf(item, doc);
       if (item.question) {
         lines.push(`${index + 1}. *${item.text}:* ${item.question}`);
         if (item.options?.length) lines.push(`   _${item.options.join(' / ')}_`);
         if (item.detail) lines.push(`   ${item.detail}`);
-        if (item.send) lines.push(`   Please send: ${item.send}`);
+        if (item.send) lines.push(`   ${pleaseSend} ${item.send}`);
         return;
       } else if (labelled(section, item)) {
         lines.push(`• ${item.text}: ${item.detail ?? ''}`);
@@ -111,7 +112,7 @@ function whatsAppSections(doc: BriefDoc, originalLimit?: number): string {
         );
       }
       if (item.quote) lines.push(`   _“${item.quote}”_`);
-      if (item.send) lines.push(`   Please send: ${item.send}`);
+      if (item.send) lines.push(`   ${pleaseSend} ${item.send}`);
     });
   }
   lines.push('', footer(doc));
@@ -132,13 +133,14 @@ export function toWhatsApp(doc: BriefDoc): string {
 // ── Markdown ─────────────────────────────────────────────────────────────────
 
 export function toMarkdown(doc: BriefDoc): string {
+  const { options, pleaseSend } = docLabels(doc.locale);
   const lines = [
     ...(doc.audience === 'internal' ? [`> ${INTERNAL}`, ''] : []),
     `# ${doc.title}`,
     '',
     `**${doc.statusLine}**`,
   ];
-  if (doc.preparedBy) lines.push('', `Prepared by ${doc.preparedBy} · ${doc.date}`);
+  if (doc.preparedBy) lines.push('', docLabels(doc.locale).preparedBy(doc.preparedBy, doc.date));
   for (const section of doc.sections) {
     if (!section.text && !section.items?.length) continue;
     lines.push('', `## ${section.heading}`, '');
@@ -153,13 +155,13 @@ export function toMarkdown(doc: BriefDoc): string {
       );
     }
     section.items?.forEach((item, index) => {
-      const tag = tagOf(item);
+      const tag = tagOf(item, doc);
       const tagText = tag ? ` **${tag}**` : '';
       if (item.question) {
         lines.push(`${index + 1}. **${item.text}:** ${item.question}`);
-        if (item.options?.length) lines.push(`   - Options: ${item.options.join(' / ')}`);
+        if (item.options?.length) lines.push(`   - ${options} ${item.options.join(' / ')}`);
         if (item.detail) lines.push(`   - ${item.detail}`);
-        if (item.send) lines.push(`   - Please send: ${item.send}`);
+        if (item.send) lines.push(`   - ${pleaseSend} ${item.send}`);
         return;
       } else if (labelled(section, item)) {
         lines.push(`- **${item.text}:** ${item.detail ?? ''}`);
@@ -167,12 +169,12 @@ export function toMarkdown(doc: BriefDoc): string {
         lines.push(`- [${item.checked ? 'x' : ' '}] ${item.text}${tagText}`);
       } else if (section.id === 'questions') {
         lines.push(`${index + 1}. ${item.text}`);
-        if (item.options?.length) lines.push(`   - Options: ${item.options.join(' / ')}`);
+        if (item.options?.length) lines.push(`   - ${options} ${item.options.join(' / ')}`);
       } else {
         lines.push(`- ${item.text}${tagText}${item.detail ? ` (${item.detail})` : ''}`);
       }
       if (item.quote) lines.push(`  > “${item.quote}”`);
-      if (item.send) lines.push(`  - Please send: ${item.send}`);
+      if (item.send) lines.push(`  - ${pleaseSend} ${item.send}`);
     });
   }
   lines.push('', '---', '', `_${footer(doc)}_`, '');

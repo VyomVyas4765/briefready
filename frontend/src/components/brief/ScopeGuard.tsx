@@ -1,4 +1,5 @@
 import type { Analysis, DiffItem, ScopeDiff, ScopeVersion } from '@briefready/shared';
+import i18next from 'i18next';
 import {
   acceptChanges,
   changeRequestReply,
@@ -24,7 +25,8 @@ import { Spinner } from '../ui/Spinner';
 import { toast } from '../ui/Toaster';
 import { SectionHeading } from './BriefLayout';
 
-const day = (iso: string) => formatBriefDate(new Date(iso));
+const day = (iso: string) =>
+  formatBriefDate(new Date(iso), i18next.language === 'hi' ? 'hi' : undefined);
 
 /**
  * The scope-creep guard (Brief → Scope): agree the scope once, then check each new message from the client

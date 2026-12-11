@@ -1,5 +1,9 @@
 import type { Analysis, Highlight, Span } from '@briefready/shared';
 import { unmask } from '@briefready/shared';
+import i18next from 'i18next';
+
+/** Dates and times in the interface's language ("3 मिनट पहले" in Hindi). */
+export const uiLocale = () => (i18next.language === 'hi' ? 'hi-IN' : 'en-IN');
 
 /** Puts contact details back for display on this device (the server only ever saw the masked text). */
 export function unmasker(analysis: Pick<Analysis, 'input'>): (text: string) => string {
@@ -111,18 +115,18 @@ export function markRuns(
 export function relativeDate(iso: string, now = new Date()): string {
   const then = new Date(iso);
   const seconds = Math.round((now.getTime() - then.getTime()) / 1000);
-  const rtf = new Intl.RelativeTimeFormat('en-IN', { numeric: 'auto' });
+  const rtf = new Intl.RelativeTimeFormat(uiLocale(), { numeric: 'auto' });
   if (seconds < 60) return rtf.format(0, 'second');
   if (seconds < 3600) return rtf.format(-Math.round(seconds / 60), 'minute');
   if (seconds < 86_400) return rtf.format(-Math.round(seconds / 3600), 'hour');
   if (seconds < 7 * 86_400) return rtf.format(-Math.round(seconds / 86_400), 'day');
-  return then.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  return then.toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short' });
 }
 
 /** "in 7 days", "in 3 hours", "tomorrow" for a moment ahead (share link expiry). */
 export function timeUntil(iso: string, now = new Date()): string {
   const seconds = Math.max(0, Math.round((new Date(iso).getTime() - now.getTime()) / 1000));
-  const rtf = new Intl.RelativeTimeFormat('en-IN', { numeric: 'auto' });
+  const rtf = new Intl.RelativeTimeFormat(uiLocale(), { numeric: 'auto' });
   if (seconds < 3600) return rtf.format(Math.max(1, Math.round(seconds / 60)), 'minute');
   if (seconds < 86_400) return rtf.format(Math.round(seconds / 3600), 'hour');
   return rtf.format(Math.round(seconds / 86_400), 'day');

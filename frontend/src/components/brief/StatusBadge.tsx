@@ -48,14 +48,17 @@ export function StatusBadge({
   clientMode = false,
   size = 'md',
   className,
+  lng,
 }: {
   status: BadgeStatus;
   /** Client mode uses the client's wording: Clear / Could be read different ways / Not in your request yet. */
   clientMode?: boolean;
   size?: 'sm' | 'md';
   className?: string;
+  /** A language other than the app's (a Hindi client copy). */
+  lng?: string | undefined;
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation(undefined, lng ? { lng } : {});
   const key =
     clientMode && (status === 'confirmed' || status === 'unclear' || status === 'missing')
       ? `status.client.${status}`

@@ -1,6 +1,7 @@
 import type {
   Analysis,
   AnswersResponse,
+  BriefLocale,
   GetShareResponse,
   Profile,
   ShareAnswerInput,
@@ -23,13 +24,20 @@ import { apiUrl } from './api-url';
  */
 export function shareSnapshot(
   analysis: Analysis,
-  options: { hideContacts: boolean; includeOriginal: boolean; profile: Profile },
+  options: {
+    hideContacts: boolean;
+    includeOriginal: boolean;
+    profile: Profile;
+    /** The client version's language (Settings → Client copy language). */
+    locale?: BriefLocale;
+  },
 ): SharedBrief {
   // Share links always carry the client version: no readiness, notes, assumptions or AI reasoning.
   const doc = composeClientBrief(analysis, {
     unmask: !options.hideContacts,
     includeOriginal: options.includeOriginal,
     profile: options.profile,
+    ...(options.locale ? { locale: options.locale } : {}),
   });
   return {
     ...(options.hideContacts ? (readableHidden(doc) as typeof doc) : doc),

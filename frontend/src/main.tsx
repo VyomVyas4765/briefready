@@ -1,10 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
-import './i18n';
+import { setLanguage } from './i18n';
 import { keepApiWarm } from './lib/apiWake';
 import { captureInstallOffer } from './lib/install';
 import { router } from './routes';
+import { useSettings } from './state/settings';
 import './styles/globals.css';
 
 // The free API host sleeps when idle: start waking it now, so it's up by the time someone analyses.
@@ -26,10 +27,20 @@ window.addEventListener('vite:preloadError', (event) => {
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element #root is missing from index.html');
 
+// Hindi (Settings or the header): its strings download before the first paint, so English never flashes.
+// If they can't be fetched (offline on a first visit), the app opens in English.
+const language = useSettings.getState().language;
+const ready = language === 'hi' ? setLanguage('hi').catch(() => undefined) : Promise.resolve();
+useSettings.subscribe((state, previous) => {
+  if (state.language !== previous.language) void setLanguage(state.language).catch(() => undefined);
+});
+
 // Kept minimal on purpose: motion, tooltips and toasts are set up by the shells that use them, so each page
 // only downloads what it needs.
-createRoot(container).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
+void ready.then(() =>
+  createRoot(container).render(
+    <StrictMode>
+      <RouterProvider router={router} />
+    </StrictMode>,
+  ),
 );

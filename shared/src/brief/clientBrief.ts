@@ -9,6 +9,15 @@ import { unmask as unmaskText } from '../input/mask';
 import { deliverableLabel, isHedged, toClient } from '../text/wording';
 import type { Analysis, BriefDoc, BriefItem, BriefSection, Point, Question } from '../types';
 import {
+  fill,
+  hi,
+  localize,
+  localizeQuestion,
+  localizeTitle,
+  slotLabelIn,
+  type BriefLocale,
+} from './clientLocale';
+import {
   composeBrief,
   composeSignoff,
   coreMissing,
@@ -29,8 +38,10 @@ const CLIENT_PROVIDES = new Set(
 );
 
 /** The closing line when the user hasn't written their own. */
-export function defaultNextStep(analysis: Analysis): string {
-  return analysis.questions.some((q) => q.visible)
+export function defaultNextStep(analysis: Analysis, locale?: BriefLocale): string {
+  const asks = analysis.questions.some((q) => q.visible);
+  if (locale === 'hi') return asks ? hi.brief.nextStepQuestions : hi.brief.nextStepConfirm;
+  return asks
     ? "Please reply with your answers to the questions above (a word or two each is fine) and send what you can from the list. I'll then send you a quote."
     : "If this matches what you have in mind, reply to confirm and I'll send you a quote.";
 }
@@ -47,6 +58,11 @@ export function composeClientBrief(analysis: Analysis, options: ComposeOptions =
   const u = options.unmask
     ? (text: string) => unmaskText(text, analysis.input.maskMap)
     : (text: string) => text;
+  const locale = options.locale === 'hi' ? 'hi' : undefined;
+  /** A fixed string in the brief's language (the client's own words never go through this). */
+  const L = (text: string) => localize(locale, text);
+  const heading = (id: keyof typeof hi.brief.headings, en: string) =>
+    locale ? hi.brief.headings[id] : en;
   const quoteOf = (point: Point | undefined) => {
     const text = point?.quotes[0]?.text;
     return text ? u(text) : undefined;
@@ -54,12 +70,23 @@ export function composeClientBrief(analysis: Analysis, options: ComposeOptions =
   const sections: BriefSection[] = [];
   const confirmed = analysis.points.filter((p) => p.status === 'confirmed');
   const hedged = (p: Point) => isHedged(p.statement, p.quotes[0]?.text);
+  /**
+   * In Hindi, a point the client's words back reads as its topic ("बजट") with their words quoted below it:
+   * the AI's English wording isn't translated by guesswork.
+   */
+  const understoodText = (p: Point) => {
+    const english = toClient(u(p.statement));
+    if (!locale) return english;
+    const fixed = L(u(p.statement));
+    if (fixed !== u(p.statement)) return fixed;
+    return quoteOf(p) ? (slotLabelIn(locale, p.slotId) ?? english) : english;
+  };
   const toSend = analysis.materials.filter((m) => m.state !== 'freelancer_provides');
   const usedMaterials = new Set<string>();
   const sendFor = (slots: readonly string[]) => {
     const send = toSend.filter((m) => slots.includes(m.slotId) && !usedMaterials.has(m.id));
     send.forEach((m) => usedMaterials.add(m.id));
-    return send.length ? send.map((m) => m.label).join(', ') : undefined;
+    return send.length ? send.map((m) => L(m.label)).join(', ') : undefined;
   };
 
   // Anything the client said is (or isn't) included, with what to send for it ("Photos: you'll provide
@@ -72,8 +99,10 @@ export function composeClientBrief(analysis: Analysis, options: ComposeOptions =
   // What I understood: the confirmed facts that aren't scope or sign-off (budget, audience, timing…).
   sections.push({
     id: 'understood',
-    heading: 'What I understood',
-    text: "Thanks for the details. Here's what I understood from your message, and what I need from you before I can send a quote.",
+    heading: heading('understood', 'What I understood'),
+    text: locale
+      ? hi.brief.understoodIntro
+      : "Thanks for the details. Here's what I understood from your message, and what I need from you before I can send a quote.",
     items: confirmed
       .filter(
         (p) =>
@@ -82,7 +111,7 @@ export function composeClientBrief(analysis: Analysis, options: ComposeOptions =
           !statedSlots.has(p.slotId) &&
           !hedged(p),
       )
-      .map((p) => withQuote({ id: p.id, text: toClient(u(p.statement)) }, quoteOf(p))),
+      .map((p) => withQuote({ id: p.id, text: understoodText(p) }, quoteOf(p))),
   });
 
   // Scope: agreed work, then the usual parts of this kind of work (one line, to confirm), what was only
@@ -91,13 +120,13 @@ export function composeClientBrief(analysis: Analysis, options: ComposeOptions =
   const scope: BriefItem[] = [
     ...analysis.checklist
       .filter((c) => c.status === 'confirmed')
-      .map((c) => ({ id: c.id, text: u(c.label), tag: 'Confirmed' as const })),
+      .map((c) => ({ id: c.id, text: L(u(c.label)), tag: 'Confirmed' as const })),
     ...(usual.length
       ? [
           {
             id: 'scope-usual',
-            text: 'Usually part of this work, to be confirmed',
-            detail: [...new Set(usual.map((c) => u(c.label)))].join(', '),
+            text: locale ? hi.brief.scopeUsual : 'Usually part of this work, to be confirmed',
+            detail: [...new Set(usual.map((c) => L(u(c.label))))].join(', '),
           },
         ]
       : []),
@@ -106,20 +135,21 @@ export function composeClientBrief(analysis: Analysis, options: ComposeOptions =
       .filter((p) => hedged(p) && !SIGNOFF_SLOTS.has(p.slotId))
       .map((p) =>
         withQuote(
-          { id: `later-${p.id}`, text: deliverableLabel(u(p.statement)), tag: 'Later' },
+          { id: `later-${p.id}`, text: L(deliverableLabel(u(p.statement))), tag: 'Later' },
           quoteOf(p),
         ),
       ),
     ...stated.map((i) => {
       const item: BriefItem = {
         id: `inc-${i.itemId}`,
-        text: i.label,
-        detail:
+        text: L(i.label),
+        detail: (locale ? hi.brief.inclusion : INCLUSION_DETAIL)[
           i.state === 'included'
-            ? INCLUSION_DETAIL.included
+            ? 'included'
             : CLIENT_PROVIDES.has(i.itemId)
-              ? INCLUSION_DETAIL.client_provides
-              : INCLUSION_DETAIL.not_needed,
+              ? 'client_provides'
+              : 'not_needed'
+        ],
       };
       if (i.state !== 'included' && CLIENT_PROVIDES.has(i.itemId)) {
         const send = sendFor(
@@ -130,7 +160,7 @@ export function composeClientBrief(analysis: Analysis, options: ComposeOptions =
       return withQuote(item, i.quote ? u(i.quote.text) : undefined);
     }),
   ];
-  sections.push({ id: 'scope', heading: 'Scope', items: scope });
+  sections.push({ id: 'scope', heading: heading('scope', 'Scope'), items: scope });
 
   // Before I can quote: one entry per topic, each with the client's words (if any), the question, its
   // options and what to send for it. Nothing is listed twice.
@@ -140,13 +170,15 @@ export function composeClientBrief(analysis: Analysis, options: ComposeOptions =
     coveredSlots.add(question.slotId);
     const item: BriefItem = {
       id: question.id,
-      text: topicLabel(question, analysis),
-      question: u(question.text),
+      text: L(topicLabel(question, analysis, locale)),
+      question: u(localizeQuestion(question, analysis, locale)),
     };
-    if (question.options.length) item.options = question.options.map((o) => toClient(u(o)));
+    if (question.options.length)
+      item.options = question.options.map((o) => (locale && L(o) !== o ? L(o) : toClient(u(o))));
     if (question.allowOther) item.allowOther = true;
     const said = saidFor(question, analysis);
-    if (said) item.detail = `You said “${u(said)}”`;
+    if (said)
+      item.detail = locale ? fill(hi.brief.youSaid, { text: u(said) }) : `You said “${u(said)}”`;
     const send = sendFor([question.slotId]);
     if (send) item.send = send;
     return item;
@@ -157,49 +189,58 @@ export function composeClientBrief(analysis: Analysis, options: ComposeOptions =
   if (alsoAgree.length) {
     open.push({
       id: 'open-also',
-      text: 'Also to agree',
-      detail: alsoAgree.map((m) => m.label).join(', '),
+      text: locale ? hi.brief.alsoToAgree : 'Also to agree',
+      detail: alsoAgree.map((m) => L(m.label)).join(', '),
     });
   }
-  sections.push({ id: 'open', heading: 'Before I can quote', items: open });
+  sections.push({ id: 'open', heading: heading('open', 'Before I can quote'), items: open });
 
   const rest = toSend.filter((m) => !usedMaterials.has(m.id));
   if (rest.length) {
     sections.push({
       id: 'materials',
-      heading: 'What to send',
-      items: rest.map((m) => ({ id: m.id, text: m.label })),
+      heading: heading('materials', 'What to send'),
+      items: rest.map((m) => ({ id: m.id, text: L(m.label) })),
     });
   }
 
   // Sign-off rows that are already open questions aren't asked twice.
   const asked = (slots: readonly string[]) => slots.some((slot) => coveredSlots.has(slot));
-  const signoff = composeSignoff(analysis, u).filter(
+  const signoff = composeSignoff(
+    analysis,
+    u,
+    locale ? { ...hi.brief.signoff, youTold: hi.brief.youTold } : undefined,
+  ).filter(
     (row) =>
       !(row.id === 'signoff-approval' && asked(['sign_off', 'approvals'])) &&
       !(row.id === 'signoff-revisions' && asked(['revisions'])),
   );
-  sections.push({ id: 'signoff', heading: 'Sign-off', items: signoff });
+  sections.push({ id: 'signoff', heading: heading('signoff', 'Sign-off'), items: signoff });
   sections.push({
     id: 'nextStep',
-    heading: 'Next step',
-    text: analysis.nextStep?.trim() || defaultNextStep(analysis),
+    heading: heading('nextStep', 'Next step'),
+    text: analysis.nextStep?.trim() || defaultNextStep(analysis, locale),
   });
   if (options.includeOriginal !== false) {
     const original =
       options.unmask && analysis.input.raw ? analysis.input.raw : analysis.input.masked;
-    sections.push({ id: 'original', heading: 'Your message', text: original });
+    sections.push({ id: 'original', heading: heading('original', 'Your message'), text: original });
   }
 
   const doc: BriefDoc = {
     audience: 'client',
-    title: u(analysis.title),
-    statusLine: visible.length
-      ? `Draft for your review · ${count(visible.length, 'question', 'questions')} to answer`
-      : 'Draft for your review',
-    date: formatBriefDate(options.date ?? new Date(analysis.updatedAt)),
+    title: u(localizeTitle(locale, analysis.title)),
+    statusLine: locale
+      ? visible.length
+        ? fill(hi.brief.statusQuestions, { count: visible.length })
+        : hi.brief.statusLine
+      : visible.length
+        ? `Draft for your review · ${count(visible.length, 'question', 'questions')} to answer`
+        : 'Draft for your review',
+    date: formatBriefDate(options.date ?? new Date(analysis.updatedAt), locale),
     sections,
   };
+  if (locale) doc.locale = locale;
   const name = options.profile?.name?.trim();
   if (name) {
     const by = options.profile?.businessName?.trim();
@@ -214,15 +255,17 @@ function withQuote(item: BriefItem, quote: string | undefined): BriefItem {
 }
 
 /** A short name for what a question is about ("Deadline", "Photos and images"). */
-function topicLabel(question: Question, analysis: Analysis): string {
+function topicLabel(question: Question, analysis: Analysis, locale?: BriefLocale): string {
+  const topic = locale ? hi.brief.topic : undefined;
   if (question.source.type === 'missing') {
     const missing = analysis.missing.find((m) => m.id === question.source.refId);
     if (missing) return missing.label;
   }
-  if (question.source.type === 'contradiction') return 'Two different answers';
-  if (question.source.type === 'user') return 'One more thing';
+  if (question.source.type === 'contradiction')
+    return topic?.contradiction ?? 'Two different answers';
+  if (question.source.type === 'user') return topic?.user ?? 'One more thing';
   const slot = getSlot(question.slotId);
-  return slot?.label ?? 'To clarify';
+  return slot?.label ?? topic?.fallback ?? 'To clarify';
 }
 
 /** The client's own words a question is about: an unclear point, or a "like X" reference. */

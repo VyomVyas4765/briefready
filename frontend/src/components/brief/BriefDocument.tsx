@@ -1,8 +1,9 @@
-import type { BriefDoc, BriefItem, BriefSection } from '@briefready/shared';
+import type { BriefDoc, BriefItem, BriefLocale, BriefSection } from '@briefready/shared';
 import { Check, Paperclip, Square } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLanguageReady } from '../../i18n';
 import { cx } from '../../lib/cx';
 import { SectionHeading } from './BriefLayout';
 import type { BadgeStatus } from './StatusBadge';
@@ -48,6 +49,7 @@ export function BriefDocument({
   renderSection?: (section: BriefSection) => ReactNode | undefined;
 }) {
   const { t } = useTranslation();
+  const locale = useDocLocale(doc.locale);
   return (
     <>
       {doc.audience === 'internal' && (
@@ -60,22 +62,31 @@ export function BriefDocument({
         renderSection?.(section) !== undefined ? (
           <Fragment key={section.id}>{renderSection(section)}</Fragment>
         ) : section.id === 'nextStep' && children ? (
-          <section key={section.id} className="grid gap-3">
+          <section key={section.id} className="grid gap-3" lang={locale}>
             <SectionHeading>{section.heading}</SectionHeading>
             {children}
           </section>
         ) : (
-          <DocSection key={section.id} section={section} />
+          <DocSection key={section.id} section={section} locale={locale} />
         ),
       )}
     </>
   );
 }
 
+/**
+ * A Hindi client copy shows its own labels ("कृपया भेजें:") and `lang` in Hindi once those strings are here,
+ * even when the app itself is in English.
+ */
+function useDocLocale(locale: BriefLocale | undefined): BriefLocale | undefined {
+  const ready = useLanguageReady(locale);
+  return ready ? locale : undefined;
+}
+
 /** The document's title block: title, status line, who prepared it and when. */
 export function DocHeader({ doc }: { doc: BriefDoc }) {
   return (
-    <header className="grid gap-3">
+    <header className="grid gap-3" lang={doc.locale}>
       <h1 className="font-display-tight text-2xl md:text-3xl">{doc.title}</h1>
       <p className="text-sm text-text-muted">{doc.statusLine}</p>
       <p className="text-sm text-text-muted">
@@ -85,11 +96,18 @@ export function DocHeader({ doc }: { doc: BriefDoc }) {
   );
 }
 
-export function DocSection({ section }: { section: BriefSection }) {
+export function DocSection({
+  section,
+  locale,
+}: {
+  section: BriefSection;
+  /** The brief's language (for its labels and `lang`); the app's own language when absent. */
+  locale?: BriefLocale | undefined;
+}) {
   const numbered = section.id === 'questions' || section.id === 'open';
   if (!section.text && !section.items?.length) return null;
   return (
-    <section className="grid gap-3 break-inside-avoid-page">
+    <section className="grid gap-3 break-inside-avoid-page" lang={locale}>
       <SectionHeading>{section.heading}</SectionHeading>
       {section.text &&
         (section.id === 'original' ? (
@@ -118,6 +136,7 @@ export function DocSection({ section }: { section: BriefSection }) {
                   numbered && (item.question || section.id === 'questions') ? index + 1 : undefined
                 }
                 labelled={labelled(section, item)}
+                locale={locale}
               />
             ))}
           </ul>
@@ -131,12 +150,14 @@ function DocItem({
   item,
   number,
   labelled,
+  locale,
 }: {
   item: BriefItem;
   number: number | undefined;
   labelled: boolean;
+  locale: BriefLocale | undefined;
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation(undefined, locale ? { lng: locale } : {});
   return (
     <li className="grid gap-1.5 rounded-md bg-surface/60 px-4 py-3">
       <div className="flex flex-wrap items-start gap-x-2.5 gap-y-1">
@@ -149,7 +170,7 @@ function DocItem({
           ) : (
             <Square aria-hidden="true" className="mt-1 size-4 text-text-subtle" />
           ))}
-        {item.tag && <StatusBadge status={TAG_STATUS[item.tag]} size="sm" />}
+        {item.tag && <StatusBadge status={TAG_STATUS[item.tag]} size="sm" lng={locale} />}
         {labelled ? (
           <span className="min-w-0 flex-1">
             <span className="font-medium">{item.text}:</span> {item.detail}

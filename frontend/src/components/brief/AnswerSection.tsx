@@ -23,7 +23,7 @@ interface Draft {
 }
 
 /** Options that need a word more ("A different date"): picking one also offers a text box. */
-const NEEDS_DETAIL = /^(?:a different|another|other|something else)\b/i;
+const NEEDS_DETAIL = /^(?:a different|another|other|something else)\b|^कोई और/i;
 const MAX = SHARE_ANSWER_LIMITS.chars;
 
 const isQuestion = (item: BriefItem) => Boolean(item.question);

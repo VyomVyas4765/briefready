@@ -88,6 +88,7 @@
     },
     "viewEdit": "Edit brief",
     "viewClient": "Client view",
+    "clientLanguage": "Client copy language",
     "editViewNote": "Your working copy. Copy, PDF and share links send the client version.",
     "clientViewNote": "Exactly what your client gets: no readiness score, notes, assumptions or AI reasoning.",
     "nextStepLabel": "Next step: your closing message to the client",
@@ -330,6 +331,10 @@
       "phonePlaceholder": "+91 …"
     },
     "prefs": {
+      "language": "Language",
+      "languageNote": "The analysis itself (points and questions) is written in English; the client copy below can be Hindi. The welcome page, privacy policy, terms and Trust report stay in English.",
+      "clientLanguage": "Client copy language",
+      "clientLanguageHint": "For what you send your client: copy, PDF and share links. The client's own words always stay as they wrote them.",
       "defaultMode": "Start new briefs in",
       "copyFormat": "Copy brief as",
       "text": "Plain text",

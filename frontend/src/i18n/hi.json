@@ -1,0 +1,202 @@
+{
+  "app": {
+    "name": "BriefReady",
+    "titleSuffix": "BriefReady",
+    "skipToContent": "सीधे कंटेंट पर जाएँ"
+  },
+  "nav": {
+    "primary": "मुख्य",
+    "footer": "फ़ुटर",
+    "tabs": "सेक्शन",
+    "tryBriefReady": "BriefReady आज़माएँ",
+    "newBrief": "नया ब्रीफ़",
+    "new": "नया",
+    "myBriefs": "मेरे ब्रीफ़",
+    "examples": "उदाहरण",
+    "settings": "सेटिंग्स",
+    "about": "हमारे बारे में",
+    "privacy": "प्राइवेसी",
+    "trust": "ट्रस्ट रिपोर्ट",
+    "terms": "शर्तें",
+    "howItWorks": "कैसे काम करता है",
+    "features": "फ़ीचर",
+    "faq": "सवाल-जवाब",
+    "switchTo": "भाषा बदलें:",
+    "menu": "मेन्यू",
+    "back": "वापस",
+    "github": "GitHub",
+    "contact": "संपर्क"
+  },
+  "ui": {
+    "close": "बंद करें",
+    "done": "हो गया",
+    "cancel": "रद्द करें",
+    "delete": "हटाएँ",
+    "undo": "वापस लें",
+    "copied": "कॉपी हो गया",
+    "copyFailed": "कॉपी नहीं हो पाया। टेक्स्ट चुनकर खुद कॉपी कर लें।"
+  },
+  "footer": {
+    "credit": "© 2026 BriefReady · Team Oasis"
+  },
+  "status": {
+    "confirmed": "पक्का",
+    "unclear": "साफ़ नहीं",
+    "missing": "छूटा हुआ",
+    "assumption": "अनुमान",
+    "tbc": "पक्का करना है",
+    "later": "बाद में",
+    "client": {
+      "confirmed": "साफ़ है",
+      "unclear": "अलग-अलग मतलब निकल सकते हैं",
+      "missing": "आपकी रिक्वेस्ट में अभी नहीं है"
+    },
+    "clientShort": {
+      "confirmed": "साफ़",
+      "unclear": "साफ़ नहीं",
+      "missing": "छूटा हुआ"
+    }
+  },
+  "readiness": {
+    "not_ready": "कोटेशन के लिए अभी तैयार नहीं",
+    "almost": "लगभग तैयार",
+    "ready": "कोटेशन के लिए तैयार",
+    "not_applicable": "अभी कोई स्कोर नहीं",
+    "aria": "तैयारी 100 में से {{score}}: {{band}}",
+    "outOf": "100 में से",
+    "ifAnswered": "अगर वे जवाब दें: {{label}}"
+  },
+  "chat": {
+    "whoIsClient": "क्लाइंट कौन है?",
+    "messages_one": "{{count}} मैसेज",
+    "messages_other": "{{count}} मैसेज"
+  },
+  "steps": {
+    "label": "प्रगति",
+    "paste": "पेस्ट",
+    "review": "जाँच",
+    "brief": "ब्रीफ़",
+    "client": {
+      "paste": "पेस्ट",
+      "review": "जाँच",
+      "brief": "सुधारें"
+    },
+    "announce": "{{total}} में से कदम {{n}}, {{step}}"
+  },
+  "highlight": {
+    "summary_one": "{{count}} वाक्यांश हाइलाइट किया गया",
+    "summary_other": "{{count}} वाक्यांश हाइलाइट किए गए",
+    "count": "{{count}} / {{max}}",
+    "overLimit": "सिर्फ़ पहले {{max}} अक्षरों की जाँच होगी।"
+  },
+  "home": {
+    "inputLabel": "क्लाइंट की रिक्वेस्ट",
+    "placeholder": "जैसे “Hi, I need a simple website for my bakery, kuch Zomato jaisa, before Diwali…”",
+    "title": "क्लाइंट की रिक्वेस्ट पेस्ट करें",
+    "titleClient": "भेजने से पहले अपनी रिक्वेस्ट पेस्ट करें",
+    "modeLabel": "मोड",
+    "modeFreelancer": "क्लाइंट की रिक्वेस्ट जाँच रहा/रही हूँ",
+    "modeClient": "अपनी रिक्वेस्ट जाँच रहा/रही हूँ",
+    "modeHint": "आप देखेंगे कि क्या पक्का है, क्या साफ़ नहीं है, क्या छूटा है, और कौन-से सवाल पूछने हैं।",
+    "modeHintClient": "आप देखेंगे कि फ़्रीलांसर आपसे क्या पूछेगा, ताकि आप पहले ही बता सकें।",
+    "typeLabel": "प्रोजेक्ट का प्रकार",
+    "typeAuto": "अपने-आप",
+    "importChat": "WhatsApp चैट जोड़ें",
+    "analyse": "रिक्वेस्ट जाँचें",
+    "emptyHint": "शुरू करने के लिए रिक्वेस्ट पेस्ट करें",
+    "readingChat": "चैट पढ़ रहे हैं…",
+    "chatError": "यह चैट पढ़ी नहीं जा सकी। WhatsApp → चैट → More → Export chat → Without media से एक्सपोर्ट करके फिर कोशिश करें।",
+    "whoHint": "सिर्फ़ उन्हीं के शब्द किसी बात को पक्का कर सकते हैं। बाकी संदर्भ के लिए रखा जाता है।",
+    "useClient": "यही क्लाइंट है",
+    "chatTitle_one": "WhatsApp चैट · {{count}} मैसेज",
+    "chatTitle_other": "WhatsApp चैट · {{count}} मैसेज",
+    "chatClient": "क्लाइंट: {{name}}",
+    "changeClient": "क्लाइंट बदलें",
+    "removeChat": "हटाएँ",
+    "trySample": "या कोई सैंपल आज़माएँ",
+    "moreExamples": "और उदाहरण",
+    "recent": "हाल के ब्रीफ़",
+    "counts": "पक्का {{confirmed}} · साफ़ नहीं {{unclear}} · छूटा {{missing}}",
+    "aiWaking": "AI को जगा रहे हैं, आम तौर पर एक मिनट से कम लगता है। आप अभी शुरू कर सकते हैं: तुरंत नतीजे दिखेंगे और पूरी जाँच बाद में आएगी। सैंपल तुरंत खुलते हैं।",
+    "aiReady": "AI तैयार",
+    "aiUnavailable": "AI अभी नहीं मिल रहा। क्विक मोड फिर भी काम करता है।",
+    "mediaButton": "वॉइस नोट या स्क्रीनशॉट",
+    "callButton": "लाइव कॉल"
+  },
+  "notices": {
+    "quickMode": "AI अभी उपलब्ध नहीं है, इसलिए ये नतीजे BriefReady के अपने नियमों से हैं। कुछ बारीकियाँ छूट सकती हैं।",
+    "offline": "आप ऑफ़लाइन हैं। क्विक मोड फिर भी काम करता है।",
+    "truncated": "यह लंबा था, इसलिए BriefReady ने आख़िरी 300 मैसेज जाँचे।",
+    "injection": "इस टेक्स्ट में AI के लिए निर्देश लिखे हैं। उन्हें अनदेखा किया गया।",
+    "ready": "यह काफ़ी अच्छी हालत में है। बस कुछ छोटी बातें पक्की करनी हैं।"
+  },
+  "briefs": {
+    "emptyTitle": "अभी कोई ब्रीफ़ नहीं",
+    "emptyBody": "पहला ब्रीफ़ बनाने के लिए रिक्वेस्ट पेस्ट करें, या कोई सैंपल खोलें।",
+    "search": "ब्रीफ़ खोजें",
+    "searchPlaceholder": "शीर्षक और रिक्वेस्ट में खोजें",
+    "allReadiness": "सभी",
+    "type": "प्रकार",
+    "allTypes": "सभी प्रकार",
+    "sort": "क्रम",
+    "newest": "सबसे नया",
+    "oldest": "सबसे पुराना",
+    "byReadiness": "तैयारी",
+    "noMatch": "कोई ब्रीफ़ मेल नहीं खाता।",
+    "footer": "सिर्फ़ इसी डिवाइस पर सेव है। ब्राउज़र का डेटा मिटाने पर ये भी मिट जाएँगे।",
+    "menu": "{{title}} के विकल्प",
+    "open": "खोलें",
+    "duplicate": "कॉपी बनाएँ",
+    "duplicated": "कॉपी बन गई",
+    "deleted": "ब्रीफ़ हटाया गया",
+    "copyTitle": "{{title}} (कॉपी)",
+    "clientMode": "अपनी रिक्वेस्ट जाँच रहा/रही हूँ"
+  },
+  "errors": {
+    "networkTitle": "हमारी तरफ़ से कुछ गड़बड़ हुई",
+    "network": "आपका टेक्स्ट सुरक्षित है। फिर से कोशिश करें।"
+  },
+  "shortcuts": {
+    "title": "कीबोर्ड शॉर्टकट",
+    "analyse": "जाँचें",
+    "copy": "ब्रीफ़ कॉपी करें",
+    "piles": "ढेर बदलें",
+    "edit": "चुनी हुई चीज़ बदलें",
+    "close": "शीट या पॉपओवर बंद करें",
+    "show": "यह सूची दिखाएँ"
+  },
+  "install": {
+    "title": "BriefReady इंस्टॉल करें",
+    "body": "होम स्क्रीन से खोलें, ऑफ़लाइन भी।",
+    "install": "इंस्टॉल करें",
+    "notNow": "अभी नहीं",
+    "installApp": "ऐप इंस्टॉल करें",
+    "iosTitle": "BriefReady को होम स्क्रीन पर जोड़ें",
+    "iosStep1": "Safari के टूलबार में Share बटन दबाएँ।",
+    "iosStep2": "“Add to Home Screen” चुनें, फिर Add दबाएँ।"
+  },
+  "pages": {
+    "home": {
+      "body": "जाँच से पहले संपर्क जानकारी छिपा दी जाती है। ब्रीफ़ इसी डिवाइस पर सेव रहते हैं, जब तक आप लिंक शेयर न करें।"
+    },
+    "review": {
+      "title": "जाँच"
+    },
+    "briefs": {
+      "title": "मेरे ब्रीफ़"
+    },
+    "examples": {
+      "title": "उदाहरण",
+      "body": "असल जैसी रिक्वेस्ट, आज़माने के लिए। हर एक तुरंत खुलती है।"
+    },
+    "settings": {
+      "title": "सेटिंग्स"
+    },
+    "notFound": {
+      "title": "यह पेज कहीं खो गया।",
+      "body": "शायद यह हट गया है, या लिंक गलत टाइप हुआ है।",
+      "goHome": "होम पर जाएँ",
+      "newBrief": "नया ब्रीफ़"
+    }
+  }
+}

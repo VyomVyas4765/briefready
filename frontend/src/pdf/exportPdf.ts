@@ -63,12 +63,13 @@ export async function exportPdf(
   audience: 'client' | 'internal' = 'client',
 ): Promise<PdfExport> {
   registerFonts(window.location.origin);
-  const { profile, includeOriginal } = useSettings.getState();
+  const { profile, includeOriginal, clientLanguage } = useSettings.getState();
   const compose = audience === 'client' ? composeClientBrief : composeBrief;
   const doc = compose(analysis, {
     unmask: true,
     includeOriginal,
     profile: composeProfile(profile),
+    locale: clientLanguage,
   });
   const contact = [profile.email.trim(), profile.phone.trim()].filter(Boolean).join(' · ');
   // BriefPdf renders a <Document>; the renderer's types only accept the Document element itself.

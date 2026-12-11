@@ -1,6 +1,7 @@
 import type { Mode } from '@briefready/shared';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import type { Language } from '../i18n';
 
 export type CopyFormat = 'text' | 'whatsapp' | 'markdown';
 
@@ -23,12 +24,22 @@ export interface Settings {
   includeOriginal: boolean;
   hideContactsInShares: boolean;
   motion: 'system' | 'reduced';
+  /** The interface language. */
+  language: Language;
+  /** The language of the client version (copy, PDF, share links), separate from the interface's. */
+  clientLanguage: Language;
   setProfile: (profile: Partial<Profile>) => void;
   set: (
     patch: Partial<
       Pick<
         Settings,
-        'defaultMode' | 'copyFormat' | 'includeOriginal' | 'hideContactsInShares' | 'motion'
+        | 'defaultMode'
+        | 'copyFormat'
+        | 'includeOriginal'
+        | 'hideContactsInShares'
+        | 'motion'
+        | 'language'
+        | 'clientLanguage'
       >
     >,
   ) => void;
@@ -42,6 +53,8 @@ const DEFAULTS = {
   includeOriginal: true,
   hideContactsInShares: true,
   motion: 'system' as const,
+  language: 'en' as Language,
+  clientLanguage: 'en' as Language,
 };
 
 export const SETTINGS_KEY = 'briefready-settings';

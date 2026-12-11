@@ -13,6 +13,9 @@ import { TextField } from '../components/ui/Field';
 import { Tabs, TabPanel } from '../components/ui/Tabs';
 import { toast } from '../components/ui/Toaster';
 import { RadioGroup, Switch } from '../components/ui/Toggles';
+import type { Language } from '../i18n';
+import { LANGUAGES } from '../i18n';
+import { LANGUAGE_NAMES } from '../shells/LanguageSwitch';
 import type { ShareRow } from '../db/db';
 import { activeShares, clearAllData } from '../db/db';
 import { timeUntil } from '../lib/display';
@@ -94,8 +97,30 @@ function ProfileTab() {
 function PreferencesTab() {
   const { t } = useTranslation();
   const s = useSettings();
+  const languages = LANGUAGES.map((value) => ({
+    value,
+    label: <span lang={value}>{LANGUAGE_NAMES[value]}</span>,
+  }));
   return (
     <Card>
+      <div className="grid gap-1.5">
+        <RadioGroup<Language>
+          label={t('settings.prefs.language')}
+          value={s.language}
+          onChange={(language) => s.set({ language })}
+          options={languages}
+        />
+        <p className="text-sm text-text-muted">{t('settings.prefs.languageNote')}</p>
+      </div>
+      <div className="grid gap-1.5">
+        <RadioGroup<Language>
+          label={t('settings.prefs.clientLanguage')}
+          value={s.clientLanguage}
+          onChange={(clientLanguage) => s.set({ clientLanguage })}
+          options={languages}
+        />
+        <p className="text-sm text-text-muted">{t('settings.prefs.clientLanguageHint')}</p>
+      </div>
       <RadioGroup<Mode>
         label={t('settings.prefs.defaultMode')}
         value={s.defaultMode}
