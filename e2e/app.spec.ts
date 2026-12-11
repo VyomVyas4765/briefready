@@ -159,6 +159,8 @@ test('E7 briefs persist; delete with undo; delete all', async ({ page }) => {
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox').fill('DELETE');
   await dialog.getByRole('button', { name: 'Delete all my data' }).click();
+  // Deleting takes a moment: leaving the page before it says so can cut it short.
+  await expect(page.getByText('All your data on this device was deleted.')).toBeVisible();
   await page.goto('/app/briefs');
   await expect(page.getByText('No briefs yet')).toBeVisible();
 });
