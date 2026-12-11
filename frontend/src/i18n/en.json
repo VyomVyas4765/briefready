@@ -124,7 +124,8 @@
     "aiReady": "AI ready",
     "aiUnavailable": "The AI isn't reachable right now. Quick mode still works.",
     "mediaButton": "Voice note or screenshots",
-    "callButton": "Live call"
+    "callButton": "Live call",
+    "tour": "Take the 90-second tour"
   },
   "notices": {
     "quickMode": "The AI isn't available right now, so these results come from BriefReady's built-in rules. They may miss some nuance.",

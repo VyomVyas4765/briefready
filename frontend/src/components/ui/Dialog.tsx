@@ -3,6 +3,7 @@ import { Dialog as RadixDialog } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '../../lib/cx';
+import { tourDialogProps, useTour } from '../../lib/tour';
 
 interface DialogProps {
   open: boolean;
@@ -15,7 +16,10 @@ interface DialogProps {
   size?: 'sm' | 'md';
 }
 
-/** A centred dialog on paper. Focus is trapped and restored on close; Esc and the overlay close it. */
+/**
+ * A centred dialog on paper. Focus is trapped and restored on close; Esc and the overlay close it. During the
+ * guided tour it opens without trapping focus (see `tourDialogProps`), so the tour's card stays usable.
+ */
 export function Dialog({
   open,
   onOpenChange,
@@ -26,8 +30,9 @@ export function Dialog({
   size = 'sm',
 }: DialogProps) {
   const { t } = useTranslation();
+  const touring = useTour((s) => s.on);
   return (
-    <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
+    <RadixDialog.Root open={open} onOpenChange={onOpenChange} modal={!touring}>
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] data-[state=open]:animate-[fade-in_200ms_ease-out]" />
         <RadixDialog.Content
@@ -36,6 +41,7 @@ export function Dialog({
             'data-[state=open]:animate-[dialog-in_240ms_var(--ease-out)]',
             size === 'sm' ? 'max-w-[440px]' : 'max-w-[600px]',
           )}
+          {...tourDialogProps(touring)}
         >
           <div className="grid gap-2 pr-10">
             <RadixDialog.Title className="font-display-tight text-xl">{title}</RadixDialog.Title>
@@ -55,6 +61,7 @@ export function Dialog({
             </div>
           )}
           <RadixDialog.Close
+            data-dialog-close=""
             aria-label={t('ui.close')}
             className="absolute top-4 right-4 inline-grid size-11 place-items-center rounded-md text-text-muted hover:bg-surface hover:text-text"
           >

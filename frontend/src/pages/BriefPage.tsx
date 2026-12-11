@@ -645,7 +645,7 @@ export function BriefPage() {
   ];
   const blocks = view === 'client' ? clientBlocks : editBlocks;
   const gauge = (
-    <div className="rounded-lg bg-bg p-5 shadow-card">
+    <div data-tour="gauge" className="rounded-lg bg-bg p-5 shadow-card">
       <ReadinessGauge readiness={analysis.readiness} onDriver={scrollToQuestion} />
     </div>
   );
@@ -783,6 +783,7 @@ export function BriefPage() {
           className="px-3!"
           leading={<Gauge className="size-4" />}
           onClick={() => setToolsOpen(true)}
+          data-tour="tools"
         >
           <span className="max-[370px]:sr-only">{t('brief.tools')}</span>
         </Button>
@@ -801,7 +802,9 @@ export function BriefPage() {
       />
       <Sheet open={toolsOpen} onOpenChange={setToolsOpen} title={t('brief.tools')}>
         <div className="grid gap-4 pb-4">
-          <ReadinessGauge readiness={analysis.readiness} onDriver={scrollToQuestion} />
+          <div data-tour="gauge">
+            <ReadinessGauge readiness={analysis.readiness} onDriver={scrollToQuestion} />
+          </div>
           <SaveIndicator state={saveState} sample={Boolean(analysis.isSample)} />
           <ReplyCheck analysis={analysis} />
           <SitemapCard analysis={analysis} />

@@ -4,6 +4,7 @@ import { Dialog as RadixDialog } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '../../lib/cx';
+import { tourDialogProps, useTour } from '../../lib/tour';
 
 interface SheetProps {
   open: boolean;
@@ -32,8 +33,9 @@ function SheetAnimated({
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   const drag = useDragControls();
+  const touring = useTour((s) => s.on);
   return (
-    <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
+    <RadixDialog.Root open={open} onOpenChange={onOpenChange} modal={!touring}>
       <AnimatePresence>
         {open && (
           <RadixDialog.Portal forceMount>
@@ -46,7 +48,7 @@ function SheetAnimated({
                 transition={{ duration: reduced ? 0 : 0.2 }}
               />
             </RadixDialog.Overlay>
-            <RadixDialog.Content asChild forceMount>
+            <RadixDialog.Content asChild forceMount {...tourDialogProps(touring)}>
               <m.div
                 className={cx(
                   'fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-xl bg-bg shadow-sheet focus-visible:outline-none',
@@ -86,7 +88,10 @@ function SheetAnimated({
                       <RadixDialog.Description className="sr-only">{title}</RadixDialog.Description>
                     )}
                   </div>
-                  <RadixDialog.Close className="-mt-1 -mr-2 inline-grid size-11 shrink-0 place-items-center rounded-md text-sm font-medium text-accent hover:bg-accent-soft">
+                  <RadixDialog.Close
+                    data-dialog-close=""
+                    className="-mt-1 -mr-2 inline-grid size-11 shrink-0 place-items-center rounded-md text-sm font-medium text-accent hover:bg-accent-soft"
+                  >
                     {t('ui.done')}
                   </RadixDialog.Close>
                 </div>

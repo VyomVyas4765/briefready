@@ -558,7 +558,8 @@
     "ai": {
       "pending": "Checked with the quick rules; checking with the AI too…",
       "done": "Checked with the AI.",
-      "off": "Checked with the quick rules (the AI isn't available right now)."
+      "off": "Checked with the quick rules (the AI isn't available right now).",
+      "tour": "Checked with the quick rules (the tour doesn't call the AI)."
     },
     "added_one": "New: {{count}} change request",
     "added_other": "New: {{count}} change requests",
@@ -574,5 +575,71 @@
     "accept": "Accept as version {{version}}",
     "acceptedToast": "Saved as version {{version}} of the agreed scope.",
     "notNow": "Not now"
+  },
+  "tour": {
+    "label": "Guided tour",
+    "step": "Step {{step}} of {{total}}",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Leave the tour",
+    "keys": "Arrow keys move between steps. Esc leaves the tour.",
+    "loading": "Getting the next screen ready…",
+    "failedTitle": "The tour couldn't start",
+    "failed": "Its example didn't load. Check your connection and try again.",
+    "apply": "Apply all",
+    "finish": "Try it with your own request",
+    "close": "Close",
+    "piles": {
+      "title": "Three piles, sorted for you",
+      "body": "A gym owner's request, analysed. Every point lands in one pile: Confirmed (the client said it), Unclear (it can be read more than one way) or Missing (a decision a project like this needs that nobody has made yet)."
+    },
+    "quote": {
+      "title": "Every point quotes the client",
+      "body": "A confirmed point carries the client's exact words, and code checks the quote against their message before it's shown. That's what Verified means. The AI suggests; it can't put words in the client's mouth."
+    },
+    "readings": {
+      "title": "Four readers, two meanings",
+      "body": "The Gap Simulator has four AI readers read the request separately. On “{{phrase}}” they split {{split}}. If they can't agree, you and your client may not either, so it becomes a question, with their readings as the answer options."
+    },
+    "brief": {
+      "title": "From review to brief",
+      "body": "Build brief turns the review into a brief: scope, timeline, budget and the open questions, ranked by how much each answer changes the work. Everything is editable, and it stays on this device."
+    },
+    "client": {
+      "title": "What your client sees",
+      "body": "The client version is in plain words: what you understood, what you still need from them, and a sign-off. Copy it into WhatsApp, export a PDF, or share a link they can answer from, in English or Hindi."
+    },
+    "answers": {
+      "title": "Your client answers",
+      "body": "Through a share link, the client taps their answers on their phone, with no sign-up. Here a reply is simulated on your device: they answered {{answered}} of the {{total}} questions."
+    },
+    "review": {
+      "title": "See what each answer changes",
+      "body": "Each answer shows the question it answers and what it will change in the brief. Apply them one at a time or all at once; any of them can be undone later."
+    },
+    "gauge": {
+      "title": "Readiness goes up",
+      "body": "The answers are in the brief now, each quoting the client's reply, and readiness went from {{from}} to {{to}}. The gauge also lists the answers that would raise it most."
+    },
+    "scope": {
+      "title": "Agree the scope once",
+      "body": "When the client agrees, mark the scope as agreed. BriefReady keeps that version, so anything they ask for later can be checked against it."
+    },
+    "creep": {
+      "title": "Catch scope creep, politely",
+      "body": "A week later the client writes: “{{message}}” BriefReady shows what's new and what changed since the agreed scope, and drafts a polite reply that quotes them back. It never adds a price or a date of its own."
+    },
+    "call": {
+      "title": "Or brief it on a call",
+      "body": "With the client's consent, the live call assistant transcribes a call in short chunks and sorts what's said into the same piles as you talk, with what to ask next. The tour doesn't use your microphone."
+    },
+    "trust": {
+      "title": "Checked in the open",
+      "body": "The Trust report runs the real AI on 60 labelled test requests whenever the engine changes, and publishes every measure against its target, misses included."
+    },
+    "end": {
+      "title": "That's BriefReady",
+      "body": "Paste a request from one of your own clients and see what it leaves out. There's nothing to sign up for, and your briefs stay on your device."
+    }
   }
 }

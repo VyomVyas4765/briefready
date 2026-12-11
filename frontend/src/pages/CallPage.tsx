@@ -174,7 +174,7 @@ export function CallPage() {
         {!canCall() ? (
           <Banner tone="warning">{t('call.unsupported')}</Banner>
         ) : (
-          <div className="grid gap-5 rounded-xl bg-bg p-5 shadow-card md:p-6">
+          <div data-tour="call" className="grid gap-5 rounded-xl bg-bg p-5 shadow-card md:p-6">
             <h2 className="font-medium">{t('call.beforeTitle')}</h2>
             <ul className="grid list-disc gap-2 pl-5 text-sm">
               <li>{t('call.consentTell')}</li>

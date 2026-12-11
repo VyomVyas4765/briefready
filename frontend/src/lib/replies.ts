@@ -1,6 +1,7 @@
 import type { Analysis, AnswersResponse, Change, Reply } from '@briefready/shared';
 import { applyReplies, toReplies, undoChange } from '@briefready/shared';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { create } from 'zustand';
 import { activeShares } from '../db/db';
 import { useBriefStore } from '../state/briefStore';
 import { fetchAnswers, LINKS_CHANGED } from './shares';
@@ -22,6 +23,23 @@ export interface ClientAnswers {
   answered: number;
   total: number;
   latestAt?: string;
+}
+
+/**
+ * Made-up client answers for the guided tour, by brief id: shown like answers through a share link, but they
+ * exist only on this page (never stored or sent).
+ */
+const useSimulated = create<Record<string, LinkAnswers>>(() => ({}));
+
+/** Sets (or, with null, removes) the tour's made-up answers for a brief. */
+export function simulateAnswers(briefId: string, link: LinkAnswers | null): void {
+  useSimulated.setState(
+    (all) =>
+      link
+        ? { ...all, [briefId]: link }
+        : Object.fromEntries(Object.entries(all).filter(([id]) => id !== briefId)),
+    true,
+  );
 }
 
 /** Applies the client's answers to the open brief, in order; returns what each one changed. */
@@ -121,5 +139,12 @@ export function useLinkAnswers(briefId: string | undefined, enabled = true): Lin
       window.removeEventListener(LINKS_CHANGED, onShared);
     };
   }, [briefId, enabled]);
-  return enabled && state.briefId === briefId ? state.links : [];
+  const simulated = useSimulated((all) => (briefId ? all[briefId] : undefined));
+  const links = enabled && state.briefId === briefId ? state.links : NONE;
+  return useMemo(
+    () => (simulated && enabled ? [...links, simulated] : links),
+    [links, simulated, enabled],
+  );
 }
+
+const NONE: LinkAnswers[] = [];

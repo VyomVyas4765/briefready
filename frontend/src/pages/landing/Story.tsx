@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
+import { startTour } from '../../lib/tour';
 
 /** Hero and "how it works" as one pinned scene: the copy scrolls while the ribbons and the product window stay. Markup ported from the approved specimen (docs/05); motion lives in ./motion.ts. */
 export function Story() {
@@ -19,9 +20,21 @@ export function Story() {
               <Link to="/app" className="btn btn-primary btn-lg">
                 Try BriefReady, free
               </Link>
-              <Link to="/app/review/sample-modern-website" className="btn btn-secondary btn-lg">
-                See an example
-              </Link>
+              {/* The tour walks through an example on the real screens, step by step. */}
+              <button type="button" onClick={startTour} className="btn btn-secondary btn-lg">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  />
+                  <path d="M10 8.5v7l5.5-3.5z" fill="currentColor" />
+                </svg>
+                Take the 90-second tour
+              </button>
             </div>
             <p className="fine rise" style={{ '--d': 4 } as CSSProperties}>
               No sign-up. Your briefs stay on your device.

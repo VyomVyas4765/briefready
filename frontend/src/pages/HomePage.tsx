@@ -6,7 +6,15 @@ import {
   prepareChatInput,
   prepareTextInput,
 } from '@briefready/shared';
-import { ArrowRight, ExternalLink, MessagesSquare, Mic, PhoneCall, X } from 'lucide-react';
+import {
+  ArrowRight,
+  CirclePlay,
+  ExternalLink,
+  MessagesSquare,
+  Mic,
+  PhoneCall,
+  X,
+} from 'lucide-react';
 import type { KeyboardEvent } from 'react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +39,7 @@ import type { PickedMedia } from '../lib/media';
 import { useOnline } from '../lib/useOnline';
 import type { SampleInfo } from '../lib/samples';
 import { loadSampleIndex, sampleAnalysisId } from '../lib/samples';
+import { startTour } from '../lib/tour';
 import { useBriefStore } from '../state/briefStore';
 import { useSettings } from '../state/settings';
 
@@ -244,7 +253,16 @@ export function HomePage() {
 
       {samples.length > 0 && (
         <div className="grid gap-3">
-          <h2 className="text-sm font-medium text-text-muted">{t('home.trySample')}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <h2 className="text-sm font-medium text-text-muted">{t('home.trySample')}</h2>
+            <button
+              type="button"
+              onClick={startTour}
+              className="-my-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-accent hover:bg-accent-soft"
+            >
+              <CirclePlay aria-hidden="true" className="size-4" /> {t('home.tour')}
+            </button>
+          </div>
           <div className="flex flex-wrap gap-2">
             {samples.map((s) => (
               <Chip key={s.id} onClick={() => navigate(`/app/review/${sampleAnalysisId(s.id)}`)}>

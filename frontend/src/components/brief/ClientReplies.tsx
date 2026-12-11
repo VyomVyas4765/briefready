@@ -39,23 +39,24 @@ export function RepliesBanner({
   if (!answers.pending.length) return null;
   const name = clientName(analysis, t('replies.yourClient'));
   return (
-    <Banner
-      tone="info"
-      className={className}
-      title={t('replies.banner', {
-        name,
-        answered: answers.answered || answers.replies.length,
-        total: Math.max(answers.total, answers.answered, answers.replies.length),
-        when: answers.latestAt ? relativeDate(answers.latestAt) : '',
-      })}
-      action={
-        <Button size="sm" leading={<MessageSquareReply className="size-4" />} onClick={onReview}>
-          {t('replies.review')}
-        </Button>
-      }
-    >
-      {t('replies.bannerNew', { count: answers.pending.length })}
-    </Banner>
+    <div data-tour="replies" className={className}>
+      <Banner
+        tone="info"
+        title={t('replies.banner', {
+          name,
+          answered: answers.answered || answers.replies.length,
+          total: Math.max(answers.total, answers.answered, answers.replies.length),
+          when: answers.latestAt ? relativeDate(answers.latestAt) : '',
+        })}
+        action={
+          <Button size="sm" leading={<MessageSquareReply className="size-4" />} onClick={onReview}>
+            {t('replies.review')}
+          </Button>
+        }
+      >
+        {t('replies.bannerNew', { count: answers.pending.length })}
+      </Banner>
+    </div>
   );
 }
 

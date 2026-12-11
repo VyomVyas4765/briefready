@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { analyzeStream } from '../../engine/analyzeClient';
 import { unmasker } from '../../lib/display';
+import { useTour } from '../../lib/tour';
 import { useBriefStore } from '../../state/briefStore';
 import { composeProfile, useSettings } from '../../state/settings';
 import { copyText } from '../review/QuestionsPanel';
@@ -60,6 +61,7 @@ export function ScopeGuard({ analysis }: { analysis: Analysis }) {
               variant="secondary"
               leading={<ShieldCheck className="size-4" />}
               onClick={agree}
+              data-tour="scope-agree"
             >
               {t('scope.agree')}
             </Button>
@@ -81,6 +83,7 @@ export function ScopeGuard({ analysis }: { analysis: Analysis }) {
             <Button
               onClick={() => setChecking(true)}
               leading={<MessageCircle className="size-4" />}
+              data-tour="scope-new"
             >
               {t('scope.newMessage')}
             </Button>
@@ -135,7 +138,8 @@ function VersionHistory({ versions }: { versions: readonly ScopeVersion[] }) {
   );
 }
 
-type Check = { diff: ScopeDiff; ai: 'pending' | 'done' | 'off' };
+/** `tour`: the guided tour shows the quick check only, so it never spends the AI's free quota. */
+type Check = { diff: ScopeDiff; ai: 'pending' | 'done' | 'off' | 'tour' };
 
 /** "New message from the client?": paste it, see what's new, changed or already agreed, and reply. */
 function CheckMessage({
@@ -172,8 +176,12 @@ function CheckMessage({
       forceRequest: true,
     });
     const diff = scopeDiff(version, quick, u);
-    setCheck({ diff, ai: 'pending' });
     setReply(draft(diff));
+    if (useTour.getState().on) {
+      setCheck({ diff, ai: 'tour' });
+      return;
+    }
+    setCheck({ diff, ai: 'pending' });
     stream.current = analyzeStream(
       input,
       { mode: analysis.mode, forceRequest: true },
@@ -235,30 +243,32 @@ function CheckMessage({
           maxRows={8}
         />
         <div>
-          <Button variant="secondary" disabled={!text.trim()} onClick={run}>
+          <Button variant="secondary" disabled={!text.trim()} onClick={run} data-tour="scope-check">
             {t('scope.check')}
           </Button>
         </div>
         {check && (
           <>
-            <p className="inline-flex items-center gap-2 text-sm text-text-muted" role="status">
-              {check.ai === 'pending' && <Spinner className="size-4" />}
-              {t(`scope.ai.${check.ai}`)}
-            </p>
-            <Group
-              title={t('scope.added', { count: check.diff.added.length })}
-              items={check.diff.added}
-            />
-            <Group
-              title={t('scope.changed', { count: check.diff.changed.length })}
-              items={check.diff.changed}
-              showWas
-            />
-            <Group
-              title={t('scope.already', { count: check.diff.agreed.length })}
-              items={check.diff.agreed}
-              muted
-            />
+            <div data-tour="scope-result" className="grid gap-4">
+              <p className="inline-flex items-center gap-2 text-sm text-text-muted" role="status">
+                {check.ai === 'pending' && <Spinner className="size-4" />}
+                {t(`scope.ai.${check.ai}`)}
+              </p>
+              <Group
+                title={t('scope.added', { count: check.diff.added.length })}
+                items={check.diff.added}
+              />
+              <Group
+                title={t('scope.changed', { count: check.diff.changed.length })}
+                items={check.diff.changed}
+                showWas
+              />
+              <Group
+                title={t('scope.already', { count: check.diff.agreed.length })}
+                items={check.diff.agreed}
+                muted
+              />
+            </div>
             <div className="grid gap-2 rounded-md bg-surface p-4">
               <TextArea
                 label={changes ? t('scope.replyLabel') : t('scope.replyNoChange')}

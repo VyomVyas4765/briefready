@@ -46,6 +46,10 @@ void ready.then(() => {
       <RouterProvider router={router} />
     </StrictMode>,
   );
+  // A link with ?tour=1 (from the README, say) opens the 90-second tour.
+  if (new URLSearchParams(window.location.search).has('tour')) {
+    void import('./lib/tour').then((tour) => tour.startTour());
+  }
   // In the extension's side panel: once the first screen's code has loaded, the panel's own loading screen
   // gives way.
   if (isEmbedded()) {

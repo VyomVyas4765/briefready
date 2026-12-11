@@ -41,7 +41,7 @@ export function TrustPage() {
   return (
     <article className="mx-auto grid max-w-content grid-cols-[minmax(0,1fr)] gap-10 px-(--margin) py-12 md:py-16">
       <PageTitle title="Trust report" />
-      <header className="grid max-w-[65ch] gap-4">
+      <header data-tour="trust" className="grid max-w-[65ch] gap-4">
         <h1 className="font-display-tight text-3xl md:text-4xl">Trust report</h1>
         <p className="text-lg text-text-muted">
           How BriefReady does on a labelled set of fictional client requests, analysed with the real
@@ -50,7 +50,12 @@ export function TrustPage() {
         </p>
       </header>
       {loaded.state === 'loading' && (
-        <div className="grid gap-4" role="status" aria-label="Loading the latest run">
+        <div
+          className="grid gap-4"
+          role="status"
+          aria-label="Loading the latest run"
+          data-tour-wait=""
+        >
           <SkeletonCard />
           <SkeletonCard />
         </div>
@@ -84,6 +89,7 @@ function Report({ data }: { data: TrustResponse }) {
     <>
       <section
         aria-labelledby="latest"
+        data-tour="trust-latest"
         className="grid gap-5 rounded-xl bg-bg p-5 shadow-card md:p-8"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">

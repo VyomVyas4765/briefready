@@ -565,7 +565,7 @@ export function ReviewPage() {
         </aside>
 
         {/* The piles and the questions */}
-        <div className="grid min-w-0 content-start gap-6">
+        <div data-tour="piles" className="grid min-w-0 content-start gap-6">
           <Tabs<View>
             label={t('review.piles')}
             value={!phone && pile === 'aids' ? 'confirmed' : pile}

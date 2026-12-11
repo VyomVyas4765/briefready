@@ -40,6 +40,6 @@ export function NavBar({
 /** A quiet nav link: muted text, a soft pill on hover, ink when it's the current page. */
 export const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   cx(
-    'inline-flex min-h-11 items-center rounded-md px-3.5 text-control font-medium transition-colors duration-150',
+    'inline-flex min-h-11 items-center rounded-md px-3.5 text-control font-medium whitespace-nowrap transition-colors duration-150',
     isActive ? 'text-text' : 'text-text-muted hover:bg-text/5 hover:text-text',
   );
