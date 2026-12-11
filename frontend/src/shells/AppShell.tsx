@@ -1,4 +1,4 @@
-import { ChevronLeft, Files, LayoutGrid, Plus, Settings } from 'lucide-react';
+import { ChevronLeft, ExternalLink, Files, LayoutGrid, Plus, Settings } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +21,7 @@ import { MAIN_CONTENT_ID, SkipLink } from '../components/SkipLink';
 import { Button } from '../components/ui/Button';
 import { IconButton } from '../components/ui/IconButton';
 import { cx } from '../lib/cx';
+import { isEmbedded } from '../lib/embed';
 import { LanguageSwitch } from './LanguageSwitch';
 import { NavBar, navLinkClass } from './NavBar';
 
@@ -59,6 +60,8 @@ export function AppShell() {
   const [shortcuts, setShortcuts] = useState(false);
   useAppShortcuts(setShortcuts);
   const clientMode = useBriefStore((s) => (s.analysis?.mode ?? s.run.request?.mode) === 'client');
+  // In the browser extension's side panel: the logo stays in the app, and the screen can move to a tab.
+  const [embedded] = useState(isEmbedded);
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg">
@@ -66,13 +69,14 @@ export function AppShell() {
       <SkipLink />
       <NavBar
         label={t('nav.primary')}
-        left={<Brand to="/" />}
+        left={<Brand to={embedded ? '/app' : '/'} />}
         center={
           step ? <StepIndicator current={step} hrefs={hrefs} clientMode={clientMode} /> : undefined
         }
         right={
           <>
             <LanguageSwitch />
+            {embedded && <OpenInTab />}
             <div className="hidden items-center gap-0.5 md:flex">
               <NavLink to="/app/briefs" className={navLinkClass}>
                 {t('nav.myBriefs')}
@@ -125,6 +129,27 @@ export function AppShell() {
         </Suspense>
       )}
     </div>
+  );
+}
+
+/**
+ * In the extension's side panel: this screen in a full browser tab. Briefs carry over (same site, same
+ * browser), so a brief started in the panel continues there.
+ */
+function OpenInTab() {
+  const { t } = useTranslation();
+  const { pathname, search, hash } = useLocation();
+  return (
+    <a
+      href={`${pathname}${search}${hash}`}
+      target="_blank"
+      rel="noopener"
+      aria-label={t('nav.openInTab')}
+      title={t('nav.openInTab')}
+      className="inline-grid size-11 shrink-0 place-items-center rounded-md text-text-muted transition-colors hover:bg-surface hover:text-text"
+    >
+      <ExternalLink aria-hidden="true" className="size-[18px]" />
+    </a>
   );
 }
 

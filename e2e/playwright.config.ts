@@ -8,7 +8,8 @@ import { defineConfig, devices } from '@playwright/test';
  *   npm run test:e2e -- --project=desktop
  *
  * Locally the browser is the installed Chrome; CI installs Playwright's Chromium. The phone projects use the
- * Pixel 7 and iPhone 14 screen, touch and user agent, emulated in Chromium.
+ * Pixel 7 and iPhone 14 screen, touch and user agent, emulated in Chromium. The browser extension's tests
+ * (extension.spec.ts) run once, in Playwright's Chromium, which they launch themselves with the extension.
  */
 const WEB = 4173;
 const API = 8788;
@@ -40,13 +41,20 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
+      testIgnore: /extension\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, ...chromium },
     },
-    { name: 'pixel-7', use: { ...devices['Pixel 7'], ...chromium } },
+    {
+      name: 'pixel-7',
+      testIgnore: /extension\.spec\.ts/,
+      use: { ...devices['Pixel 7'], ...chromium },
+    },
     {
       name: 'iphone-14',
+      testIgnore: /extension\.spec\.ts/,
       use: { ...devices['iPhone 14'], browserName: 'chromium', ...chromium },
     },
+    { name: 'extension', testMatch: /extension\.spec\.ts/ },
   ],
   webServer: [
     {

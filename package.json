@@ -7,7 +7,8 @@
   "workspaces": [
     "shared",
     "backend",
-    "frontend"
+    "frontend",
+    "extension"
   ],
   "engines": {
     "node": ">=24"

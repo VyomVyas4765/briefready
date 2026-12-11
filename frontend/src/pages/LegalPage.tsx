@@ -1,17 +1,28 @@
+import { Download } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { PageTitle } from '../components/PageTitle';
+import { Button } from '../components/ui/Button';
+import { Kbd } from '../components/ui/Kbd';
 
 const REPO_URL = 'https://github.com/VyomVyas4765/briefready';
-const UPDATED = '9 December 2026';
+const UPDATED = '11 December 2026';
+/** Built from extension/ with the site (frontend/plugins/extensionZip.ts). */
+const EXTENSION_ZIP = '/downloads/briefready-extension.zip';
 
-type Doc = { title: string; intro: ReactNode; sections: { heading: string; body: ReactNode }[] };
+type Doc = {
+  title: string;
+  intro: ReactNode;
+  /** A main action under the intro (the extension's download). */
+  action?: ReactNode;
+  sections: { heading: string; body: ReactNode }[];
+};
 
 /**
- * Privacy, Terms and About (docs/04 §5.9), in plain words. The privacy facts follow docs/02 §9 exactly; if
- * the data handling changes, this page changes with it.
+ * Privacy, Terms, About and the browser extension (docs/04 §5.9), in plain words. The privacy facts follow
+ * docs/02 §9 exactly; if the data handling changes, this page changes with it.
  */
-const DOCS: Record<'privacy' | 'terms' | 'about', Doc> = {
+const DOCS: Record<'privacy' | 'terms' | 'about' | 'extension', Doc> = {
   privacy: {
     title: 'Privacy policy',
     intro: (
@@ -86,6 +97,18 @@ const DOCS: Record<'privacy' | 'terms' | 'about', Doc> = {
               don't paste anything you wouldn't want a third party to see.
             </p>
           </>
+        ),
+      },
+      {
+        heading: 'The browser extension',
+        body: (
+          <p>
+            The extension for Chrome and Edge reads the text you select only when you choose “Check
+            with BriefReady” (or press its shortcut), and hands it to its side panel, which is this
+            site. It keeps the text only until the panel opens it, sends nothing itself, and has no
+            access to your pages otherwise. From there the text is handled exactly like pasted text.{' '}
+            <Link to="/extension">About the extension</Link>.
+          </p>
         ),
       },
       {
@@ -224,6 +247,109 @@ const DOCS: Record<'privacy' | 'terms' | 'about', Doc> = {
       },
     ],
   },
+  extension: {
+    title: 'BriefReady for Chrome and Edge',
+    intro: (
+      <>
+        Check a client's message where you read it: on WhatsApp Web, in Gmail or on any page. Select
+        it, right-click, and choose “Check with BriefReady”.
+      </>
+    ),
+    action: (
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Button asChild size="lg">
+          <a href={EXTENSION_ZIP} download>
+            <Download aria-hidden="true" className="size-[18px]" />
+            Download the extension
+          </a>
+        </Button>
+        <span className="text-sm text-text-muted">
+          Version 1.0.0 · zip, about 17 KB · also on{' '}
+          <a
+            href={`${REPO_URL}/releases`}
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-accent hover:underline"
+          >
+            GitHub
+          </a>
+        </span>
+      </div>
+    ),
+    sections: [
+      {
+        heading: 'Add it in a minute',
+        body: (
+          <>
+            <p>It isn't in the Chrome Web Store yet, so you add it yourself:</p>
+            <ol>
+              <li>
+                Download the zip and unzip it. You get a folder called{' '}
+                <strong>briefready-extension</strong>.
+              </li>
+              <li>
+                Type <code>chrome://extensions</code> in Chrome's address bar, or{' '}
+                <code>edge://extensions</code> in Edge.
+              </li>
+              <li>
+                Turn on <strong>Developer mode</strong> (top right in Chrome, on the left in Edge).
+              </li>
+              <li>
+                Click <strong>Load unpacked</strong> and choose the briefready-extension folder.
+              </li>
+              <li>
+                Pin BriefReady from the extensions menu (the puzzle piece) so its icon stays in the
+                toolbar.
+              </li>
+            </ol>
+          </>
+        ),
+      },
+      {
+        heading: 'Use it',
+        body: (
+          <ul>
+            <li>
+              <strong>Right-click:</strong> select a client's message, right-click and choose “Check
+              with BriefReady”. The side panel opens with the text in the box, line breaks and all.
+              Press Analyse request.
+            </li>
+            <li>
+              <strong>Keyboard:</strong> select the text and press <Kbd>Alt</Kbd> + <Kbd>Shift</Kbd>{' '}
+              + <Kbd>K</Kbd>. You can change the keys at <code>chrome://extensions/shortcuts</code>.
+            </li>
+            <li>
+              <strong>Toolbar:</strong> click the BriefReady icon to open the panel on a new brief.
+            </li>
+            <li>
+              Briefs you make in the panel are in My briefs on this site too, in the same browser.
+              The arrow at the top of the panel opens the same screen in a full tab. Recording a
+              voice note and live calls open in a tab, where the browser can ask for your
+              microphone.
+            </li>
+          </ul>
+        ),
+      },
+      {
+        heading: 'What it can see',
+        body: (
+          <>
+            <p>
+              Only the text you select, and only when you choose “Check with BriefReady” or press
+              its shortcut. It has no standing access to the pages you visit: the browser lets it
+              read a page just after you choose, and it reads only the selection.
+            </p>
+            <p>
+              The text goes straight into the side panel, which is this site. Nothing is sent
+              anywhere until you press Analyse request, and then contact details are hidden first,
+              as with pasted text (see the <Link to="/privacy">Privacy policy</Link>). The extension
+              sends nothing itself and keeps the selection only until the panel opens it.
+            </p>
+          </>
+        ),
+      },
+    ],
+  },
 };
 
 export function LegalPage({ page }: { page: keyof typeof DOCS }) {
@@ -234,11 +360,12 @@ export function LegalPage({ page }: { page: keyof typeof DOCS }) {
       <header className="grid gap-3">
         <h1 className="font-display-tight text-3xl md:text-hero">{doc.title}</h1>
         <p className="text-lg text-text-muted">{doc.intro}</p>
+        {doc.action && <div className="mt-3">{doc.action}</div>}
       </header>
       {doc.sections.map((section) => (
         <section
           key={section.heading}
-          className="grid gap-3 text-lg leading-relaxed [&_a]:font-medium [&_a]:text-accent [&_a:hover]:underline [&_li]:pl-1 [&_p+p]:mt-1 [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-2 [&_ul]:pl-6"
+          className="grid gap-3 text-lg leading-relaxed [&_a]:font-medium [&_a]:text-accent [&_a:hover]:underline [&_code]:rounded-xs [&_code]:bg-surface [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-base [&_li]:pl-1 [&_ol]:grid [&_ol]:list-decimal [&_ol]:gap-2 [&_ol]:pl-6 [&_p+p]:mt-1 [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-2 [&_ul]:pl-6"
         >
           <h2 className="font-display-tight text-2xl">{section.heading}</h2>
           {section.body}

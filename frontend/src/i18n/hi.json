@@ -25,6 +25,9 @@
     "menu": "मेन्यू",
     "back": "वापस",
     "github": "GitHub",
+    "extension": "ब्राउज़र एक्सटेंशन",
+    "openInTab": "नए टैब में खोलें",
+    "opensInTab": "(नए टैब में खुलेगा)",
     "contact": "संपर्क"
   },
   "ui": {

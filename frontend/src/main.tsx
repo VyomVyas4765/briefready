@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 import { setLanguage } from './i18n';
 import { keepApiWarm } from './lib/apiWake';
+import { announceEmbedReady, isEmbedded, rememberEmbed } from './lib/embed';
 import { captureInstallOffer } from './lib/install';
 import { router } from './routes';
 import { useSettings } from './state/settings';
@@ -12,6 +13,8 @@ import './styles/globals.css';
 keepApiWarm();
 // The browser's install offer fires once, early: catch it now so Home and Settings can offer it later.
 captureInstallOffer();
+// The browser extension's side panel opens the app with ?embed=1.
+rememberEmbed();
 
 // After a new release, a tab (or the installed app) still running the old one asks for files that no longer
 // exist, e.g. the PDF renderer, which loads on first use. Reload onto the new release instead of failing;
@@ -37,10 +40,23 @@ useSettings.subscribe((state, previous) => {
 
 // Kept minimal on purpose: motion, tooltips and toasts are set up by the shells that use them, so each page
 // only downloads what it needs.
-void ready.then(() =>
+void ready.then(() => {
   createRoot(container).render(
     <StrictMode>
       <RouterProvider router={router} />
     </StrictMode>,
-  ),
-);
+  );
+  // In the extension's side panel: once the first screen's code has loaded, the panel's own loading screen
+  // gives way.
+  if (isEmbedded()) {
+    const stop = router.subscribe((state) => {
+      if (!state.initialized) return;
+      stop();
+      announceEmbedReady();
+    });
+    if (router.state.initialized) {
+      stop();
+      announceEmbedReady();
+    }
+  }
+});

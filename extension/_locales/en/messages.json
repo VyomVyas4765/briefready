@@ -1,0 +1,15 @@
+{
+  "extName": { "message": "BriefReady" },
+  "extDescription": {
+    "message": "Check a client's request on any page: select it, right-click, and see what's confirmed, what's unclear and what's missing."
+  },
+  "actionTitle": { "message": "Open BriefReady" },
+  "menuCheck": { "message": "Check with BriefReady" },
+  "commandCheck": { "message": "Check the selected text with BriefReady" },
+  "panelOpening": { "message": "Opening BriefReady…" },
+  "panelSlow": {
+    "message": "BriefReady is taking a while to open. Check your connection, then try again."
+  },
+  "panelOffline": { "message": "You're offline. BriefReady opens here once you're back online." },
+  "panelRetry": { "message": "Try again" }
+}

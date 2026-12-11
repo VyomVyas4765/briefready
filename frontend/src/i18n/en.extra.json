@@ -452,6 +452,7 @@
     "choose": "Choose files",
     "chooseHint": "One voice note (opus, m4a, mp3, wav; up to 15 MB) or up to 10 screenshots (PNG, JPG, WebP; up to 6 MB each). You can also drop them here.",
     "record": "Record a voice note",
+    "recordInTab": "Record in a new tab",
     "stop": "Stop recording · {{time}}",
     "yourRecording": "Your recording · {{time}}",
     "screenshotAlt": "Screenshot {{n}}",

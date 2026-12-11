@@ -6,11 +6,11 @@ import {
   prepareChatInput,
   prepareTextInput,
 } from '@briefready/shared';
-import { ArrowRight, MessagesSquare, Mic, PhoneCall, X } from 'lucide-react';
+import { ArrowRight, ExternalLink, MessagesSquare, Mic, PhoneCall, X } from 'lucide-react';
 import type { KeyboardEvent } from 'react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { HighlightTextArea } from '../components/brief/HighlightTextArea';
 import { RecentBriefs } from '../components/brief/RecentBriefs';
 import { PageTitle } from '../components/PageTitle';
@@ -26,6 +26,7 @@ import { Spinner } from '../components/ui/Spinner';
 import { Banner } from '../components/ui/States';
 import { saveMedia } from '../db/db';
 import { readChatFile } from '../lib/chatImport';
+import { isEmbedded } from '../lib/embed';
 import type { PickedMedia } from '../lib/media';
 import { useOnline } from '../lib/useOnline';
 import type { SampleInfo } from '../lib/samples';
@@ -63,14 +64,20 @@ export function HomePage() {
   const [reading, setReading] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
   const [samples, setSamples] = useState<SampleInfo[]>([]);
-  const [media, setMedia] = useState<{ open: boolean; key: number; dropped: File[] | null }>({
-    open: false,
-    key: 0,
-    dropped: null,
+  // /app?media=1 (the extension panel's "Record in a new tab") opens the voice note sheet straight away.
+  const [params, setParams] = useSearchParams();
+  const [media, setMedia] = useState<{ open: boolean; key: number; dropped: File[] | null }>(() => {
+    const open = params.get('media') === '1';
+    return { open, key: open ? 1 : 0, dropped: null };
   });
+  useEffect(() => {
+    if (params.has('media')) setParams({}, { replace: true });
+  }, [params, setParams]);
   const openMedia = (dropped: File[] | null = null) =>
     setMedia((m) => ({ open: true, key: m.key + 1, dropped }));
   const dropArea = useRef<HTMLDivElement>(null);
+  // In the extension's side panel the microphone isn't available: the live call opens in a tab.
+  const [embedded] = useState(isEmbedded);
 
   useEffect(() => {
     void loadSampleIndex().then((all) => setSamples(all.filter((s) => s.featured)));
@@ -206,9 +213,15 @@ export function HomePage() {
             {t('home.mediaButton')}
           </Button>
           <Button asChild variant="secondary">
-            <Link to="/app/call">
+            <Link to="/app/call" {...(embedded && { target: '_blank', rel: 'noopener' })}>
               <PhoneCall aria-hidden="true" className="size-[18px]" />
               {t('home.callButton')}
+              {embedded && (
+                <>
+                  <ExternalLink aria-hidden="true" className="size-4 text-text-muted" />
+                  <span className="sr-only">{t('nav.opensInTab')}</span>
+                </>
+              )}
             </Link>
           </Button>
           <div className="ml-auto hidden md:block">

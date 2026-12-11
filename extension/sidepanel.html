@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BriefReady</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+    <script type="module" src="sidepanel.js"></script>
+  </head>
+  <body>
+    <!-- The app itself; clipboard and sharing are allowed so Copy and Share work inside the panel. -->
+    <iframe id="app" title="BriefReady" allow="clipboard-read; clipboard-write; web-share"></iframe>
+    <div id="status" class="status">
+      <img src="icons/128.png" alt="" width="56" height="56" />
+      <p id="status-text" role="status" aria-live="polite"></p>
+      <button id="retry" type="button" hidden></button>
+    </div>
+  </body>
+</html>

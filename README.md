@@ -92,6 +92,10 @@ client.
   option. The analysis itself, the welcome page, privacy, terms and the Trust report are in English
 - **My briefs**, 13 instant **examples** (one a Hinglish voice note), and **settings** (profile for exports, preferences, privacy, delete
   all data); everything is stored on the device
+- **Browser extension** for Chrome and Edge ([/extension](https://briefready-five-jade.vercel.app/extension)):
+  select a client's message on WhatsApp Web, in Gmail or on any page, right-click "Check with BriefReady" (or
+  press Alt+Shift+K), and a side panel opens BriefReady with the text ready to analyse, line breaks and all.
+  Briefs made in the panel are the same briefs as on the site; one tap opens the screen in a full tab
 - **Installable app** for phone and desktop, with offline use, sharing from WhatsApp on Android, and keyboard
   shortcuts
 
@@ -190,6 +194,9 @@ on built-in rules instead, so a brief always comes out.
   nothing is stored on the server, and the whole recording stays on your device.
 - **Voice notes and screenshots are sent only after you agree,** every time, to be turned into text; the server
   doesn't store them or log what they say, and the text is masked on your device before the analysis.
+- **The browser extension** reads only the text you select, only when you choose "Check with BriefReady", and
+  hands it to its side panel (this site) in the part of the address that never reaches a server; it sends
+  nothing itself and has no standing access to your pages.
 - **Briefs are stored in your browser** (IndexedDB). Only share links, and the answers a client sends through
   one, are stored on a server, and they are deleted after 7 days or when revoked. Only the device that made a
   link can read its answers.
@@ -199,13 +206,13 @@ on built-in rules instead, so a brief always comes out.
 
 ## Tests and quality
 
-| Check                                                             | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit, integration and component tests (Vitest)                    | 374 passing: engine 240, API 69, web app 65                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| End-to-end tests (Playwright: desktop Chrome, Pixel 7, iPhone 14) | 86 passing: core flows, the Hindi interface and a Hindi client copy answered in Hindi, the live call assistant, the scope-creep guard, the Trust report and "Not useful", chat import, voice notes and screenshots (consent first, quotes play their moment or outline their bubble), quick mode, client mode, the client version of the brief, persistence, share links, a client answering through a link (review, apply, undo), PDF, shortcuts, no sideways scrolling on phones, and axe on every route and the client's answer page |
-| Accessibility (axe-core)                                          | No violations on any route, desktop and phone                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Lighthouse, mobile profile (landing / Home)                       | Performance 91 / 83; accessibility, best practices and SEO 100                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| JavaScript before the page loads (gzip)                           | Home 196.9 KB (budget 200 KB), landing 143.5 KB; Hindi adds 13.6 KB, only when chosen                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Check                                                             | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit, integration and component tests (Vitest)                    | 402 passing: engine 240, API 69, web app 71, browser extension 22                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| End-to-end tests (Playwright: desktop Chrome, Pixel 7, iPhone 14) | 94 passing: core flows, the browser extension (loaded in Chromium: a selection opens in the side panel with its line breaks, is analysed there and continues in a tab; the microphone features open in a tab; offline; axe), the Hindi interface and a Hindi client copy answered in Hindi, the live call assistant, the scope-creep guard, the Trust report and "Not useful", chat import, voice notes and screenshots (consent first, quotes play their moment or outline their bubble), quick mode, client mode, the client version of the brief, persistence, share links, a client answering through a link (review, apply, undo), PDF, shortcuts, no sideways scrolling on phones, and axe on every route and the client's answer page |
+| Accessibility (axe-core)                                          | No violations on any route, desktop and phone                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Lighthouse, mobile profile (landing / Home)                       | Performance 91 / 83; accessibility, best practices and SEO 100                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| JavaScript before the page loads (gzip)                           | Home 197.7 KB (budget 200 KB), landing 143.8 KB; Hindi adds 13.7 KB, only when chosen                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 ### Eval results (2026-12-10, CI run with the real AI, 60 labelled requests)
 
@@ -260,6 +267,15 @@ Open http://localhost:5173/app to use it. Keyboard: Ctrl/⌘+Enter analyses, 1/2
 focused item, Ctrl/⌘+Shift+C copies the brief, ? lists them all. In development,
 http://localhost:5173/dev/components shows every interface component in its states.
 
+### The browser extension
+
+The extension lives in [`extension/`](extension/) (Manifest V3, plain JavaScript, no build step). To try it
+from the repository: open `chrome://extensions` (or `edge://extensions`), turn on Developer mode, click
+**Load unpacked** and choose the `extension` folder. It opens the live site; to use your local one, set
+`APP_URL` in `extension/config.js` to `http://localhost:5173`. `npm run build` also packs it as
+`frontend/dist/downloads/briefready-extension.zip`, which the site offers on `/extension` and the GitHub
+release carries. Its tests: `npm test -w extension` (unit) and the `extension` project of `npm run test:e2e`.
+
 ### Try the engine from the command line
 
 ```bash
@@ -279,6 +295,8 @@ npm run analyze:rules -- --all                               # every sample in d
 - **AI:** Google Gemini API through `@google/genai` (`gemini-3.6-flash` for extraction,
   `gemini-3.5-flash-lite` for the readers, `gemini-embedding-001` for meaning), with Groq
   (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`) as the fallback; model ids are set in the environment
+- **Browser extension:** Manifest V3 for Chrome and Edge (context menu, side panel, `activeTab` and
+  `scripting` to read only the selection), plain JavaScript modules
 - **Shared:** Zod schemas as the single source of truth for every type and API contract, and the pure
   TypeScript analysis engine (runs in the browser and in Node)
 - **Hosting:** Vercel (web), Render (API), MongoDB Atlas (share links)
@@ -295,9 +313,9 @@ npm run analyze:rules -- --all                               # every sample in d
 3. **Trust report and coaching (done):** a public, automatically re-run accuracy report
    ([/trust](https://briefready-five-jade.vercel.app/trust)), and coaching tips for every kind of flag.
 
-Extras, also done: the **live call assistant**, the **scope-creep guard** and the **Hindi interface** (with a
-Hindi client copy). Still to come: a **browser extension** (right-click "Check with BriefReady" on WhatsApp Web,
-Gmail or any page) and a **90-second guided tour** of the app.
+Extras, also done: the **live call assistant**, the **scope-creep guard**, the **Hindi interface** (with a
+Hindi client copy) and the **browser extension** (right-click "Check with BriefReady" on WhatsApp Web, Gmail or
+any page). Still to come: a **90-second guided tour** of the app.
 
 ## Disclosure
 

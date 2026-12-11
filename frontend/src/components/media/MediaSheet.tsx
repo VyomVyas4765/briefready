@@ -1,8 +1,9 @@
 import type { AnalysisInput, ScreenshotMessage } from '@briefready/shared';
 import { formatClock, prepareScreenshotInput, prepareVoiceInput } from '@briefready/shared';
-import { FileAudio, ImagePlus, Mic, Square } from 'lucide-react';
+import { ExternalLink, FileAudio, ImagePlus, Mic, Square } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isEmbedded } from '../../lib/embed';
 import type { MediaFailure, MediaProblem, PickedMedia } from '../../lib/media';
 import { canRecord, pickMedia, readScreenshot, transcribe, useRecorder } from '../../lib/media';
 import { useObjectUrls } from '../../lib/objectUrls';
@@ -150,7 +151,17 @@ export function MediaSheet({
                 >
                   {t('media.choose')}
                 </Button>
-                {canRecord() &&
+                {/* The extension's side panel can't ask for the microphone: recording opens in a tab. */}
+                {isEmbedded() ? (
+                  <Button asChild variant="secondary">
+                    <a href="/app?media=1" target="_blank" rel="noopener">
+                      <Mic aria-hidden="true" className="size-4" />
+                      {t('media.recordInTab')}
+                      <ExternalLink aria-hidden="true" className="size-4 text-text-muted" />
+                    </a>
+                  </Button>
+                ) : (
+                  canRecord() &&
                   (recording.state === 'recording' ? (
                     <Button
                       variant="danger"
@@ -167,7 +178,8 @@ export function MediaSheet({
                     >
                       {t('media.record')}
                     </Button>
-                  ))}
+                  ))
+                )}
               </div>
               <p className="text-sm text-text-muted">{t('media.chooseHint')}</p>
             </div>

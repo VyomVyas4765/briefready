@@ -1,0 +1,10 @@
+{
+  "name": "@briefready/extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BriefReady for Chrome and Edge: right-click selected text to check it in a side panel.",
+  "scripts": {
+    "test": "vitest run"
+  }
+}

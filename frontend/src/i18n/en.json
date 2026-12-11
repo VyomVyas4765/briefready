@@ -25,6 +25,9 @@
     "menu": "Menu",
     "back": "Back",
     "github": "GitHub",
+    "extension": "Browser extension",
+    "openInTab": "Open in a new tab",
+    "opensInTab": "(opens in a new tab)",
     "contact": "Contact"
   },
   "ui": {

@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
+import { extensionZip } from './plugins/extensionZip.ts';
 import { routePreload } from './plugins/routePreload.ts';
 
 export default defineConfig({
@@ -10,6 +11,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     routePreload(),
+    // The browser extension, packed for download from /extension.
+    extensionZip(),
     // Installable app (docs/01 F24): the app shell, fonts and the samples work offline, quick mode analyses
     // offline, and the installed app accepts text shared from WhatsApp and other apps (Android).
     VitePWA({
@@ -50,7 +53,8 @@ export default defineConfig({
         globIgnores: ['**/og-image.*', '**/exportPdf-*.js'],
         maximumFileSizeToCacheInBytes: 600 * 1024,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        // Downloads (the extension's zip) must come from the server, never as the app's page.
+        navigateFallbackDenylist: [/^\/api\//, /^\/downloads\//],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/assets/'),

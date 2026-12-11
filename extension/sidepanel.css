@@ -1,0 +1,88 @@
+/* The side panel's own screens (opening, offline) use the app's colours: white, ink text, ink-blue accent. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #1d2130;
+  --muted: #565b69;
+  --accent: #2446c7;
+  font-family:
+    'Hanken Grotesk',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    'Noto Sans Devanagari',
+    sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+#app {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.status {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: var(--bg);
+  text-align: center;
+  transition: opacity 200ms ease-out;
+}
+
+.status[data-state='ready'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Gone once faded: "display: grid" above would otherwise beat the hidden attribute. */
+.status[hidden] {
+  display: none;
+}
+
+.status img {
+  border-radius: 14px;
+}
+
+.status p {
+  max-width: 28ch;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.status button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.status button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status {
+    transition: none;
+  }
+}

@@ -653,6 +653,7 @@ const ROUTES = [
   '/app/settings',
   '/privacy',
   '/trust',
+  '/extension',
   '/no-such-page',
 ];
 for (const route of ROUTES) {

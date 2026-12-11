@@ -94,6 +94,9 @@ export function MarketingShell() {
             <Link to="/trust" className="hover:text-text">
               {t('nav.trust')}
             </Link>
+            <Link to="/extension" className="hover:text-text">
+              {t('nav.extension')}
+            </Link>
             <Link to="/terms" className="hover:text-text">
               {t('nav.terms')}
             </Link>
