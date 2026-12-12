@@ -18,6 +18,18 @@ const TONE: Record<Notice['kind'], BannerTone> = {
   sample: 'info',
 };
 
+/**
+ * Notices whose wording never changes are shown in the app's language. The others carry details from the
+ * request (its project types, what was skipped) and stay as the analysis wrote them, like its points.
+ */
+const FIXED_BODY: Partial<Record<Notice['kind'], string>> = {
+  sample: 'review.noticeBody.sample',
+  rules_mode: 'review.noticeBody.rules_mode',
+  very_short: 'review.noticeBody.very_short',
+  ready: 'review.noticeBody.ready',
+  injection_ignored: 'review.noticeBody.injection_ignored',
+};
+
 /** The analysis's notices as calm banners. Quick mode and samples get an action to run the full analysis. */
 export function Notices({
   notices,
@@ -79,9 +91,11 @@ export function Notices({
             : notice.kind === 'sample'
               ? t('review.sample')
               : undefined;
+        const key = FIXED_BODY[notice.kind];
+        const message = key ? t(key) : notice.message;
         return (
           <Banner key={notice.id} tone={TONE[notice.kind]} title={title} action={action}>
-            {title ? withoutLead(notice.message, title) : notice.message}
+            {title ? withoutLead(message, title) : message}
           </Banner>
         );
       })}

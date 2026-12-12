@@ -166,6 +166,13 @@
     "tryAgain": "Try full analysis again",
     "sample": "Sample",
     "runLive": "Run live analysis",
+    "noticeBody": {
+      "sample": "This is a sample request, analysed ahead of time so it opens instantly.",
+      "rules_mode": "Quick mode: the AI isn't available right now, so these results come from BriefReady's built-in rules. They may miss some nuance.",
+      "very_short": "Very little to go on: here's what to ask first.",
+      "ready": "This one's in good shape. Just a few small things to confirm.",
+      "injection_ignored": "This text contains instructions aimed at the AI. They were ignored."
+    },
     "notRequestArt": "Hmm…",
     "notRequestTitle": "This doesn't look like a project request.",
     "notRequestBody": "BriefReady works best with a message describing work you've been asked to do.",

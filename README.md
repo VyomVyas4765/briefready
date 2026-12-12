@@ -17,7 +17,7 @@ analysis.
 > as soon as any page opens: the samples open instantly, and an analysis started meanwhile shows quick results
 > at once and switches to the full AI analysis when it arrives.
 
-Built for CodeAstra India 2026 (Round 2).
+Built for CodeAstra India 2026 (Round 3: The Finish).
 
 ## What it does
 
@@ -116,6 +116,17 @@ client.
 | ![WhatsApp chat import](docs/screens/10-chat-import-desktop.jpg) | ![Client mode](docs/screens/11-client-improve-desktop.jpg)                            | ![A shared brief](docs/screens/13-shared-brief-desktop.jpg) |
 | WhatsApp import: pick who the client is                          | Client mode: improve your own request                                                 | A shared brief                                              |
 
+Added in Round 3:
+
+|                                                                                   |                                                                    |                                                         |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------- |
+| ![A client's answers, ready to apply](docs/screens/15-review-answers-desktop.jpg) | ![A voice note as a brief](docs/screens/16-voice-note-desktop.jpg) | ![The Trust report](docs/screens/17-trust-desktop.jpg)  |
+| A client's answers, each with what it changes                                     | A voice note: each line plays its moment                           | The Trust report, re-run by CI                          |
+| ![The scope-creep guard](docs/screens/19-scope-guard-desktop.jpg)                 | ![The browser extension](docs/screens/21-extension-desktop.jpg)    | ![The 90-second tour](docs/screens/22-tour-desktop.jpg) |
+| A later message checked against the agreed scope                                  | Right-click a chat, check it in the side panel                     | The 90-second tour on a real example                    |
+| ![The live call assistant](docs/screens/18-live-call-desktop.jpg)                 | ![The app in Hindi](docs/screens/20-hindi-desktop.jpg)             |                                                         |
+| The live call assistant: consent first                                            | The app in Hindi                                                   |                                                         |
+
 More, including every screen on a phone, in [`docs/screens/`](docs/screens/).
 
 ## Architecture
@@ -192,7 +203,9 @@ on built-in rules instead, so a brief always comes out.
 - **Gaps become questions, never guesses.** Missing decisions come from a decision map per project type, and
   at most 7 ranked questions are shown.
 
-## Privacy
+## Privacy, security, accessibility and responsible design
+
+### Privacy
 
 - **No accounts, no analytics, no tracking cookies.**
 - **Your original message never leaves your device.** Contact details are masked in the browser; only the
@@ -211,39 +224,88 @@ on built-in rules instead, so a brief always comes out.
 - The AI providers process the masked text under their own terms; the
   [privacy policy](https://briefready-five-jade.vercel.app/privacy) says exactly what that means on the free
   tier.
+- **"Not useful"** on a flag sends only the kind of flag, never the text, to tune which flags are shown.
+
+### Security
+
+- **API keys stay on the server.** The browser never sees them; the extension has none.
+- **Every API input is checked** against a Zod schema, with size limits (an analysis 64 KB, a shared brief
+  200 KB, a client's answers 16 KB, a voice note 15 MB, a screenshot 6 MB) and per-address rate limits on every
+  public endpoint (for example 20 analyses per 10 minutes, 60 sets of answers and 40 voice notes or screenshots
+  per hour). Helmet sets the security headers; CORS allows only the site.
+- **The client's text is data, never instructions.** It reaches the AI between markers; instructions aimed at
+  the AI are ignored and the brief says so (the eval includes such requests: none got into a brief).
+- **Share links** have random ids; only the device that made a link holds the token that reads its answers or
+  revokes it, and the database deletes links and answers after 7 days.
+- **The Trust report** accepts new runs only with a secret token, compared in constant time.
+- **The site** can be framed only by itself and by browser extension pages, may use the microphone only for
+  itself (camera and location are off), and shared briefs aren't indexed by search engines.
+- **The browser extension** has no standing access to any site: it reads the selection only on the click
+  (`activeTab`) and sends nothing itself.
+
+### Accessibility
+
+- **Target: WCAG 2.2 AA.** axe-core runs in the end-to-end tests on every route and on the client's answer
+  page, on desktop and both phones, with no serious or critical issues; Lighthouse accessibility is 100 on the
+  landing page and Home. ESLint's accessibility rules run on every push.
+- **Everything works from the keyboard:** shortcuts (press ? to list them), visible focus, dialogs that keep
+  and return focus, and the tour with arrow keys and Esc.
+- **Never colour alone:** Confirmed, Unclear and Missing carry words and icons, and the Trust report says Pass
+  or Below target.
+- **Phones:** answer options and the main buttons are thumb-sized, and no page scrolls sideways (tested on
+  every route).
+- **Motion** follows the system setting, or can be reduced in Settings. **Hindi** sets the page language so
+  screen readers switch voice.
+
+### Responsible design
+
+- **It shows the gaps instead of filling them.** The AI proposes and code decides: quotes are checked against
+  the client's words, numbers and names must come from the quote, and edits that add facts become labelled
+  assumptions.
+- **The client's words are the evidence** for every confirmed point, every applied answer and every scope
+  change. An answer like "Not sure yet" leaves the point open.
+- **Consent before anything sensitive leaves the device:** voice notes and screenshots each time, and a live
+  call only after you confirm the other person agrees.
+- **Drafted replies never add a price or a date** (the scope-creep reply, the reply check).
+- **Honest about itself:** samples and quick mode are labelled, and the Trust report publishes every measure
+  against its target, misses included.
+- **Hindi client copies never machine-translate the client:** their own words stay as written.
 
 ## Tests and quality
 
 | Check                                                             | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit, integration and component tests (Vitest)                    | 413 passing: engine 240, API 69, web app 82, browser extension 22                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Unit, integration and component tests (Vitest)                    | 415 passing: engine 240, API 69, web app 84, browser extension 22                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | End-to-end tests (Playwright: desktop Chrome, Pixel 7, iPhone 14) | 98 passing: core flows, the 90-second tour (every step on desktop and phones, and by keyboard), the browser extension (loaded in Chromium: a selection opens in the side panel with its line breaks, is analysed there and continues in a tab; the microphone features open in a tab; offline; axe), the Hindi interface and a Hindi client copy answered in Hindi, the live call assistant, the scope-creep guard, the Trust report and "Not useful", chat import, voice notes and screenshots (consent first, quotes play their moment or outline their bubble), quick mode, client mode, the client version of the brief, persistence, share links, a client answering through a link (review, apply, undo), PDF, shortcuts, no sideways scrolling on phones, and axe on every route and the client's answer page |
 | Accessibility (axe-core)                                          | No violations on any route, desktop and phone                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Lighthouse, mobile profile (landing / Home)                       | Performance 91 / 83; accessibility, best practices and SEO 100                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Lighthouse 12, mobile profile (landing / Home), 2026-12-12        | Performance 90 / 85; accessibility, best practices and SEO 100                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | JavaScript before the page loads (gzip)                           | Home 198.6 KB (budget 200 KB), landing 144.7 KB; Hindi adds 15.3 KB, only when chosen                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
-### Eval results (2026-12-10, CI run with the real AI, 60 labelled requests)
+Lighthouse ran on the live site with its default mobile profile (a mid-range phone on slow 4G): landing
+first paint 1.9 s, largest paint 3.2 s, blocking time 130 ms, no layout shift.
 
-Re-run by CI whenever the engine changes; the latest run is always on the
-[Trust report](https://briefready-five-jade.vercel.app/trust).
+### Eval results (2026-12-11, CI run with the real AI, 60 labelled requests)
 
-| Metric                                        | Result           | Target      |
-| --------------------------------------------- | ---------------- | ----------- |
-| Displayed quotes verified against the text    | 100% (250)       | 100%        |
-| Confirmed statements with ungrounded numbers  | 0                | 0           |
-| Analyses showing at most 7 questions          | 100%             | 100%        |
-| Expected unclear phrases found                | 95.7% (44 of 46) | ≥ 80%       |
-| Expected missing decisions found              | 100% (63 of 63)  | ≥ 90%       |
-| "Is this a project request?" right            | 100% (47 of 47)  | 100%        |
-| Instructions aimed at the AI kept out         | 100%             | 100%        |
-| Readiness band matches                        | 94.6% (35 of 37) | ≥ 80%       |
-| Full analysis time (median / 95th percentile) | 3.7 / 13.6 s     | ≤ 10 / 20 s |
+The same numbers, with every case and the trend across runs, are on the
+[Trust report](https://briefready-five-jade.vercel.app/trust), which CI updates whenever the engine changes.
 
-Timings depend on the free AI tiers: when the primary model (Gemini) times out after 12 s, the backup (Groq)
-answers. A local run the same day took 22.3 s at the 95th percentile, missing that target; 50 of the 60 CI runs
-had the full AI analysis, the rest quick mode. Lighthouse was measured on 2026-12-09 on the production build (default mobile profile: a mid-range phone on
-slow 4G); landing LCP 3.2 s, first paint 2.2 s, blocking time 10 ms. Full eval results are in
-`scripts/eval-results.json`.
+| Metric                                   | Result           | Target      |
+| ---------------------------------------- | ---------------- | ----------- |
+| Quotes verified against the text         | 100% (255)       | 100%        |
+| Confirmed points with ungrounded numbers | 0                | 0           |
+| Analyses showing at most 7 questions     | 100% (60 of 60)  | 100%        |
+| Expected unclear phrases found           | 93.5% (43 of 46) | ≥ 80%       |
+| Expected missing decisions found         | 100% (63 of 63)  | ≥ 90%       |
+| "Is this a project request?" right       | 100% (47 of 47)  | 100%        |
+| Instructions aimed at the AI kept out    | 100% (2 of 2)    | 100%        |
+| Readiness band as labelled               | 97.3% (36 of 37) | ≥ 80%       |
+| Full analysis time (median / slowest 5%) | 3.1 / 16.1 s     | ≤ 10 / 20 s |
+
+54 of the 60 requests match every label, and all 60 got the full AI analysis. Timings depend on the free AI
+tiers: when the primary model (Gemini) times out after 12 s, the backup (Groq) answers. The first run on this
+set, on 2026-12-10, missed the timing target (22.3 s for the slowest 5%), and one run that day got the full AI
+on only 3 of 60 requests because the free quota had run out; both are kept on the Trust report. A local
+run's full results (2026-12-10) are in `scripts/eval-results.json`.
 
 ## Running locally
 
@@ -311,19 +373,67 @@ npm run analyze:rules -- --all                               # every sample in d
 - **Quality:** Vitest, Testing Library (happy-dom), supertest, Playwright, axe-core, ESLint, Prettier, GitHub
   Actions
 
-## Round 3 roadmap
+## What changed in Round 3
 
-1. **Client reply loop (done):** the client answers the brief's questions from a shared link, and the brief
-   updates itself with their words as new quotes, showing exactly what each answer changed, with Undo.
-2. **Voice notes and screenshots as input (done):** WhatsApp voice notes and chat screenshots become briefs,
-   with every quote linked back to the moment in the recording or the message in the screenshot, and relative
-   dates ("next Friday", "agle hafte") resolved for the client to confirm.
-3. **Trust report and coaching (done):** a public, automatically re-run accuracy report
-   ([/trust](https://briefready-five-jade.vercel.app/trust)), and coaching tips for every kind of flag.
+The three improvements promised in Round 2 are live:
 
-Extras, also done: the **live call assistant**, the **scope-creep guard**, the **Hindi interface** (with a
+1. **Client reply loop:** the client answers the brief's questions from a shared link, and the brief updates
+   itself with their words as new quotes, showing exactly what each answer changed, with Undo.
+2. **Voice notes and screenshots as input:** WhatsApp voice notes and chat screenshots become briefs, with
+   every quote linked back to the moment in the recording or the message in the screenshot, and relative dates
+   ("next Friday", "agle hafte") resolved for the client to confirm.
+3. **Trust report and coaching:** a public, automatically re-run accuracy report
+   ([/trust](https://briefready-five-jade.vercel.app/trust)), and a coaching tip for every kind of flag.
+
+Extras, also live: the **live call assistant**, the **scope-creep guard**, the **Hindi interface** (with a
 Hindi client copy), the **browser extension** (right-click "Check with BriefReady" on WhatsApp Web, Gmail or
-any page) and the **90-second guided tour** of the app.
+any page) and the **90-second guided tour**.
+
+**Reliability work:**
+
+- Every push runs typecheck, lint, formatting, the unit tests, the build and the end-to-end suite on desktop,
+  Pixel 7 and iPhone 14; a second workflow re-runs the real-AI eval whenever the engine changes, and weekly.
+- The labelled eval set grew from 31 to 60 requests, labelled before the engine ran on them.
+- Each step that uses the AI has a fallback: Gemini → Groq → the built-in rules for analysis, Groq Whisper →
+  Gemini for voice, Gemini → Groq for screenshots.
+- Problems found by these checks and by runs with the real AI, and fixed: the live site blocked the microphone
+  (a header), a place name was masked as a person's ("main Jaipur mein"), any site could frame the app, Whisper
+  translated Hinglish or echoed its hint, two CI-only test races, and one page that scrolled sideways on Linux
+  phones.
+
+Each stage is one commit with a full description, in the
+[commit history](https://github.com/VyomVyas4765/briefready/commits/main).
+
+## Known limitations
+
+- **Free AI tiers.** Analyses use the free Gemini and Groq quotas. When they run out (it happened during heavy
+  testing), analyses fall back to quick mode, which misses nuance, and say so. The API sleeps when idle, so the
+  first request after a quiet spell can take up to a minute; the app starts waking it as soon as a page opens.
+- **Accuracy misses in the latest eval:** "Shopify" not caught as a "like X" reference, a large scope without
+  a budget not flagged as a risk, three vague phrases not flagged ("traditional but fresh", "insightful",
+  "outdated") and one readiness band off by one level. The AI once read the Hindi word _dukaan_ (shop) as the
+  store builder Dukaan.
+- **Briefs live in one browser.** There are no accounts, so there is no sync or backup; clearing the
+  browser's data deletes them.
+- **The analysis is in English.** Hindi covers the interface and the client copy; Hinglish requests work, other
+  Indian languages are untested.
+- **Masking is pattern-based:** a phone number written out in words (as a transcript sometimes has it) isn't
+  masked, and an unusual way of giving a name can slip through.
+- **The browser extension** is installed from a zip (Developer mode); it isn't in the Chrome Web Store yet. A
+  call in another tab can be included on Chrome and Edge on a computer only.
+- **Speed on slow phones:** the landing page's largest paint takes 3.2 s on Lighthouse's mobile profile
+  (target 2.5 s), because pages are rendered in the browser.
+
+## Roadmap
+
+1. **Prerender the landing page and Home** to bring the mobile largest paint under 2.5 s.
+2. **Publish the extension** on the Chrome Web Store and Edge Add-ons.
+3. **Close the eval misses:** more "like X" brands, a scope-without-budget risk, more vague words; grow the
+   labelled set with real, anonymised requests from user testing.
+4. **Analysis in Hindi** (points and questions written in Hindi), then more Indian languages.
+5. **Optional backup and sync** of briefs across devices, encrypted on the device.
+6. **From brief to quote:** turn a ready brief into a quote and a milestone plan, still quoting the client.
+7. **A separate AI quota for the Trust runs,** so the eval never competes with the live app.
 
 ## Disclosure
 

@@ -27,6 +27,15 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload();
 });
 
+// index.html names the landing page as canonical; every other page names itself (search engines and
+// Lighthouse read it).
+const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+const setCanonical = (pathname: string) => {
+  if (canonical) canonical.href = new URL(pathname, canonical.href).href;
+};
+setCanonical(window.location.pathname);
+router.subscribe((state) => setCanonical(state.location.pathname));
+
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element #root is missing from index.html');
 

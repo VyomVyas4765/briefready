@@ -661,6 +661,9 @@ for (const route of ROUTES) {
     await page.goto(route);
     // Not "networkidle": the app keeps a request open while it wakes the API.
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    // Each page names itself as canonical, not the landing page.
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(new URL(canonical!).pathname).toBe(route);
     await page.waitForTimeout(1200); // entrance animations settle before contrast is measured
     const results = await new AxeBuilder({ page }).analyze();
     const serious = results.violations
