@@ -355,7 +355,7 @@ const DOCS: Record<'privacy' | 'terms' | 'about' | 'extension', Doc> = {
 export function LegalPage({ page }: { page: keyof typeof DOCS }) {
   const doc = DOCS[page];
   return (
-    <article className="mx-auto grid w-full max-w-doc gap-8 px-(--margin) py-14 md:py-20">
+    <article className="mx-auto grid w-full max-w-doc grid-cols-[minmax(0,1fr)] gap-8 px-(--margin) py-14 md:py-20">
       <PageTitle title={doc.title} />
       <header className="grid gap-3">
         <h1 className="font-display-tight text-3xl md:text-hero">{doc.title}</h1>
@@ -365,7 +365,7 @@ export function LegalPage({ page }: { page: keyof typeof DOCS }) {
       {doc.sections.map((section) => (
         <section
           key={section.heading}
-          className="grid gap-3 text-lg leading-relaxed [&_a]:font-medium [&_a]:text-accent [&_a:hover]:underline [&_code]:rounded-xs [&_code]:bg-surface [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-base [&_li]:pl-1 [&_ol]:grid [&_ol]:list-decimal [&_ol]:gap-2 [&_ol]:pl-6 [&_p+p]:mt-1 [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-2 [&_ul]:pl-6"
+          className="grid gap-3 text-lg leading-relaxed [&_a]:font-medium [&_a]:text-accent [&_a:hover]:underline [&_code]:rounded-xs [&_code]:bg-surface [&_code]:[overflow-wrap:anywhere] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-base [&_li]:pl-1 [&_ol]:grid [&_ol]:list-decimal [&_ol]:gap-2 [&_ol]:pl-6 [&_p+p]:mt-1 [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-2 [&_ul]:pl-6"
         >
           <h2 className="font-display-tight text-2xl">{section.heading}</h2>
           {section.body}
