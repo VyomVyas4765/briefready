@@ -103,10 +103,10 @@ const DOCS: Record<'privacy' | 'terms' | 'about' | 'extension', Doc> = {
         heading: 'The browser extension',
         body: (
           <p>
-            The extension for Chrome and Edge reads the text you select only when you choose “Check
-            with BriefReady” (or press its shortcut), and hands it to its side panel, which is this
-            site. It keeps the text only until the panel opens it, sends nothing itself, and has no
-            access to your pages otherwise. From there the text is handled exactly like pasted text.{' '}
+            The extension reads the text you select only when you choose “Check with BriefReady” (or
+            press its shortcut), and hands it to its side panel, which is this site. It keeps the
+            text only until the panel opens it, sends nothing itself, and has no access to your
+            pages otherwise. From there the text is handled exactly like pasted text.{' '}
             <Link to="/extension">About the extension</Link>.
           </p>
         ),
