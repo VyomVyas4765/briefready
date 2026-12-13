@@ -57,6 +57,17 @@ describe('ExtractionOutputSchema', () => {
     expect(parsed.points[0]?.kind).toBe('other');
     expect(parsed.points[0]?.messageId).toBeUndefined();
   });
+  it('reads a missing or unknown vague-phrase category as "other", so an older answer still parses', () => {
+    const parsed = ExtractionOutputSchema.parse({
+      ...empty,
+      vaguePhrases: [
+        { phrase: 'classy', reason: 'taste', category: 'taste' },
+        { phrase: 'soon', reason: 'no date' },
+        { phrase: 'nice', reason: 'unclear', category: 'banana' },
+      ],
+    });
+    expect(parsed.vaguePhrases.map((v) => v.category)).toEqual(['taste', 'other', 'other']);
+  });
 });
 
 describe('verifyExtraction', () => {
@@ -121,6 +132,49 @@ describe('verifyExtraction', () => {
       match: 'fuzzy',
     });
     expect(result.points[0]).toMatchObject({ status: 'unclear', slotId: 'other', vague: true });
+  });
+
+  it('asks about a platform the AI read from a comparison, instead of confirming it', () => {
+    const store = prepareTextInput('Sell my kurtis online. Something simple like a Shopify store.');
+    const result = verifyExtraction(
+      {
+        ...empty,
+        points: [
+          point('like a Shopify store', 'Platform: Shopify', {
+            slotId: 'platform',
+            kind: 'platform',
+          }),
+        ],
+        vaguePhrases: [
+          { phrase: 'simple', reason: 'taste', messageId: undefined, category: 'taste' },
+        ],
+        likeReferences: [
+          { reference: 'Shopify', quote: 'like a Shopify store', messageId: undefined },
+        ],
+      },
+      store,
+    );
+    expect(result.points[0]).toMatchObject({ status: 'unclear', vague: true });
+    expect(result.points[0]?.flags).toContain('like_reference');
+    expect(result.extraPhrases.map((e) => [e.phrase, e.category])).toEqual([
+      ['like a Shopify store', 'reference'],
+      ['simple', 'taste'],
+    ]);
+  });
+
+  it('drops a platform the AI read from an everyday word ("dukaan" is a shop)', () => {
+    const platformFrom = (text: string, quote: string) =>
+      verifyExtraction(
+        {
+          ...empty,
+          points: [point(quote, 'Platform: Dukaan', { slotId: 'platform', kind: 'platform' })],
+        },
+        prepareTextInput(text),
+      ).points;
+    expect(platformFrom('Hamari dukaan ke liye website chahiye.', 'Hamari dukaan')).toEqual([]);
+    expect(platformFrom('Store Dukaan pe banana hai.', 'Store Dukaan pe banana hai')).toHaveLength(
+      1,
+    );
   });
 
   it('never turns an instruction aimed at the AI into a point', () => {
@@ -192,7 +246,12 @@ describe('verifyExtraction', () => {
           { itemId: 'not-an-item', stance: 'included', quote: 'Make it modern' },
         ],
         vaguePhrases: [
-          { phrase: 'modern', reason: 'Could mean the look or the tech', messageId: undefined },
+          {
+            phrase: 'modern',
+            reason: 'Could mean the look or the tech',
+            messageId: undefined,
+            category: 'taste',
+          },
         ],
         likeReferences: [],
       },
@@ -295,6 +354,18 @@ describe('guardAgreement', () => {
       lex,
     );
     expect(plain.severity).toBe('none');
+  });
+  it('keeps a taste or tone phrase the AI found unclear, even when readers agree', () => {
+    const guard = (category: 'taste' | 'tone' | 'quantity' | 'other') =>
+      guardAgreement(
+        { id: 'p1', phrase: 'classy vibe', span, context: '', slotId: 'visual_style', category },
+        agreed,
+        lex,
+      ).severity;
+    expect(guard('taste')).toBe('medium');
+    expect(guard('tone')).toBe('medium');
+    expect(guard('quantity')).toBe('none');
+    expect(guard('other')).toBe('none');
   });
 });
 

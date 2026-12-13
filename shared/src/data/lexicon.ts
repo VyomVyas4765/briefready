@@ -61,6 +61,17 @@ export interface CompiledLexicon {
 
 const cache = new WeakMap<Lexicon, CompiledLexicon>();
 
+/**
+ * Platform names that are also everyday words ("dukaan" is Hindi for shop): they mean the platform only when
+ * written as a name, with a capital letter.
+ */
+const EVERYDAY_WORD_PLATFORMS = new Set(['dukaan']);
+
+/** Whether this occurrence of a platform name, as written in the client's text, means the platform. */
+export function isPlatformMention(written: string): boolean {
+  return !EVERYDAY_WORD_PLATFORMS.has(written.toLowerCase()) || /^\p{Lu}/u.test(written);
+}
+
 export function compileLexicon(lexicon: Lexicon = defaultLexicon): CompiledLexicon {
   const cached = cache.get(lexicon);
   if (cached) return cached;

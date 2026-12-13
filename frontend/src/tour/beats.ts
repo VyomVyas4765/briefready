@@ -34,6 +34,10 @@ const BRIEF = `/app/brief/${TOUR_BRIEF}`;
 export const TOUR_ANSWERS: readonly Pick<ShareAnswer, 'questionId' | 'text' | 'choice'>[] = [
   { questionId: 'q-unclear-deadline', text: 'Yes, by then', choice: 0 },
   { questionId: 'q-missing-app_platforms', text: 'Both', choice: 2 },
+  {
+    questionId: 'q-missing-core_flows',
+    text: 'Book a class, track a workout and see their plan',
+  },
   { questionId: 'q-missing-budget', text: 'Above ₹50,000', choice: 3 },
   {
     questionId: 'q-unclear-reference_sites',

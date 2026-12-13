@@ -53,13 +53,13 @@ describe('the example the tour walks through', () => {
 
   it('takes every simulated answer, and readiness goes up a band', () => {
     const link = simulatedLink(sample, Date.parse('2026-12-11T10:00:00Z'));
-    expect(link.answers.answers).toHaveLength(4);
+    expect(link.answers.answers).toHaveLength(5);
     expect(link.answers.answers.at(-1)!.at < '2026-12-11T10:00:00.000Z').toBe(true);
     const { analysis, changes } = applyReplies(
       sample,
       toReplies(link.shareId, link.answers.answers),
     );
-    expect(changes).toHaveLength(4);
+    expect(changes).toHaveLength(5);
     expect(sample.readiness).toMatchObject({ score: 27, band: 'not_ready' });
     expect(analysis.readiness.score).toBeGreaterThan(sample.readiness.score! + 15);
     expect(analysis.readiness.band).not.toBe('not_ready');

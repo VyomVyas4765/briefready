@@ -58,9 +58,14 @@ function coverageScore(
   return Math.max(0, Math.min(100, Math.round(100 * coverage) - 10 * Math.min(contradictions, 3)));
 }
 
+/** Core decisions of this weight are the top priorities: without them, nobody can quote. */
+const TOP_WEIGHT = 5;
+
 /**
  * Readiness = weighted coverage of the relevant slots (core slots, plus extra slots that are mentioned),
  * minus 10 per contradiction (max 3). Assumptions count as not confirmed.
+ * The band is "almost" or "ready" only when every top-priority core decision (budget, deadline, pages…) is at
+ * least mentioned: details elsewhere can't make up for a missing budget.
  */
 export function deriveReadiness(args: {
   points: readonly Point[];
@@ -78,7 +83,17 @@ export function deriveReadiness(args: {
       !args.dismissed.has(slotId) && (ctx.tierOf.get(slotId) === 'core' || states.has(slotId)),
   );
   const score = coverageScore(states, relevant, ctx, args.contradictions);
-  const band: Readiness['band'] = score < 50 ? 'not_ready' : score < 80 ? 'almost' : 'ready';
+  const topMissing = relevant.some((slotId) => {
+    const state = states.get(slotId);
+    return (
+      ctx.tierOf.get(slotId) === 'core' &&
+      (ctx.maps.slots[slotId]?.weight ?? 2) >= TOP_WEIGHT &&
+      state !== 'confirmed' &&
+      state !== 'unclear'
+    );
+  });
+  const band: Readiness['band'] =
+    score < 50 || topMissing ? 'not_ready' : score < 80 ? 'almost' : 'ready';
 
   const drivers = relevant
     .filter((slotId) => ctx.tierOf.get(slotId) === 'core' && states.get(slotId) !== 'confirmed')

@@ -75,6 +75,7 @@ function syntheticExtraction(user: string): ExtractionOutput {
     vaguePhrases: analysis.aids.loadedWords.map((word) => ({
       phrase: word.term,
       reason: word.why,
+      category: 'taste' as const,
       messageId: undefined,
     })),
     likeReferences: analysis.aids.likeRefs.map((ref) => ({

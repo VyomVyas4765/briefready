@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import {
   ENGINE,
   ReaderOutputSchema,
+  type VagueCategory,
   applyAmbiguities,
   blockedSpans,
   buildAmbiguity,
@@ -48,7 +49,12 @@ export async function runGapSimulator(args: {
   input: AnalysisInput;
   highlights: readonly Highlight[];
   points: readonly Point[];
-  extraPhrases: readonly { phrase: string; span: Span; slotId?: string }[];
+  extraPhrases: readonly {
+    phrase: string;
+    span: Span;
+    slotId?: string;
+    category?: VagueCategory;
+  }[];
   embeddingCache: LRUCache<string, number[]>;
   timeouts: { reader: number; embed: number };
   signal?: AbortSignal;

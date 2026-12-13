@@ -10,10 +10,11 @@ import {
   type Lexicon,
 } from '../data';
 import { clientScopes } from '../derive/context';
-import { compileLexicon } from '../data/lexicon';
+import { compileLexicon, isPlatformMention } from '../data/lexicon';
 import { blockedSpans } from '../rules/extractors';
+import { findLikeRefs } from '../rules/likeRefs';
 import { messageAt, slotDefaults } from '../rules/points';
-import type { ExtractionOutput } from '../schemas/llm';
+import type { ExtractionOutput, VagueCategory } from '../schemas/llm';
 import { findAll, overlaps } from '../text/terms';
 import type {
   AnalysisInput,
@@ -32,7 +33,7 @@ export interface VerifiedExtraction {
   contradictions: Contradiction[];
   inclusions: InclusionState[];
   /** Vague phrases and "like X" references the AI found, located in the text (Gap Simulator candidates). */
-  extraPhrases: { phrase: string; span: Span; slotId?: string }[];
+  extraPhrases: { phrase: string; span: Span; slotId?: string; category?: VagueCategory }[];
   projectTypes: ProjectTypeGuess[];
   isProjectRequest: boolean;
   injectionDetected: boolean;
@@ -69,6 +70,8 @@ function iou(a: Span, b: Span): number {
   return union ? shared / union : 0;
 }
 
+const PLATFORM_SLOTS = new Set(['platform', 'store_platform', 'app_platforms']);
+
 export function verifyExtraction(
   output: ExtractionOutput,
   input: AnalysisInput,
@@ -80,6 +83,10 @@ export function verifyExtraction(
   const text = input.masked;
   const scopes = clientScopes(input);
   const blocked = blockedSpans(text, scopes, lex);
+  // Names said inside a "like X": "like a Shopify store" doesn't settle the platform.
+  const likeNames = scopes.flatMap((scope) =>
+    findLikeRefs(text, lex, scope).map((ref) => ref.refSpan),
+  );
   const isChat = input.kind === 'chat';
   const messages = input.messages;
 
@@ -126,6 +133,11 @@ export function verifyExtraction(
     }
     found = trimLongQuote(found, proposed.statement, lexicon);
     if (ONLY_TOKENS_OR_PUNCTUATION.test(found.text)) continue; // contact details are never requirements
+    // "Hamari dukaan" is a shop, not the store builder Dukaan: a platform must be named as one.
+    if (proposed.kind === 'platform' || PLATFORM_SLOTS.has(slotId)) {
+      const named = findAll(lex.platforms, found.text);
+      if (named.length && !named.some((match) => isPlatformMention(match.text))) continue;
+    }
 
     const check = ground(proposed.statement, [found.text], lexicon);
     let statement = proposed.statement;
@@ -170,6 +182,16 @@ export function verifyExtraction(
       point.status = 'unclear';
       point.vague = true;
       point.flags.push(slotId === 'budget' ? 'no_amount' : 'no_date');
+    }
+    // Built on it, or only like it? A platform named in a like-reference stays open.
+    if (
+      point.status === 'confirmed' &&
+      (point.kind === 'platform' || PLATFORM_SLOTS.has(slotId)) &&
+      likeNames.some((span) => overlaps(span, found!.span))
+    ) {
+      point.status = 'unclear';
+      point.vague = true;
+      point.flags.push('like_reference');
     }
     if (originalStatement) point.originalStatement = originalStatement;
 
@@ -235,7 +257,12 @@ export function verifyExtraction(
   for (const like of output.likeReferences) {
     const found = locate(like.quote, like.messageId);
     if (found)
-      extraPhrases.push({ phrase: found.text, span: found.span, slotId: 'reference_sites' });
+      extraPhrases.push({
+        phrase: found.text,
+        span: found.span,
+        slotId: 'reference_sites',
+        category: 'reference',
+      });
   }
   for (const vague of output.vaguePhrases) {
     const found = locate(vague.phrase, vague.messageId);
@@ -245,8 +272,8 @@ export function verifyExtraction(
       covering?.slotId ?? lex.loadedByTerm.get(found.text.toLowerCase())?.slotHint ?? undefined;
     extraPhrases.push(
       slotId
-        ? { phrase: found.text, span: found.span, slotId }
-        : { phrase: found.text, span: found.span },
+        ? { phrase: found.text, span: found.span, slotId, category: vague.category }
+        : { phrase: found.text, span: found.span, category: vague.category },
     );
   }
 

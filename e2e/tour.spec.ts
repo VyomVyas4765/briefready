@@ -69,18 +69,18 @@ test('E23 the 90-second tour: landing → every step on the real screens → you
 
   await next(card);
   card = await step(page, 'Your client answers');
-  await expect(page.getByText(/^Your client answered 4 of 7 questions/)).toBeVisible();
+  await expect(page.getByText(/^Your client answered 5 of 7 questions/)).toBeVisible();
   await next(card);
   card = await step(page, 'See what each answer changes');
   await expect(page.getByRole('dialog', { name: "Your client's answers" })).toContainText(
-    'Readiness 27 → 51',
+    'Readiness 27 → 60',
   );
   await expect(card.getByRole('button', { name: 'Apply all' })).toBeVisible();
   await next(card);
   card = await step(page, 'Readiness goes up');
-  await expect(card).toContainText('readiness went from 27 to 51');
+  await expect(card).toContainText('readiness went from 27 to 60');
   // Applied with the card up: the gauge counts up to the new score.
-  await expect(gauge(page, 51)).toBeVisible();
+  await expect(gauge(page, 60)).toBeVisible();
 
   await next(card);
   card = await step(page, 'Agree the scope once');
@@ -140,13 +140,13 @@ test('E24 the tour by keyboard (from a ?tour=1 link): arrows, Back, Tab stays in
     await page.keyboard.press('ArrowRight');
     card = await step(page, name);
   }
-  await expect(gauge(page, 51)).toBeVisible();
+  await expect(gauge(page, 60)).toBeVisible();
 
   // Back to the answers: they're waiting again, as they were at that step.
   await page.keyboard.press('ArrowLeft');
   card = await step(page, 'See what each answer changes');
   await expect(page.getByRole('dialog', { name: "Your client's answers" })).toContainText(
-    'Readiness 27 → 51',
+    'Readiness 27 → 60',
   );
   for (let i = 0; i < 5; i++) {
     await page.keyboard.press('Tab');

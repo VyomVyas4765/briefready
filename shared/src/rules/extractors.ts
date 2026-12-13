@@ -4,7 +4,7 @@
  */
 import { decisionMaps as defaultMaps, type DecisionMaps } from '../data';
 import { scoreProjectTypes } from './projectType';
-import type { CompiledLexicon } from '../data/lexicon';
+import { isPlatformMention, type CompiledLexicon } from '../data/lexicon';
 import { findDates, findMoney, isIdiomatic } from './scan';
 import { findLikeRefs } from './likeRefs';
 import { clauses, enclosing, sentences } from '../text/clauses';
@@ -349,18 +349,26 @@ export function extractRulePoints(ctx: ExtractContext): Point[] {
   }
 
   // ── Platforms (how it's built, or which phones). ──
+  // Named inside a "like X" ("like a Shopify store"), a platform is a reference: built on it, or only like it?
+  const likeNames = scopes.flatMap((scope) =>
+    findLikeRefs(text, lex, scope).map((ref) => ref.refSpan),
+  );
   const seenPlatforms = new Set<string>();
   for (const match of inScope(lex.platforms)) {
     const lower = match.text.toLowerCase();
     if (NOT_BUILD_PLATFORMS.has(lower) || seenPlatforms.has(lower)) continue;
+    if (!isPlatformMention(match.text)) continue;
     seenPlatforms.add(lower);
     const name = lex.platformByLower.get(lower) ?? match.text;
     const phone = PHONE_PLATFORMS.has(lower) && ctx.relevantSlots.has('app_platforms');
+    const likened = likeNames.some((span) => overlaps(span, match));
     add({
       kind: 'platform',
       slotId: phone ? 'app_platforms' : 'platform',
-      status: 'confirmed',
-      statement: `Platform: ${name}`,
+      status: likened ? 'unclear' : 'confirmed',
+      statement: likened
+        ? `Whether it should be built on ${name}, or only be like it, isn't said yet`
+        : `Platform: ${name}`,
       span: clauseOf(match),
     });
   }

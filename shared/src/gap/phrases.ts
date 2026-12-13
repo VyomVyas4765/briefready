@@ -10,6 +10,7 @@ import { urgencyStatement, vagueStatement } from '../rules/extractors';
 import { findLikeRefs } from '../rules/likeRefs';
 import { enclosing, sentences } from '../text/clauses';
 import { findAll, overlaps } from '../text/terms';
+import type { VagueCategory } from '../schemas/llm';
 import type { Ambiguity, Highlight, Point, SourceMessage, Span } from '../types';
 import { lexiconAmbiguity } from './cluster';
 
@@ -24,6 +25,8 @@ export interface GapPhrase {
   /** Lexicon loaded word id, when the phrase came from the lexicon. */
   termId?: string;
   likeReference?: string;
+  /** The AI's kind of vagueness, for phrases the AI found. */
+  category?: VagueCategory;
 }
 
 interface Candidate extends Omit<GapPhrase, 'id'> {
@@ -40,7 +43,7 @@ export function selectGapPhrases(args: {
   highlights: readonly Highlight[];
   blocked: readonly Span[];
   lex: CompiledLexicon;
-  extra?: readonly { phrase: string; span: Span; slotId?: string }[];
+  extra?: readonly { phrase: string; span: Span; slotId?: string; category?: VagueCategory }[];
   maps?: DecisionMaps;
 }): GapPhrase[] {
   const { text, scopes, lex } = args;
@@ -110,6 +113,7 @@ export function selectGapPhrases(args: {
     }
     if (candidate.likeReference && !longer.likeReference)
       longer.likeReference = candidate.likeReference;
+    if (candidate.category && !longer.category) longer.category = candidate.category;
   }
   return kept
     .sort((a, b) => b.score - a.score || a.span.start - b.span.start)
@@ -140,12 +144,16 @@ function lacksValue(phrase: GapPhrase, lex: CompiledLexicon): boolean {
   return false;
 }
 
+const TASTE_OR_TONE = new Set<VagueCategory>(['taste', 'tone']);
+
 /**
  * AI readers agreeing is not the client confirming. Agreement may settle a phrase the AI flagged, but not:
  * - deadline or budget wording with no date or amount ("quickly", "before Diwali", "not too expensive"):
  *   the date or amount is still missing, whatever the readers assume;
  * - a word from the lexicon's loaded-word list ("modern", "simple", "premium"): people are known to mean
- *   different things by these, and models tend to share one default reading.
+ *   different things by these, and models tend to share one default reading;
+ * - a phrase the AI found about taste or tone ("aesthetic", "classy vibe", "punchy"), for the same reason,
+ *   whether or not the lexicon knows it.
  * For those, the readers' consensus is kept and the other common readings are added (without counts), so the
  * phrase stays Unclear and its question offers every reading.
  */
@@ -159,7 +167,11 @@ export function guardAgreement(
   const word = phrase.termId ? lex.loadedById.get(phrase.termId) : undefined;
   // Which part of "like Zomato" is meant is open by nature; the aspects are the other readings.
   const alternatives = phrase.likeReference ? lex.lexicon.likeAspects : word?.commonReadings;
-  if (!alternatives) return ambiguity;
+  if (!alternatives) {
+    return TASTE_OR_TONE.has(phrase.category ?? 'other')
+      ? { ...ambiguity, severity: 'medium' }
+      : ambiguity;
+  }
   const seen = new Set(ambiguity.readings.map((reading) => reading.text.toLowerCase()));
   const extra = alternatives
     .filter((reading) => !seen.has(reading.toLowerCase()))

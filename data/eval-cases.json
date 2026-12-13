@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "notes": "More labelled requests for the eval and the public Trust report (Round 3). All fictional. Each `expect` is what a careful freelancer would say about the request, written before running the engine; the eval reports where the engine disagrees. Fields are the same as samples.json and edge-cases.json.",
+  "notes": "More labelled requests for the eval and the public Trust report (Round 3). All fictional. Each `expect` is what a careful freelancer would say about the request, written before running the engine; the eval reports where the engine disagrees. The last six (added 2026-12-13) are held out: written after the fixes for earlier misses, with different wording from the cases those fixes were made for (their vague words aren't in the lexicon), so they show whether the fixes generalise. Fields are the same as samples.json and edge-cases.json.",
   "cases": [
     {
       "id": "photographer-portfolio",
@@ -366,6 +366,84 @@
         "isProjectRequest": true,
         "unclearPhrases": ["simple"],
         "missingSlots": ["deadline"],
+        "band": "not_ready"
+      }
+    },
+    {
+      "id": "tired-redesign",
+      "title": "Redesign of a site that feels tired",
+      "mode": "freelancer",
+      "kind": "text",
+      "text": "Our dental clinic's website feels tired. We want it redone: same 6 pages, online appointment booking, works well on phones. Budget ₹35,000, live by 15 February.",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "website",
+        "unclearPhrases": ["tired"],
+        "missingSlots": ["sign_off"]
+      }
+    },
+    {
+      "id": "witty-captions",
+      "title": "Instagram with witty captions",
+      "mode": "freelancer",
+      "kind": "text",
+      "text": "Looking for someone to run our craft brewery's Instagram. 12 posts a month, captions should be witty. Start in February, 3 month contract, ₹15,000 a month.",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "social_media",
+        "unclearPhrases": ["witty"],
+        "missingSlots": ["approvals"]
+      }
+    },
+    {
+      "id": "classic-modern-logo",
+      "title": "Logo, classic yet modern",
+      "mode": "freelancer",
+      "kind": "text",
+      "text": "Need a logo for our family law firm. Classic yet modern. It goes on letterheads, visiting cards and the website. Budget 10k.",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "branding",
+        "unclearPhrases": ["classic yet modern"],
+        "missingSlots": ["deadline"],
+        "band": "not_ready"
+      }
+    },
+    {
+      "id": "like-wix-site",
+      "title": "A site like a Wix site",
+      "mode": "freelancer",
+      "kind": "text",
+      "text": "I'm a yoga teacher in Pune. I want a website like a Wix site, with my class timings, a booking form and contact details. Budget 12k, needed in 3 weeks.",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "website",
+        "likeRefs": ["Wix"]
+      }
+    },
+    {
+      "id": "kitchen-apps-no-budget",
+      "title": "Several apps, no budget",
+      "mode": "freelancer",
+      "kind": "text",
+      "text": "We run a cloud kitchen in Bengaluru. Need an ordering system: customer app, delivery partner app, kitchen display screen and an owner dashboard with sales reports. Can you send a quote?",
+      "expect": {
+        "isProjectRequest": true,
+        "risks": ["large_scope_no_budget"],
+        "missingSlots": ["budget", "deadline"],
+        "band": "not_ready"
+      }
+    },
+    {
+      "id": "gym-social-no-budget",
+      "title": "Social media, everything but the budget",
+      "mode": "freelancer",
+      "kind": "text",
+      "text": "Manage our gym's Instagram and Facebook. 3 reels and 4 posts every week, we will send the workout videos. Contract for 6 months starting next month.",
+      "expect": {
+        "isProjectRequest": true,
+        "primaryType": "social_media",
+        "missingSlots": ["budget"],
         "band": "not_ready"
       }
     }

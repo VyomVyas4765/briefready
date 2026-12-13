@@ -85,6 +85,6 @@ export function deriveNotices(args: {
     );
     add('mixed_types', `This request covers more than one kind of project: ${labels.join(' + ')}.`);
   }
-  if (args.readiness.score !== null && args.readiness.score >= 80) add('ready', NOTICE_TEXT.ready);
+  if (args.readiness.band === 'ready') add('ready', NOTICE_TEXT.ready);
   return notices;
 }

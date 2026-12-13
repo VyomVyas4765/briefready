@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { buildExtractionPrompt, buildReaderPrompt, stripMarkers } from '../src/engine/prompts';
+import {
+  EXTRACTION_SCHEMA,
+  EXTRACTION_SYSTEM,
+  buildExtractionPrompt,
+  buildReaderPrompt,
+  stripMarkers,
+} from '../src/engine/prompts';
 import { GroqAdapter } from '../src/llm/groq';
 import { LlmError, type GenerateJsonArgs, type LlmAdapter } from '../src/llm/LlmAdapter';
 import { ResilientLlm } from '../src/llm/resilient';
-import { decisionMaps, prepareTextInput } from '@briefready/shared';
+import { VAGUE_CATEGORIES, decisionMaps, prepareTextInput } from '@briefready/shared';
 
 const args: GenerateJsonArgs = {
   role: 'extract',
@@ -50,7 +56,23 @@ describe('prompts', () => {
     ]);
     expect(reader.user).toContain('- p1: "modern" — "Build a modern site"');
   });
+
+  it('asks for a category on each vague phrase, from the same list the parser reads', () => {
+    const vague = (EXTRACTION_SCHEMA.properties as Record<string, { items: JsonObject }>)
+      .vaguePhrases!.items;
+    expect(vague.required).toContain('category');
+    expect((vague.properties as Record<string, { enum: string[] }>).category!.enum).toEqual([
+      ...VAGUE_CATEGORIES,
+    ]);
+    for (const category of VAGUE_CATEGORIES) expect(EXTRACTION_SYSTEM).toContain(`"${category}"`);
+  });
+
+  it('tells the AI that a platform named in a comparison is a reference, not a choice', () => {
+    expect(EXTRACTION_SYSTEM).toMatch(/platform named inside a\s+comparison[^.]*is a reference/);
+  });
 });
+
+type JsonObject = Record<string, unknown>;
 
 describe('Groq adapter', () => {
   it('asks for best-effort JSON schema output, without length limits', async () => {

@@ -175,20 +175,34 @@ export function deriveRisks(args: {
   }
 
   const states = slotStates(points);
-  // Scope size: confirmed features, plus each page named in a page list ("Pages: Home, About" counts 2).
-  const scopeSize = points
-    .filter(
-      (point) =>
-        point.status === 'confirmed' && (point.kind === 'feature' || point.kind === 'page'),
-    )
+  // Scope size: features, each page named in a page list ("Pages: Home, About" counts 2), and each deliverable
+  // after the first ("a customer app, a driver app and an admin dashboard" is three things to build).
+  // The AI may group things in one point ("a full platform", "live tracking, payments and reports"), so the
+  // counts are never lower than the rules' own: one deliverable per project type, and each lexicon feature
+  // named in the client's words.
+  const confirmed = points.filter((point) => point.status === 'confirmed');
+  const deliverables = Math.max(
+    confirmed.filter((point) => point.kind === 'deliverable').length,
+    ctx.types.filter((type) => type !== 'other').length,
+  );
+  const featurePoints = confirmed.filter((point) => point.kind === 'feature').length;
+  const namedFeatures = new Set(
+    scoped(ctx, ctx.lex.features)
+      .filter((span) => inScopes(ctx, span))
+      .map(
+        (span) => ctx.lex.featureByTerm.get(termOf(span).toLowerCase().replace(/\s+/g, ' '))?.id,
+      ),
+  );
+  namedFeatures.delete(undefined);
+  const pages = confirmed
+    .filter((point) => point.kind === 'page')
     .reduce(
       (size, point) =>
-        size +
-        (point.kind === 'page' && point.statement.startsWith('Pages:')
-          ? point.statement.split(',').length
-          : 1),
+        size + (point.statement.startsWith('Pages:') ? point.statement.split(',').length : 1),
       0,
     );
+  const scopeSize =
+    Math.max(featurePoints, namedFeatures.size) + pages + Math.max(0, deliverables - 1);
   if (states.get('deadline') !== 'confirmed') {
     const urgent = scoped(ctx, ctx.lex.urgency).find((span) => inScopes(ctx, span));
     if (urgent) {

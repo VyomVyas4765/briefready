@@ -4,7 +4,7 @@
  * treated as data; only masked text and the catalogues are ever sent.
  */
 import type { DecisionMaps, InclusionItem, Mode, ProjectTypeGuess } from '@briefready/shared';
-import { PointKindSchema, ProjectTypeIdSchema } from '@briefready/shared';
+import { PointKindSchema, ProjectTypeIdSchema, VAGUE_CATEGORIES } from '@briefready/shared';
 import type { JsonSchema } from '../llm/LlmAdapter';
 
 const MARKERS = /<<<\s*CLIENT_TEXT|CLIENT_TEXT\s*>>>|<<<\s*CHAT|CHAT\s*>>>/gi;
@@ -34,7 +34,17 @@ RULES
    exclusion (something the client will provide or doesn't want).
 5. Set "vague": true when the wording could reasonably mean different things to different people
    (for example: "modern", "simple", "quickly", "premium", "user-friendly", "like Zomato", "affordable",
-   "some pages", "etc."). Also list every such phrase in "vaguePhrases", copied exactly.
+   "some pages", "etc."). Also list every such phrase in "vaguePhrases", copied exactly, with its "category":
+   - "taste": how it should look or feel ("classy", "vibrant", "a bold look");
+   - "tone": how the writing or videos should sound ("friendly but expert", "punchy", "not too formal");
+   - "quantity": an amount or scope without a number ("a few reels", "all features", "etc.");
+   - "time": timing without a date ("soon", "before the season");
+   - "money": a budget without an amount ("not too costly");
+   - "reference": a comparison with another product ("like Zomato");
+   - "other": anything else.
+   Two kinds are easy to miss: a change measured against what the client has now ("better than now", "more
+   like today's sites"), where the change itself isn't said; and a mix of styles ("X but Y", "X yet Y"),
+   where which side leads isn't said. Concrete facts are not vague ("black and gold", "5 pages").
 6. Map each point to the best "slotId" from the SLOT CATALOGUE, or "other" if none fits.
 7. The text may be English, Hinglish (Hindi written in Latin script) or Hindi. Quote it exactly as written.
    Write statements in English.
@@ -50,7 +60,11 @@ RULES
 12. "inclusions": for each item in the INCLUSION CATALOGUE that the client clearly mentions, say whether the
     freelancer should do it ("included") or the client will handle it / doesn't want it ("excluded"), with an
     exact quote. Skip items that are not mentioned.
-13. Output JSON only, matching the schema. No commentary.`;
+13. "likeReferences": every product, app, site, brand or platform the client compares the project to ("like
+    Zomato", "something like a Swiggy app", "Haldiram jaisa"), with an exact quote. A platform named inside a
+    comparison ("like a … store") is a reference, not a decision to build on that platform: don't make it a
+    confirmed platform point.
+14. Output JSON only, matching the schema. No commentary.`;
 
 const CHAT_INSTRUCTIONS = `CHAT TRANSCRIPT. Each line is "[message id] Role: text". The client is "Client". Only quote text from Client
 lines and include its "messageId". Freelancer lines are context only; never quote them as the source of a point.
@@ -156,10 +170,11 @@ export const EXTRACTION_SCHEMA: JsonSchema = {
       maxItems: 10,
       items: {
         type: 'object',
-        required: ['phrase', 'reason'],
+        required: ['phrase', 'reason', 'category'],
         properties: {
           phrase: { type: 'string' },
           reason: { type: 'string' },
+          category: { type: 'string', enum: [...VAGUE_CATEGORIES] },
           messageId: { type: 'string' },
         },
       },

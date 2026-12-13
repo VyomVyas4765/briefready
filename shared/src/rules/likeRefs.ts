@@ -2,7 +2,7 @@
  * Finds "like X" references ("like Zomato", "similar to Practo's", "Haldiram jaisa") and works out which
  * words are the actual reference.
  */
-import type { CompiledLexicon } from '../data/lexicon';
+import { isPlatformMention, type CompiledLexicon } from '../data/lexicon';
 import type { Span } from '../types';
 import { trimSpan } from '../text/terms';
 
@@ -16,6 +16,18 @@ export interface LikeRefMatch {
 
 interface Word extends Span {
   text: string;
+}
+
+/** Words that can sit between the marker and the reference: "like a Shopify store", "ek Zomato jaisa". */
+const ARTICLES = new Set(['a', 'an', 'the', 'ek']);
+
+/** The brand or platform the lexicon knows by these words, as written ("shopify" → "Shopify"). */
+function knownName(lex: CompiledLexicon, written: string): string | undefined {
+  const lower = written.replace(/\s+/g, ' ').toLowerCase();
+  return (
+    lex.brandByLower.get(lower) ??
+    (isPlatformMention(written) ? lex.platformByLower.get(lower) : undefined)
+  );
 }
 
 function wordsIn(text: string, span: Span): Word[] {
@@ -41,7 +53,7 @@ function pickReference(
   nearestIndex: number,
   lex: CompiledLexicon,
 ): Word | undefined {
-  // 1. The longest run of consecutive words that is a known brand, wherever it sits.
+  // 1. The longest run of consecutive words that is a known brand or platform, wherever it sits.
   let best: Word | undefined;
   for (let i = 0; i < words.length; i++) {
     for (let j = words.length - 1; j >= i; j--) {
@@ -52,8 +64,10 @@ function pickReference(
         end: last.end,
         text: text.slice(first.start, last.end),
       };
-      const normalized = candidate.text.replace(/\s+/g, ' ').toLowerCase();
-      if (lex.brandByLower.has(normalized) && (!best || candidate.text.length > best.text.length)) {
+      if (
+        knownName(lex, candidate.text) !== undefined &&
+        (!best || candidate.text.length > best.text.length)
+      ) {
         best = candidate;
       }
     }
@@ -78,13 +92,17 @@ export function findLikeRefs(text: string, lex: CompiledLexicon, scope?: Span): 
     const captureStart =
       side === 'before' ? matchEnd - capture.length : matchStart + match[0].indexOf(capture);
     const words = wordsIn(text, { start: captureStart, end: captureStart + capture.length });
+    // "like a Shopify store": the reference starts after the article.
+    while (side === 'before' && words.length > 1 && ARTICLES.has(words[0]!.text.toLowerCase())) {
+      words.shift();
+    }
     const ref = pickReference(text, words, side === 'before' ? 0 : words.length - 1, lex);
     if (!ref) return;
     const lower = ref.text.toLowerCase();
     if (lex.likeExclusions.has(lower) || lex.festivalSet.has(lower)) return;
     const span =
       side === 'before' ? { start: matchStart, end: ref.end } : { start: ref.start, end: matchEnd };
-    const brand = lex.brandByLower.get(lower.replace(/\s+/g, ' '));
+    const brand = knownName(lex, ref.text);
     results.push({
       reference: brand ?? ref.text,
       span,

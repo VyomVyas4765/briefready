@@ -6,6 +6,8 @@ import {
   instantScan,
   locateQuote,
   namesIn,
+  prepareTextInput,
+  rulesPipeline,
 } from '../src';
 import { findLikeRefs } from '../src/rules/likeRefs';
 
@@ -76,6 +78,41 @@ describe('like references', () => {
     expect(refs("I'd like to have this like that")).toEqual([]);
     expect(refs('Diwali wala offer')).toEqual([]);
   });
+  it('skips an article before the name, and knows a platform written in lower case', () => {
+    expect(refs('Something simple like a Shopify store.')).toEqual(['Shopify']);
+    expect(refs('like the Swiggy app')).toEqual(['Swiggy']);
+    expect(refs('Ek Zomato jaisa app')).toEqual(['Zomato']);
+    expect(refs('something like a shopify store')).toEqual(['Shopify']);
+    expect(refs('like a website')).toEqual([]);
+    expect(refs('like a big store')).toEqual([]);
+  });
+});
+
+describe('platforms', () => {
+  const platformPoints = (text: string) =>
+    rulesPipeline(prepareTextInput(text)).points.filter((p) => p.slotId === 'platform');
+  it('confirms a platform the client wants it built on', () => {
+    const [point] = platformPoints('I want an online store built on Shopify, with UPI payments.');
+    expect(point).toMatchObject({ status: 'confirmed', statement: 'Platform: Shopify' });
+  });
+  it('asks, instead of confirming, when the platform is only named in a comparison', () => {
+    const analysis = rulesPipeline(
+      prepareTextInput('Sell my kurtis online. Something simple like a Shopify store.'),
+    );
+    const platform = analysis.points.filter((p) => p.slotId === 'platform');
+    expect(platform).toHaveLength(1);
+    expect(platform[0]?.status).toBe('unclear');
+    expect(platform[0]?.statement).toContain('or only be like it');
+    expect(analysis.aids.likeRefs.map((l) => l.reference)).toEqual(['Shopify']);
+  });
+  it('reads "dukaan" as a shop, and "Dukaan" written as a name as the platform', () => {
+    expect(
+      platformPoints('Hamari dukaan ke liye ek website chahiye, menu aur contact page.'),
+    ).toEqual([]);
+    expect(platformPoints('Need an online store on Dukaan for my kirana shop.')[0]?.statement).toBe(
+      'Platform: Dukaan',
+    );
+  });
 });
 
 describe('classifyProjectType', () => {
@@ -86,6 +123,10 @@ describe('classifyProjectType', () => {
     expect(primary('I want an online store with payments')).toBe('ecommerce');
     expect(primary('Need a logo for my brand')).toBe('branding');
     expect(primary("Can you handle our restaurant's Instagram?")).toBe('social_media');
+    // A tie goes to what is asked for first, not to the order of the type list.
+    expect(primary('Need a logo for our law firm. It goes on letterheads and the website.')).toBe(
+      'branding',
+    );
     expect(primary('Need a booking system for my salon')).toBe('web_app');
     expect(primary('help me with something')).toBe('other');
   });

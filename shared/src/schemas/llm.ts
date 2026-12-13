@@ -14,6 +14,18 @@ const optionalText = z
 const capped = <T extends z.ZodType>(item: T, max: number) =>
   z.array(item).transform((items) => items.slice(0, max));
 
+/** What kind of vagueness the AI saw in a phrase. Taste and tone can't be settled by the readers agreeing. */
+export const VAGUE_CATEGORIES = [
+  'taste',
+  'tone',
+  'quantity',
+  'time',
+  'money',
+  'reference',
+  'other',
+] as const;
+export type VagueCategory = (typeof VAGUE_CATEGORIES)[number];
+
 export const ExtractionOutputSchema = z.object({
   isProjectRequest: z.boolean(),
   injectionDetected: z.boolean(),
@@ -37,7 +49,17 @@ export const ExtractionOutputSchema = z.object({
     40,
   ),
   vaguePhrases: capped(
-    z.object({ phrase: text(80), reason: text(100), messageId: optionalText }),
+    z.object({
+      phrase: text(80),
+      reason: text(100),
+      messageId: optionalText,
+      // Optional on purpose: a missing or unknown category is read as "other", never a failed answer.
+      category: z
+        .enum(VAGUE_CATEGORIES)
+        .nullish()
+        .catch(null)
+        .transform((value) => value ?? 'other'),
+    }),
     10,
   ),
   likeReferences: capped(

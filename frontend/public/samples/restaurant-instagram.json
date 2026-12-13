@@ -445,7 +445,7 @@
   ],
   "readiness": {
     "score": 50,
-    "band": "almost",
+    "band": "not_ready",
     "drivers": [
       {
         "label": "What budget range do you have in mind?",

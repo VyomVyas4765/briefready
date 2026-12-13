@@ -70,10 +70,14 @@ export function scoreProjectTypes(
     }
   }
   const order = maps.projectTypes.map((type) => type.id);
+  // On a tie, what the client asks for first leads: "Need a logo… it goes on the website" is a logo job.
+  const firstAsked = (entry: TypeScore) =>
+    Math.min(Infinity, ...entry.keywordSpans.map((span) => span.start));
   return [...scores.values()].sort(
     (a, b) =>
       b.score - a.score ||
       b.typeKeywordHits - a.typeKeywordHits ||
+      firstAsked(a) - firstAsked(b) ||
       order.indexOf(a.id) - order.indexOf(b.id),
   );
 }

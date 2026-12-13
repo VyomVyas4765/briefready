@@ -76,7 +76,7 @@ client.
 - **Coaching:** every flag (a vague word, a "like X", two different answers, a clone, unlimited revisions…) has
   a tip: why it matters and what to ask next time. "Not useful" hides a flag in that brief and counts it,
   anonymously, for tuning
-- **Trust report** ([/trust](https://briefready-five-jade.vercel.app/trust)): the eval over 60 labelled
+- **Trust report** ([/trust](https://briefready-five-jade.vercel.app/trust)): the eval over 66 labelled
   requests, re-run with the real AI by CI when the engine changes, each measure against its target, with
   trends, every case and the "Not useful" counts
 - **Readiness score** with the answers that would raise it most, a **reply check** for your own message, and
@@ -101,7 +101,7 @@ client.
 - **90-second tour** (landing page, Home, or any link with `?tour=1`): coach marks over the real screens walk
   through a gym app request: the three piles, a verified quote, the four readers splitting 2–2 on "something
   like Cult.fit", the brief and its client version, a client reply arriving (simulated on the device) and
-  being applied while the readiness gauge climbs from 27 to 51, the scope-creep check, the live call assistant
+  being applied while the readiness gauge climbs from 27 to 60, the scope-creep check, the live call assistant
   and the Trust report. Back, Next and Leave the tour, arrow keys and Esc, on phones too; it never calls the AI
   and puts the example back as it was when it ends
 - **Installable app** for phone and desktop, with offline use, sharing from WhatsApp on Android, and keyboard
@@ -178,8 +178,9 @@ briefready/
 
 1. **In the browser:** contact details (emails, phone numbers, UPI ids, names) are masked before anything is
    sent; WhatsApp chat exports are parsed; vague words are highlighted instantly.
-2. **AI extraction** (Google Gemini, with Groq as the fallback) proposes points, each with a quote, as
-   schema-checked JSON. The client's text is passed as data between markers, never as instructions.
+2. **AI extraction** (Google Gemini, with Groq as the fallback) proposes points, each with a quote, and labels
+   each vague phrase by kind (taste, tone, quantity, time, money, reference), as schema-checked JSON. The
+   client's text is passed as data between markers, never as instructions.
 3. **Code verification:** every quote must be found in the client's own words (exactly, or by a close match
    replaced with the real text), and every number and name in a statement must appear in its quote.
 4. **Expectation Gap Simulator:** four independent AI readers interpret each vague phrase; their answers are
@@ -198,8 +199,12 @@ on built-in rules instead, so a brief always comes out.
 - **No invented numbers or names.** A statement may only contain numbers, names and platforms that appear in
   its quote; otherwise the client's own words are shown. Edits that add one become a labelled Assumption.
 - **The AI agreeing with itself is not the client confirming.** A deadline with no date, a budget with no
-  amount, a "like Zomato" reference or a known loaded word ("modern", "simple") stays Unclear even when the
-  AI readers all assume the same meaning.
+  amount, a "like Zomato" reference, a known loaded word ("modern", "simple") or any word about taste or tone
+  that the AI finds ("classy", "witty") stays Unclear even when the AI readers all assume the same meaning.
+- **A name in a comparison is not a decision.** "Something like a Shopify store" is a reference to ask about
+  ("built on Shopify, or only like it?"), never a confirmed platform.
+- **"Almost ready" needs the top decisions.** Whatever the score, a brief stays "Not ready" until every
+  top-priority decision for its type (budget, deadline, pages…) is at least mentioned.
 - **Gaps become questions, never guesses.** Missing decisions come from a decision map per project type, and
   at most 7 ranked questions are shown.
 
@@ -393,13 +398,18 @@ any page) and the **90-second guided tour**.
 
 - Every push runs typecheck, lint, formatting, the unit tests, the build and the end-to-end suite on desktop,
   Pixel 7 and iPhone 14; a second workflow re-runs the real-AI eval whenever the engine changes, and weekly.
-- The labelled eval set grew from 31 to 60 requests, labelled before the engine ran on them.
+- The labelled eval set grew from 31 to 66 requests, labelled before the engine ran on them. The last 6 are
+  held out: written after the fixes for earlier misses, in different words, to show whether the fixes
+  generalise.
 - Each step that uses the AI has a fallback: Gemini → Groq → the built-in rules for analysis, Groq Whisper →
   Gemini for voice, Gemini → Groq for screenshots.
 - Problems found by these checks and by runs with the real AI, and fixed: the live site blocked the microphone
   (a header), a place name was masked as a person's ("main Jaipur mein"), any site could frame the app, Whisper
-  translated Hinglish or echoed its hint, two CI-only test races, and one page that scrolled sideways on Linux
-  phones.
+  translated Hinglish or echoed its hint, two CI-only test races, one page that scrolled sideways on Linux
+  phones, and the first eval's misses (a platform named in a comparison was confirmed, a large scope without a
+  budget wasn't flagged when the AI grouped several things in one point, three vague phrases slipped through,
+  a request with no budget was rated "almost ready", and the Hindi word _dukaan_ (shop) was read as the store
+  builder Dukaan).
 
 Each stage is one commit with a full description, in the
 [commit history](https://github.com/VyomVyas4765/briefready/commits/main).
@@ -409,16 +419,15 @@ Each stage is one commit with a full description, in the
 - **Free AI tiers.** Analyses use the free Gemini and Groq quotas. When they run out (it happened during heavy
   testing), analyses fall back to quick mode, which misses nuance, and say so. The API sleeps when idle, so the
   first request after a quiet spell can take up to a minute; the app starts waking it as soon as a page opens.
-- **Accuracy misses in the latest eval:** "Shopify" not caught as a "like X" reference, a large scope without
-  a budget not flagged as a risk, three vague phrases not flagged ("traditional but fresh", "insightful",
-  "outdated") and one readiness band off by one level. The AI once read the Hindi word _dukaan_ (shop) as the
-  store builder Dukaan.
+- **The AI varies a little from run to run,** so a borderline request can come out differently (a logo "for
+  letterheads and the website" was once typed as a website). The Trust report lists every miss of the latest
+  run. Quick mode (rules only) doesn't know every vague word, and counts several apps named in one sentence
+  as one.
 - **Briefs live in one browser.** There are no accounts, so there is no sync or backup; clearing the
   browser's data deletes them.
 - **The analysis is in English.** Hindi covers the interface and the client copy; Hinglish requests work, other
   Indian languages are untested.
-- **Masking is pattern-based:** a phone number written out in words (as a transcript sometimes has it) isn't
-  masked, and an unusual way of giving a name can slip through.
+- **Masking is pattern-based:** an unusual way of giving a name can slip through.
 - **The browser extension** is installed from a zip (Developer mode); it isn't in the Chrome Web Store yet. A
   call in another tab can be included on Chrome and Edge on a computer only.
 - **Speed on slow phones:** the landing page's largest paint takes 3.2 s on Lighthouse's mobile profile
@@ -428,8 +437,8 @@ Each stage is one commit with a full description, in the
 
 1. **Prerender the landing page and Home** to bring the mobile largest paint under 2.5 s.
 2. **Publish the extension** on the Chrome Web Store and Edge Add-ons.
-3. **Close the eval misses:** more "like X" brands, a scope-without-budget risk, more vague words; grow the
-   labelled set with real, anonymised requests from user testing.
+3. **Grow the labelled set** with real, anonymised requests from user testing, and keep a held-out part of
+   it for each round of fixes.
 4. **Analysis in Hindi** (points and questions written in Hindi), then more Indian languages.
 5. **Optional backup and sync** of briefs across devices, encrypted on the device.
 6. **From brief to quote:** turn a ready brief into a quote and a milestone plan, still quoting the client.

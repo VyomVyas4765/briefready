@@ -523,6 +523,82 @@
       ],
       "slotHint": "visual_style",
       "statementTemplate": "Wants it to feel calm (what that means isn't said)"
+    },
+    {
+      "id": "traditional_mix",
+      "terms": [
+        "traditional but fresh",
+        "traditional but modern",
+        "traditional yet modern",
+        "traditional with a modern touch",
+        "traditional with a modern twist",
+        "modern but traditional",
+        "modern with a traditional touch",
+        "desi touch",
+        "desi feel",
+        "desi look",
+        "ethnic look",
+        "ethnic feel",
+        "traditional look",
+        "traditional feel",
+        "fresh look",
+        "fresh feel"
+      ],
+      "category": "style",
+      "why": "A mix of traditional and new can lean either way: which parts stay traditional and which feel new isn't said.",
+      "ask": "Which parts should feel traditional (colours, patterns, lettering) and which should feel new? Any design you like?",
+      "commonReadings": [
+        "Traditional patterns, clean modern layout",
+        "Classic colours, modern lettering",
+        "Mostly modern, a small traditional touch"
+      ],
+      "slotHint": "visual_style"
+    },
+    {
+      "id": "tone",
+      "terms": [
+        "insightful",
+        "thought leadership",
+        "thought-leadership",
+        "thought provoking",
+        "thought-provoking",
+        "relatable",
+        "inspiring",
+        "inspirational"
+      ],
+      "category": "style",
+      "why": "A tone of voice like this means different things: expert opinions, personal stories or practical tips.",
+      "ask": "What should readers get from the writing: your expert opinions, personal stories, or practical tips? Anyone whose writing you like?",
+      "commonReadings": [
+        "Expert opinions on the industry",
+        "Personal stories and lessons",
+        "Practical tips and how-tos"
+      ],
+      "slotHint": "content"
+    },
+    {
+      "id": "outdated",
+      "terms": [
+        "outdated",
+        "out of date",
+        "old fashioned",
+        "old-fashioned",
+        "looks old",
+        "look old",
+        "purana sa",
+        "purani si",
+        "purana lagta",
+        "purani lagti"
+      ],
+      "category": "style",
+      "why": "Could mean the look, how it works on phones, or the technology behind it.",
+      "ask": "What feels outdated today: the look, how it works on phones, or how it's built? Any site you'd like it to be closer to?",
+      "commonReadings": [
+        "The look and colours",
+        "How it works on phones",
+        "The technology behind it"
+      ],
+      "slotHint": "visual_style"
     }
   ],
   "urgency": [
@@ -1221,7 +1297,7 @@
     "google sign-in"
   ],
   "patterns": {
-    "likeRefBefore": "\\b(?:like|similar to|same as|inspired by|something like|kind of like|just like|types? like)\\s+([\\p{L}\\p{N}][\\p{L}\\p{N}.&'’-]*(?:\\s+[\\p{Lu}][\\p{L}\\p{N}.&'’-]*){0,2})",
+    "likeRefBefore": "\\b(?:like|similar to|same as|inspired by|something like|kind of like|just like|types? like)\\s+(?:(?:a|an|the|ek)\\s+)?([\\p{L}\\p{N}][\\p{L}\\p{N}.&'’-]*(?:\\s+[\\p{Lu}][\\p{L}\\p{N}.&'’-]*){0,2})",
     "likeRefAfter": "\\b([\\p{L}\\p{N}][\\p{L}\\p{N}.&'’-]*(?:\\s+[\\p{Lu}][\\p{L}\\p{N}.&'’-]*){0,2})\\s+(?:jaisa|jaisi|jaise|jaesa|type ka|type ki|type ke|wala|waala|wali|waali|style)\\b",
     "likeRefNote": "The capture can include neighbouring words (e.g. 'Kuch Zomato', 'Cult.fit where members', 'those Pinterest shops', \"Practo's clinic pages\"). Post-process it: (1) strip a trailing possessive ('s or ’s) from each word; (2) take the longest run of consecutive captured words that is in 'brands' (case-insensitive), wherever it sits in the capture; (3) otherwise take the word nearest the marker (the last word for likeRefAfter, the first for likeRefBefore) if it starts with an uppercase letter in the original text; (4) drop the candidate if it is in 'likeExclusions'. Always trim surrounding spaces and punctuation from every match (this applies to 'money' too).",
     "clone": "\\b(?:clone of|copy of|exactly like|exact copy|replica of|same to same|hubahu)\\b",
