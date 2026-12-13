@@ -124,13 +124,13 @@ export function Story() {
                             d="M0 4 Q 5 0 10 4 Q 15 8 20 4 Q 25 0 30 4 Q 35 8 40 4 Q 45 0 50 4 Q 55 8 60 4 Q 65 0 70 4 Q 75 8 80 4 Q 85 0 90 4 Q 95 8 100 4"
                           />
                         </svg>
-                      </span>
+                      </span>{' '}
                       <span className="w on" data-k="confirmed">
                         website
                         <svg viewBox="0 0 100 8" preserveAspectRatio="none">
                           <path pathLength="1" d="M0 4 L100 4" />
                         </svg>
-                      </span>
+                      </span>{' '}
                       <span className="w on" data-k="unclear">
                         quickly
                         <svg viewBox="0 0 100 8" preserveAspectRatio="none">

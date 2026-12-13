@@ -3,6 +3,10 @@
  * and follows the scroll, the braided ribbons (one WebGL2 shader) un-weave as the story scrolls, sections rise
  * in, feature cards play only on screen, and the isometric diagram separates. Everything is scoped to the page
  * root and torn down on leave. With reduced motion every scene shows its final state.
+ *
+ * Phones draw the ribbons on demand: a still frame (as with reduced motion), redrawn only while the scroll is
+ * moving the braid, so there's no frame loop, time animation or pointer light. Devices that ask to save data
+ * or have little memory keep the flat ink panel, as browsers without WebGL2 do.
  */
 import { FRAG, VERT } from './ribbons.glsl';
 
@@ -167,7 +171,7 @@ export function startLanding(root: HTMLElement, reduced: boolean): () => void {
   const head1 = $<HTMLElement>('.beat[data-step="1"] h2');
   const head2 = $<HTMLElement>('.beat[data-step="2"] h2');
   const scroll = { target: 0, value: 0, moved: -1e9 };
-  let ribbons: { replay(): void; drawOnce(): void; stop(): void } | null = null;
+  let ribbons: { replay(): void; drawOnce(): void; wake(): void; stop(): void } | null = null;
   function onScroll() {
     const vh = window.innerHeight;
     const phone = phoneQuery.matches;
@@ -184,6 +188,8 @@ export function startLanding(root: HTMLElement, reduced: boolean): () => void {
     if (reduced) {
       scroll.value = scroll.target;
       ribbons?.drawOnce();
+    } else {
+      ribbons?.wake();
     }
   }
   on('scroll', onScroll, { passive: true });
@@ -232,9 +238,11 @@ export function startLanding(root: HTMLElement, reduced: boolean): () => void {
         canvas.height = h;
         gl.viewport(0, 0, w, h);
       }
+      // Reduced motion and phones show the still frame: no time animation, no pointer light.
+      const still = reduced || phoneQuery.matches;
       gl.uniform2f(u.uRes!, w, h);
-      gl.uniform1f(u.uTime!, reduced ? 20 : (now - start) / 1000);
-      gl.uniform2f(u.uMouse!, reduced ? 0 : pointer.x, reduced ? 0 : pointer.y);
+      gl.uniform1f(u.uTime!, still ? 20 : (now - start) / 1000);
+      gl.uniform2f(u.uMouse!, still ? 0 : pointer.x, still ? 0 : pointer.y);
       gl.uniform1f(u.uScroll!, scroll.value);
       gl.uniform1f(u.uBlues!, 1); // ink blues (chosen 2026-12-08)
       gl.uniform1f(u.uShift!, phoneQuery.matches ? 0.08 : 0.2);
@@ -242,6 +250,15 @@ export function startLanding(root: HTMLElement, reduced: boolean): () => void {
       canvas.classList.add('is-on');
     };
     const loop = (now: number) => {
+      if (phoneQuery.matches) {
+        // On demand: draw while the braid eases toward the scroll position, then stop until it moves again.
+        scroll.value += (scroll.target - scroll.value) * 0.045;
+        const moving = Math.abs(scroll.target - scroll.value) > 0.001;
+        if (!moving) scroll.value = scroll.target;
+        draw(now);
+        raf = moving ? requestAnimationFrame(loop) : 0;
+        return;
+      }
       raf = requestAnimationFrame(loop);
       frame++;
       pointer.x += (pointer.tx - pointer.x) * 0.05;
@@ -277,6 +294,7 @@ export function startLanding(root: HTMLElement, reduced: boolean): () => void {
       drawOnce() {
         draw(performance.now());
       },
+      wake: play,
       stop() {
         pause();
         io.disconnect();
@@ -288,8 +306,13 @@ export function startLanding(root: HTMLElement, reduced: boolean): () => void {
   }
   // Compiling the shader is the heaviest work on the page: it waits until the browser is idle, so the
   // headline and buttons appear first. Until then the panel is flat ink, as it is without WebGL2.
+  const device = navigator as Navigator & {
+    connection?: { saveData?: boolean };
+    deviceMemory?: number;
+  };
+  const lowEnd = device.connection?.saveData === true || (device.deviceMemory ?? 8) <= 2;
   const startRibbons = () => {
-    if (stopped) return;
+    if (stopped || lowEnd) return;
     try {
       ribbons = createRibbons($<HTMLCanvasElement>('#ribbons'));
       ribbons?.replay();
