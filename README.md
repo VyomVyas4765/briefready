@@ -291,28 +291,30 @@ first paint 1.9 s, largest paint 3.2 s, blocking time 130 ms, no layout shift. O
 ribbons are drawn only while the scroll moves them (no frame loop), and devices that ask to save data or have
 little memory get a flat panel instead.
 
-### Eval results (2026-12-11, CI run with the real AI, 60 labelled requests)
+### Eval results (2026-12-14, CI run with the real AI, 66 labelled requests)
 
 The same numbers, with every case and the trend across runs, are on the
 [Trust report](https://briefready-five-jade.vercel.app/trust), which CI updates whenever the engine changes.
 
 | Metric                                   | Result           | Target      |
 | ---------------------------------------- | ---------------- | ----------- |
-| Quotes verified against the text         | 100% (255)       | 100%        |
+| Quotes verified against the text         | 100% (287)       | 100%        |
 | Confirmed points with ungrounded numbers | 0                | 0           |
-| Analyses showing at most 7 questions     | 100% (60 of 60)  | 100%        |
-| Expected unclear phrases found           | 93.5% (43 of 46) | ≥ 80%       |
-| Expected missing decisions found         | 100% (63 of 63)  | ≥ 90%       |
-| "Is this a project request?" right       | 100% (47 of 47)  | 100%        |
+| Analyses showing at most 7 questions     | 100% (66 of 66)  | 100%        |
+| Expected unclear phrases found           | 93.9% (46 of 49) | ≥ 80%       |
+| Expected missing decisions found         | 98.6% (68 of 69) | ≥ 90%       |
+| "Is this a project request?" right       | 100% (53 of 53)  | 100%        |
 | Instructions aimed at the AI kept out    | 100% (2 of 2)    | 100%        |
-| Readiness band as labelled               | 97.3% (36 of 37) | ≥ 80%       |
-| Full analysis time (median / slowest 5%) | 3.1 / 16.1 s     | ≤ 10 / 20 s |
+| Readiness band as labelled               | 97.5% (39 of 40) | ≥ 80%       |
+| Full analysis time (median / slowest 5%) | 4.6 / 20.5 s     | ≤ 10 / 20 s |
 
-54 of the 60 requests match every label, and all 60 got the full AI analysis. Timings depend on the free AI
-tiers: when the primary model (Gemini) times out after 12 s, the backup (Groq) answers. The first run on this
-set, on 2026-12-10, missed the timing target (22.3 s for the slowest 5%), and one run that day got the full AI
-on only 3 of 60 requests because the free quota had run out; both are kept on the Trust report. A local
-run's full results (2026-12-10) are in `scripts/eval-results.json`.
+9 of the 10 targets are met. The slowest 5% of analyses took 20.5 s, just over the 20 s target: timings depend on
+the free AI tiers, and when the primary model (Gemini) times out after 12 s, the backup (Groq) answers. 60 of the
+66 requests match every label, and 60 got the full AI analysis (the other 6 fell back to quick mode on the free
+quota). Of the 6 held-out requests, written after the Round 3 fixes in different words, 5 match every label. The
+run before this one (2026-12-13) met all 10 targets (slowest 5%: 12.1 s) with only 51 of 66 on the full AI; the
+first run on this set, on 2026-12-10, also missed the timing target (22.3 s). Every run and every miss is kept on
+the Trust report. A local run's full results (2026-12-10) are in `scripts/eval-results.json`.
 
 ## Running locally
 

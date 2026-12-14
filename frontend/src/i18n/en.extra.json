@@ -642,7 +642,7 @@
     },
     "trust": {
       "title": "Checked in the open",
-      "body": "The Trust report runs the real AI on 60 labelled test requests whenever the engine changes, and publishes every measure against its target, misses included."
+      "body": "The Trust report runs the real AI on 66 labelled test requests whenever the engine changes, and publishes every measure against its target, misses included."
     },
     "end": {
       "title": "That's BriefReady",

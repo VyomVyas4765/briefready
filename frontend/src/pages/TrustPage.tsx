@@ -346,7 +346,7 @@ function HowWeMeasure() {
         How we measure
       </h2>
       <p>
-        The labelled set is about 60 fictional requests: the{' '}
+        The labelled set is 66 fictional requests: the{' '}
         <a
           href={`${REPO}/blob/main/data/samples.json`}
           className="text-accent underline underline-offset-2"
@@ -396,7 +396,7 @@ function HowWeMeasure() {
       <p className="text-text-muted">
         Limits, plainly: the labels are ours, so a “miss” can be a fair difference of opinion; the
         AI runs on free tiers, so a busy primary model means the backup answers (shown as “AI”); and
-        60 requests is a small set. It grows as people mark flags “Not useful”. The code that runs
+        66 requests is a small set. It grows as people mark flags “Not useful”. The code that runs
         it is{' '}
         <a
           href={`${REPO}/blob/main/scripts/eval.ts`}
